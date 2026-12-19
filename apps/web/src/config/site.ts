@@ -10,7 +10,7 @@ export const siteConfig = {
   namespace: "@evaui",
   links: {
     github: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/beetlejusse/EVA-ui",
-    twitter: "https://twitter.com/evaui",
+    twitter: process.env.NEXT_PUBLIC_TWITTER_URL ?? "https://x.com/viihshaal",
   },
 } as const;
 
