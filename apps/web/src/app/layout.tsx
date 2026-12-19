@@ -75,8 +75,8 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
-    site: "@vishaaltwts",
-    creator: "@vishaaltwts",
+    site: siteConfig.twitterHandle,
+    creator: siteConfig.twitterHandle,
   },
   robots: { index: true, follow: true },
 };

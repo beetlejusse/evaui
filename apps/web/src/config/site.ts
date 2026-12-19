@@ -1,3 +1,16 @@
+const twitterUrl = process.env.NEXT_PUBLIC_TWITTER_URL ?? "https://x.com/viihshaal";
+
+/**
+ * The "@handle" for share-card metadata, read from the profile URL so the two
+ * always agree. Plain string work, so a value set without "https://" still parses.
+ */
+const twitterName =
+  twitterUrl
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)
+    .filter(Boolean)[1] ?? "viihshaal";
+const twitterHandle = `@${twitterName}`;
+
 export const siteConfig = {
   name: "EvaUI",
   shortName: "EvaUI",
@@ -10,8 +23,9 @@ export const siteConfig = {
   namespace: "@evaui",
   links: {
     github: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/beetlejusse/EVA-ui",
-    twitter: process.env.NEXT_PUBLIC_TWITTER_URL ?? "https://x.com/viihshaal",
+    twitter: twitterUrl,
   },
+  twitterHandle,
 } as const;
 
 export type SiteConfig = typeof siteConfig;
