@@ -1,6 +1,6 @@
 "use client";
 
-import { type HTMLMotionProps, motion } from "motion/react";
+import { type HTMLMotionProps, motion, useReducedMotion } from "motion/react";
 import * as React from "react";
 
 import { type ButtonProps, buttonVariants } from "@/components/ui/button";
@@ -49,6 +49,9 @@ const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
     // lets Motion run the loop as a native, compositor-driven animation
     // rather than restyling the button from JavaScript on every frame.
     const cycle = shimmerDuration + SHIMMER_REST;
+    // A native transform track bypasses MotionConfig's reducedMotion (which
+    // only covers x, y, scale and friends), so the loop is gated here.
+    const reduceMotion = useReducedMotion();
 
     return (
       <motion.button
@@ -67,9 +70,11 @@ const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
               "linear-gradient(115deg, transparent 20%, var(--shimmer-color, oklch(1 0 0 / 55%)) 50%, transparent 80%)",
           }}
           initial={{ transform: "translateX(-130%)" }}
-          animate={{
-            transform: ["translateX(-130%)", "translateX(130%)", "translateX(130%)"],
-          }}
+          animate={
+            reduceMotion
+              ? undefined
+              : { transform: ["translateX(-130%)", "translateX(130%)", "translateX(130%)"] }
+          }
           transition={{
             duration: cycle,
             times: [0, shimmerDuration / cycle, 1],
