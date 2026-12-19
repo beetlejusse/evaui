@@ -20,6 +20,22 @@ export interface ThemePreset {
 }
 
 export const themePresets: ThemePreset[] = [
+  // The default accent: listed first, and mirrored in globals.css.
+  {
+    id: "rose",
+    label: "Rose",
+    swatch: "oklch(0.56 0.22 15)",
+    light: {
+      primary: "oklch(0.56 0.22 15)",
+      "primary-foreground": "oklch(0.98 0 0)",
+      ring: "oklch(0.56 0.22 15)",
+    },
+    dark: {
+      primary: "oklch(0.7 0.19 15)",
+      "primary-foreground": "oklch(0.16 0.03 15)",
+      ring: "oklch(0.7 0.19 15)",
+    },
+  },
   {
     id: "violet",
     label: "Violet",
@@ -93,21 +109,6 @@ export const themePresets: ThemePreset[] = [
       primary: "oklch(0.78 0.15 70)",
       "primary-foreground": "oklch(0.2 0.02 70)",
       ring: "oklch(0.78 0.15 70)",
-    },
-  },
-  {
-    id: "rose",
-    label: "Rose",
-    swatch: "oklch(0.6 0.22 15)",
-    light: {
-      primary: "oklch(0.6 0.22 15)",
-      "primary-foreground": "oklch(0.98 0 0)",
-      ring: "oklch(0.6 0.22 15)",
-    },
-    dark: {
-      primary: "oklch(0.7 0.19 15)",
-      "primary-foreground": "oklch(0.16 0.03 15)",
-      ring: "oklch(0.7 0.19 15)",
     },
   },
 ];

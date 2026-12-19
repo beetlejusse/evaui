@@ -118,7 +118,7 @@ export function SearchTrigger({ variant = "field", className }: SearchTriggerPro
         aria-label="Search"
         aria-keyshortcuts="Control+K Meta+K"
         className={cn(
-          "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors duration-200 hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors duration-200 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
@@ -134,7 +134,7 @@ export function SearchTrigger({ variant = "field", className }: SearchTriggerPro
       aria-label="Search components, docs, and pages"
       aria-keyshortcuts="Control+K Meta+K"
       className={cn(
-        "group flex h-full min-w-0 items-center gap-3 px-5 text-left text-muted-foreground outline-none transition-colors duration-200 hover:bg-accent/40 hover:text-foreground focus-visible:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
+        "group flex h-full min-w-0 items-center gap-3 px-5 text-left text-muted-foreground outline-none transition-colors duration-200 hover:bg-accent/40 hover:text-foreground focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         className
       )}
     >

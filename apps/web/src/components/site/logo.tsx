@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
         className
       )}
     >
-      Eva<span className="text-brand">UI</span>
+      Eva<span className="text-brand-text">UI</span>
     </span>
   );
 }

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { Check, Monitor, Moon, Sun } from "@/components/icons";
 import { useAccent } from "@/components/providers/accent-provider";
+import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const modes = [
@@ -38,7 +39,7 @@ export function AppearanceMenu({ className }: { className?: string }) {
           type="button"
           aria-label="Appearance settings"
           className={cn(
-            "grid size-10 place-items-center rounded-full border border-border bg-card/70 text-foreground backdrop-blur-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "grid size-10 place-items-center rounded-full border border-border bg-card/70 text-foreground backdrop-blur-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             className
           )}
         >
@@ -67,7 +68,7 @@ export function AppearanceMenu({ className }: { className?: string }) {
                     setTheme(mode.value);
                   }}
                   className={cn(
-                    "relative flex cursor-pointer flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs outline-none transition-colors",
+                    "relative flex cursor-pointer flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs outline-none transition-colors data-[highlighted]:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                     active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -102,12 +103,13 @@ export function AppearanceMenu({ className }: { className?: string }) {
                     setAccent(preset.id);
                   }}
                   className={cn(
-                    "grid aspect-square cursor-pointer place-items-center rounded-lg outline-none transition-transform duration-150 ease-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                    // The hairline keeps a swatch that matches the menu (Neutral on dark) visible.
+                    "grid aspect-square cursor-pointer place-items-center rounded-lg bg-(--swatch-light) text-(--swatch-fg-light) outline -outline-offset-1 outline-black/10 transition-transform duration-150 ease-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--swatch-dark) dark:text-(--swatch-fg-dark) dark:outline-white/15",
                     active && "ring-2 ring-foreground/70"
                   )}
-                  style={{ backgroundColor: preset.swatch }}
+                  style={swatchVars(preset)}
                 >
-                  {active ? <Check className="size-3.5 text-white" /> : null}
+                  {active ? <Check className="size-3.5" /> : null}
                 </DropdownMenu.Item>
               );
             })}

@@ -88,7 +88,7 @@ export function ComponentNav({ groups }: { groups: ComponentNavGroup[] }) {
     <nav aria-label="Components" className="space-y-7 text-sm">
       {groups.map((group) => (
         <div key={group.category}>
-          <p className="mb-2 font-medium text-[0.7rem] text-muted-foreground/70 uppercase tracking-[0.18em]">
+          <p className="mb-2 font-medium text-[0.7rem] text-muted-foreground uppercase tracking-[0.18em]">
             {group.category}
           </p>
           <ul className="space-y-0.5 border-border/60 border-l">

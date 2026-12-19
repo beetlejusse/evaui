@@ -85,7 +85,7 @@ export function SplitHeading({
         <span
           key={`w-${key}`}
           data-word
-          className={cn("inline-block will-change-transform", segment.accent && "text-brand")}
+          className={cn("inline-block will-change-transform", segment.accent && "text-brand-text")}
           style={{ opacity: 0 }}
         >
           {word}

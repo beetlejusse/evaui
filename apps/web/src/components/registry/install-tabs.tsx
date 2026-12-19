@@ -31,7 +31,7 @@ export function InstallTabs({ name, className }: { name: string; className?: str
           <Tabs.Trigger
             key={pm}
             value={pm}
-            className="relative px-3 py-2.5 font-medium font-mono text-white/50 text-xs transition-colors hover:text-white/80 data-[state=active]:text-white focus-visible:outline-none data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-brand"
+            className="relative rounded-md px-3 py-2.5 font-medium font-mono text-white/50 text-xs transition-colors hover:text-white/80 data-[state=active]:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-brand"
           >
             {LABELS[pm]}
           </Tabs.Trigger>
@@ -43,6 +43,8 @@ export function InstallTabs({ name, className }: { name: string; className?: str
           <Tabs.Content
             key={pm}
             value={pm}
+            // The panel holds no control of its own, so it stays out of the tab order.
+            tabIndex={-1}
             className="flex items-center gap-3 px-4 py-3 focus-visible:outline-none"
           >
             <span className="select-none font-mono text-white/30 text-sm">$</span>

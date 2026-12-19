@@ -11,7 +11,7 @@ interface PageIntroProps {
 export function PageIntro({ label, title, description, children }: PageIntroProps) {
   return (
     <header className="pt-10 pb-12 sm:pt-16 sm:pb-16">
-      <p className="inline-flex items-center gap-3 font-medium text-brand text-xs uppercase tracking-[0.3em]">
+      <p className="inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
         <span aria-hidden className="h-px w-8 bg-brand" />
         {label}
       </p>

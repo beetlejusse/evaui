@@ -31,7 +31,7 @@ export function CopyButton({ value, label = "Copy", className }: CopyButtonProps
       aria-label={copied ? "Copied" : label}
       data-copied={copied}
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-md border border-input/60 bg-background/60 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "inline-flex size-8 items-center justify-center rounded-md border border-input/60 bg-background/60 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >

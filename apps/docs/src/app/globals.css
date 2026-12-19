@@ -9,7 +9,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. Light is the default; `.dark` overrides. A single violet
+ * Design tokens. Light is the default; `.dark` overrides. A single rose
  * accent carries the whole brand (à la a one-color editorial site). Everything
  * downstream — components, chrome, framed sections, backdrops — reads these,
  * so /themes can retint the entire site by rewriting a handful of variables.
@@ -25,26 +25,26 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.16 0.01 292);
 
-  --primary: oklch(0.55 0.24 292);
+  --primary: oklch(0.56 0.22 15);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.97 0.004 292);
   --secondary-foreground: oklch(0.22 0.01 292);
   --muted: oklch(0.97 0.004 292);
   --muted-foreground: oklch(0.52 0.02 292);
-  --accent: oklch(0.96 0.02 292);
-  --accent-foreground: oklch(0.36 0.14 292);
+  --accent: oklch(0.96 0.02 15);
+  --accent-foreground: oklch(0.36 0.14 15);
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
 
   --border: oklch(0.9 0.006 292);
   --input: oklch(0.9 0.006 292);
-  --ring: oklch(0.55 0.24 292);
+  --ring: oklch(0.56 0.22 15);
 
   /* Consumed by @evaui/shimmer-button (also declared in its registry cssVars). */
   --shimmer-color: oklch(1 0 0 / 0.6);
 
-  --chart-1: oklch(0.55 0.24 292);
+  --chart-1: oklch(0.56 0.22 15);
   --chart-2: oklch(0.6 0.15 160);
   --chart-3: oklch(0.72 0.16 70);
   --chart-4: oklch(0.55 0.2 255);
@@ -61,7 +61,7 @@
   --line: oklch(0.16 0.01 292 / 8%);
   --line-strong: oklch(0.16 0.01 292 / 14%);
 
-  --aurora-1: oklch(0.62 0.22 292 / 22%);
+  --aurora-1: oklch(0.62 0.2 15 / 22%);
   --aurora-2: oklch(0.68 0.18 250 / 16%);
   --aurora-3: oklch(0.72 0.18 330 / 14%);
   --noise-opacity: 0.03;
@@ -75,21 +75,21 @@
   --popover: oklch(0.13 0.008 292);
   --popover-foreground: oklch(0.98 0.002 292);
 
-  --primary: oklch(0.68 0.2 292);
-  --primary-foreground: oklch(0.1 0.02 292);
+  --primary: oklch(0.7 0.19 15);
+  --primary-foreground: oklch(0.16 0.03 15);
   --secondary: oklch(0.2 0.008 292);
   --secondary-foreground: oklch(0.98 0.002 292);
   --muted: oklch(0.18 0.008 292);
   --muted-foreground: oklch(0.68 0.02 292);
-  --accent: oklch(0.24 0.03 292);
-  --accent-foreground: oklch(0.92 0.03 292);
+  --accent: oklch(0.24 0.03 15);
+  --accent-foreground: oklch(0.92 0.03 15);
 
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
 
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.68 0.2 292);
+  --ring: oklch(0.7 0.19 15);
 
   --shimmer-color: oklch(1 0 0 / 0.35);
 
@@ -102,7 +102,7 @@
   --line: oklch(1 0 0 / 6%);
   --line-strong: oklch(1 0 0 / 11%);
 
-  --aurora-1: oklch(0.55 0.24 292 / 40%);
+  --aurora-1: oklch(0.6 0.2 15 / 40%);
   --aurora-2: oklch(0.5 0.2 255 / 28%);
   --aurora-3: oklch(0.55 0.22 330 / 24%);
   --noise-opacity: 0.055;

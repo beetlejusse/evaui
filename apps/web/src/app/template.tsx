@@ -35,9 +35,9 @@ export default function Template({ children }: { children: ReactNode }) {
       if (!ref.current || isFirstPage.current || prefersReducedMotion()) return;
       gsap.fromTo(
         ref.current,
-        { autoAlpha: 0, y: 12 },
+        { opacity: 0, y: 12 },
         {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           duration: 0.55,
           ease: EASE.out,

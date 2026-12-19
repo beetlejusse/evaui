@@ -117,7 +117,7 @@ export default async function ComponentPage({ params }: PageProps) {
             {registryDeps.map((dep) => (
               <span
                 key={dep}
-                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-primary"
+                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-brand-text"
               >
                 {dep}
               </span>
@@ -167,7 +167,7 @@ export default async function ComponentPage({ params }: PageProps) {
     <>
       <header className="border-border/60 border-b pb-8">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-primary capitalize">
+          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-brand-text capitalize">
             {entry.category}
           </span>
           <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-muted-foreground">

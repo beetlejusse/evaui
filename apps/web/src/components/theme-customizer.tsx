@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 import { useAccent } from "@/components/providers/accent-provider";
 import { CodeBlock } from "@/components/registry/code-block";
-import { type RadiusOption, radiusOptions, serializeTheme } from "@/lib/themes";
+import { type RadiusOption, radiusOptions, serializeTheme, swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 function PanelLabel({ children }: { children: string }) {
@@ -32,8 +32,10 @@ export function ThemeCustomizer() {
 
   const css = serializeTheme(accent, radius);
 
+  // grid-cols-1 caps the stacked column at the viewport width; an implicit
+  // column would grow to the widest line of the CSS block and run off phones.
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
       {/* ---------- controls ---------- */}
       <div className="glass-strong space-y-8 rounded-2xl p-5 lg:sticky lg:top-24 sm:p-6">
         <fieldset>
@@ -46,17 +48,22 @@ export function ThemeCustomizer() {
                 aria-pressed={p.id === accentId}
                 onClick={() => setAccent(p.id)}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition-all",
+                  "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition-[color,background-color,border-color]",
                   p.id === accentId
-                    ? "border-primary/60 bg-accent/50 ring-1 ring-primary/40"
+                    ? "border-primary bg-accent/50"
                     : "border-border hover:border-primary/40"
                 )}
               >
                 <span
-                  className="size-4 shrink-0 rounded-full ring-1 ring-black/10"
-                  style={{ backgroundColor: p.swatch }}
+                  // Both modes' colours go in as variables and CSS picks one, so
+                  // the server render already matches the page's light or dark.
+                  className="size-4 shrink-0 rounded-full bg-(--swatch-light) ring-1 ring-black/10 dark:bg-(--swatch-dark) dark:ring-white/15"
+                  style={swatchVars(p)}
                 />
                 <span className="truncate">{p.label}</span>
+                {p.id === accentId ? (
+                  <Check aria-hidden className="ms-auto size-4 shrink-0 text-brand-text" />
+                ) : null}
               </button>
             ))}
           </div>
@@ -72,7 +79,7 @@ export function ThemeCustomizer() {
                 aria-pressed={r === radius}
                 onClick={() => setRadius(r)}
                 className={cn(
-                  "min-w-14 rounded-lg border px-3 py-1.5 text-sm transition-all",
+                  "min-w-14 rounded-lg border px-3 py-1.5 text-sm transition-[color,background-color,border-color]",
                   r === radius
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border text-muted-foreground hover:text-foreground"
@@ -98,10 +105,7 @@ export function ThemeCustomizer() {
       <div className="glass-strong bg-noise relative rounded-2xl p-6 sm:p-8">
         <div className="relative z-10 flex items-center justify-between">
           <PanelLabel>Live preview</PanelLabel>
-          <span
-            className="rounded-full px-2.5 py-1 font-medium text-xs"
-            style={{ backgroundColor: `${accent.swatch}22`, color: accent.swatch }}
-          >
+          <span className="rounded-full bg-primary/15 px-2.5 py-1 font-medium text-brand-text text-xs">
             {accent.label}
           </span>
         </div>
@@ -128,10 +132,7 @@ export function ThemeCustomizer() {
           {/* card */}
           <div className="rounded-2xl border border-border bg-background/60 p-5">
             <div className="flex items-center gap-2">
-              <span
-                className="grid size-8 place-items-center rounded-lg text-primary-foreground"
-                style={{ backgroundColor: accent.swatch }}
-              >
+              <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <Check className="size-4" />
               </span>
               <h4 className="font-semibold">Card title</h4>
@@ -156,7 +157,7 @@ export function ThemeCustomizer() {
                 <input
                   type="text"
                   placeholder="Search…"
-                  className="h-10 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="h-10 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -171,7 +172,7 @@ export function ThemeCustomizer() {
               </div>
               <button
                 type="button"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Focusable field
               </button>
@@ -179,7 +180,7 @@ export function ThemeCustomizer() {
           </div>
 
           {/* stat tiles */}
-          <div className="grid grid-cols-3 gap-3 md:col-span-2">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 md:col-span-2">
             {[
               { label: "Downloads", value: "128k" },
               { label: "Stars", value: "4.2k" },
@@ -189,9 +190,7 @@ export function ThemeCustomizer() {
                 key={stat.label}
                 className="rounded-2xl border border-border bg-background/60 p-4 text-center"
               >
-                <p className="font-display font-bold text-2xl" style={{ color: accent.swatch }}>
-                  {stat.value}
-                </p>
+                <p className="font-display font-bold text-2xl text-brand-text">{stat.value}</p>
                 <p className="mt-1 text-muted-foreground text-xs">{stat.label}</p>
               </div>
             ))}

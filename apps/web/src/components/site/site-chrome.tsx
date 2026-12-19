@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { RouteProgressProvider } from "@/components/providers/route-progress-provider";
 import { SearchProvider } from "@/components/site/site-search";
+import { SkipLink } from "@/components/site/skip-link";
 import type { SearchIndex } from "@/lib/search-index";
 
 interface SiteChromeProps {
@@ -32,8 +33,10 @@ export function SiteChrome({ header, footer, searchIndex, children }: SiteChrome
     <SearchProvider index={searchIndex}>
       <RouteProgressProvider />
       <div className="relative flex min-h-dvh flex-col">
+        <SkipLink href="#main">Skip to content</SkipLink>
         {header}
-        <main id="main" className="flex-1 pt-20">
+        {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
+        <main id="main" tabIndex={-1} className="flex-1 pt-20 outline-none">
           {children}
         </main>
         {footer}

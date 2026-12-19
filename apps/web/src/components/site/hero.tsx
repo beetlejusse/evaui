@@ -86,7 +86,7 @@ export function Hero({ componentCount }: { componentCount?: number }) {
         <div className="relative z-10 flex min-h-[calc(100svh-1.2rem)] flex-col items-center justify-center px-5 py-24 text-center sm:min-h-[calc(100svh-2.4vw)] sm:px-8">
           <h1 className="animate-rise-in font-display font-bold text-[2.75rem] leading-[0.92] tracking-[-0.02em] [--rise-delay:0.1s] sm:text-6xl md:text-7xl lg:text-8xl xl:text-[8.5rem]">
             <span className="block text-foreground">Own your</span>
-            <span className="block text-brand">components.</span>
+            <span className="block text-brand-text">components.</span>
           </h1>
 
           <p className="mt-6 animate-rise-in text-pretty font-display font-medium text-base text-muted-foreground tracking-tight [--rise-delay:0.19s] sm:mt-7 sm:text-xl md:text-2xl lg:text-3xl">

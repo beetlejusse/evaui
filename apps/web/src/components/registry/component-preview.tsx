@@ -79,7 +79,7 @@ interface ComponentPreviewProps extends Omit<StageProps, "children" | "className
 }
 
 const pill =
-  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-muted/70 data-[state=active]:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-muted/70 data-[state=active]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Small preview/code toggle used for usage examples. */
 export function ComponentPreview({

@@ -23,9 +23,9 @@ function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="EvaUI home"
-      className={`rounded-md font-display font-extrabold tracking-tight outline-none transition-opacity duration-200 hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 ${className ?? ""}`}
+      className={`rounded-md font-display font-extrabold tracking-tight outline-none transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
     >
-      Eva<span className="text-brand">UI</span>
+      Eva<span className="text-brand-text">UI</span>
     </Link>
   );
 }

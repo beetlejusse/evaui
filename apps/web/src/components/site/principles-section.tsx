@@ -37,7 +37,7 @@ export function PrinciplesSection() {
     <section id="principles" className="relative w-full px-2 sm:px-3">
       <div className="mx-auto max-w-7xl px-3 py-16 sm:px-5 md:py-24">
         <div className="mb-12 max-w-2xl">
-          <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand text-xs uppercase tracking-[0.3em]">
+          <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
             <span className="h-px w-8 bg-brand" />
             Principles / 01
           </span>
@@ -61,7 +61,10 @@ export function PrinciplesSection() {
               key={principle.title}
               className="group -mb-px -mr-px relative border-border border-r border-b p-7 transition-colors duration-300 hover:bg-accent/30 sm:p-8"
             >
-              <span className="font-mono text-muted-foreground/60 text-xs tabular-nums tracking-[0.14em] transition-colors duration-300 group-hover:text-brand">
+              <span
+                aria-hidden
+                className="font-mono text-muted-foreground/60 text-xs tabular-nums tracking-[0.14em] transition-colors duration-300 group-hover:text-brand-text"
+              >
                 {String(index + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-6 font-display font-semibold text-xl tracking-tight">

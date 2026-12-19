@@ -23,7 +23,7 @@ export default function GlobalError({
         An unexpected error occurred while rendering this page.
       </p>
       {error.digest ? (
-        <p className="mt-2 font-mono text-xs text-muted-foreground/70">Digest: {error.digest}</p>
+        <p className="mt-2 font-mono text-xs text-muted-foreground">Digest: {error.digest}</p>
       ) : null}
       <div className="mt-8 flex gap-3">
         <Button onClick={reset}>Try again</Button>

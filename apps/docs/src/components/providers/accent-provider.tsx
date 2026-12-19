@@ -44,7 +44,7 @@ function applyAccent(preset: ThemePreset, isDark: boolean) {
  */
 export function AccentProvider({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
-  const [accentId, setAccentId] = useState<string>(themePresets[0]?.id ?? "violet");
+  const [accentId, setAccentId] = useState<string>(themePresets[0]?.id ?? "rose");
   const [hydrated, setHydrated] = useState(false);
 
   // Load the persisted choice once on mount.

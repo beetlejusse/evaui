@@ -15,6 +15,7 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { docsHref, docsIsExternal, siteConfig } from "@/config/site";
+import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const docs = [
@@ -213,14 +214,13 @@ export function LandingMenu({
                       aria-label={`${preset.label} accent`}
                       title={preset.label}
                       className={cn(
-                        "grid size-8 place-items-center rounded-full outline-none ring-offset-2 ring-offset-popover transition-transform duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                        // The hairline keeps a swatch that matches the menu (Neutral on dark) visible.
+                        "grid size-8 place-items-center rounded-full bg-(--swatch-light) text-(--swatch-fg-light) outline -outline-offset-1 outline-black/10 ring-offset-2 ring-offset-popover transition-transform duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--swatch-dark) dark:text-(--swatch-fg-dark) dark:outline-white/15",
                         active && "ring-2 ring-foreground/70"
                       )}
-                      style={{ backgroundColor: preset.swatch }}
+                      style={swatchVars(preset)}
                     >
-                      {active ? (
-                        <Check className="size-3.5 text-white mix-blend-difference" />
-                      ) : null}
+                      {active ? <Check className="size-3.5" /> : null}
                     </button>
                   );
                 })}
@@ -266,7 +266,7 @@ export function LandingActions({
         target="_blank"
         rel="noreferrer"
         className={cn(
-          "h-8 items-center gap-2 rounded-full px-3.5 font-medium font-nav text-[0.9rem] text-muted-foreground outline-none transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "h-8 items-center gap-2 rounded-full px-3.5 font-medium font-nav text-[0.9rem] text-muted-foreground outline-none transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           githubClassName
         )}
       >
@@ -276,7 +276,7 @@ export function LandingActions({
       <a
         href={docsHref("/installation")}
         {...(docsIsExternal ? { rel: "noreferrer" } : {})}
-        className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-3 pl-4 font-nav font-semibold text-[0.85rem] text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-3 pl-4 font-nav font-semibold text-[0.85rem] text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         Get started
         <ArrowUpRight

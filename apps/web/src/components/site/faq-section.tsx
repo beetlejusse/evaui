@@ -52,7 +52,7 @@ export function FaqSection() {
     <section id="faq" className="relative w-full px-2 sm:px-3">
       <div className="mx-auto grid max-w-7xl gap-10 px-3 py-16 sm:px-5 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand text-xs uppercase tracking-[0.3em]">
+          <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
             <span className="h-px w-8 bg-brand" />
             FAQ / 03
           </span>

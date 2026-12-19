@@ -7,7 +7,7 @@ import { Check, Code, Copy, Eye } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const trigger = cn(
   pill,
@@ -100,7 +100,7 @@ export function SourceTabs({ ts, js }: { ts: ReactNode; js: ReactNode }) {
           <Tabs.Trigger
             key={lang}
             value={lang}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md px-3 font-medium text-muted-foreground text-xs uppercase tracking-wide transition-colors data-[state=active]:bg-muted data-[state=active]:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-3 font-medium text-muted-foreground text-xs uppercase tracking-wide transition-colors data-[state=active]:bg-muted data-[state=active]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {lang === "ts" ? "TypeScript" : "JavaScript"}
           </Tabs.Trigger>

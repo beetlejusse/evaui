@@ -79,7 +79,7 @@ export async function HowItWorksSection() {
 
         <div className="relative z-10 mx-auto max-w-7xl">
           <div className="mb-6 max-w-2xl">
-            <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand text-xs uppercase tracking-[0.3em]">
+            <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
               <span className="h-px w-8 bg-brand" />
               How it works / 02
             </span>
@@ -101,7 +101,7 @@ export async function HowItWorksSection() {
                   <div className="flex gap-6">
                     <span
                       aria-hidden
-                      className="pt-1.5 font-mono text-brand text-xs tabular-nums tracking-[0.14em]"
+                      className="pt-1.5 font-mono text-brand-text text-xs tabular-nums tracking-[0.14em]"
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const cell = "flex h-full items-center border-border/70";
 
 const focusRing =
-  "outline-none focus-visible:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset";
+  "outline-none focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 /**
  * The install command for whatever the visitor is looking at: the current
@@ -55,10 +55,12 @@ function InstallCell() {
         focusRing,
         // A fixed width: the command changes with every component, and a cell
         // that followed its length would shove the search cell on each page.
-        "group hidden w-[26rem] shrink-0 gap-3 border-l px-5 text-left normal-case tracking-normal transition-colors duration-200 hover:bg-accent/40 2xl:flex"
+        // Shown from 1728px: below that the fixed cells crowd the search cell
+        // to nothing and push "Get started" past the edge.
+        "group hidden w-[26rem] shrink-0 gap-3 border-l px-5 text-left normal-case tracking-normal transition-colors duration-200 hover:bg-accent/40 min-[1728px]:flex"
       )}
     >
-      <span aria-hidden className="select-none text-brand">
+      <span aria-hidden className="select-none text-brand-text">
         $
       </span>
       <span className="min-w-0 truncate text-muted-foreground transition-colors duration-200 group-hover:text-foreground">
@@ -68,7 +70,7 @@ function InstallCell() {
         aria-hidden
         className="grid size-4 shrink-0 place-items-center text-muted-foreground transition-colors duration-200 group-hover:text-foreground"
       >
-        {copied ? <Check className="size-3.5 text-brand" /> : <Copy className="size-3.5" />}
+        {copied ? <Check className="size-3.5 text-brand-text" /> : <Copy className="size-3.5" />}
       </span>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
@@ -187,7 +189,7 @@ export function GlobalNav({
             "border-r px-5 font-bold font-display text-xl normal-case tracking-tight transition-colors duration-200 hover:bg-accent/40 sm:px-6"
           )}
         >
-          Eva<span className="text-brand">UI</span>
+          Eva<span className="text-brand-text">UI</span>
         </Link>
 
         {/* numbered links */}
@@ -210,7 +212,7 @@ export function GlobalNav({
                   aria-hidden
                   className={cn(
                     "relative z-10 tabular-nums transition-colors duration-200",
-                    active ? "text-brand" : "text-muted-foreground/50"
+                    active ? "text-brand-text" : "text-muted-foreground/50"
                   )}
                 >
                   {String(index + 1).padStart(2, "0")}
@@ -221,7 +223,7 @@ export function GlobalNav({
                 {count ? (
                   <span
                     key="count"
-                    className="relative z-10 -ml-1 self-start pt-4 text-[0.6rem] text-muted-foreground/70 tabular-nums tracking-normal"
+                    className="relative z-10 -ml-1 self-start pt-4 text-[0.6rem] text-muted-foreground tabular-nums tracking-normal"
                   >
                     <span className="sr-only">(</span>
                     {count}
@@ -237,7 +239,7 @@ export function GlobalNav({
               },
               className: cn(
                 cell,
-                "relative gap-2.5 border-r px-4 font-medium outline-none xl:px-5 transition-colors duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
+                "relative gap-2.5 border-r px-4 font-medium outline-none xl:px-5 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               ),
               onPointerEnter: () => setHovered(item.href),
@@ -313,7 +315,7 @@ export function GlobalNav({
           )}
         >
           <Github className="size-4" />
-          <span className="hidden xl:inline">GitHub</span>
+          <span className="sr-only xl:not-sr-only">GitHub</span>
           <ArrowUpRight
             size={13}
             className="hidden transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 xl:block"
@@ -328,7 +330,7 @@ export function GlobalNav({
         <a
           href={docsHref("/installation")}
           {...(docsIsExternal ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="group hidden h-full items-center gap-2 bg-foreground px-6 font-semibold text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground xl:flex"
+          className="group hidden h-full items-center gap-2 bg-foreground px-6 font-semibold text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:ring-inset xl:flex"
         >
           Get started
           <ArrowUpRight

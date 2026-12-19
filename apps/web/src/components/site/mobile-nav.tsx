@@ -34,7 +34,7 @@ export function MobileNav() {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content className="glass-strong fixed inset-y-3 left-3 z-50 flex w-80 max-w-[85vw] flex-col rounded-2xl p-6 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left">
+        <Dialog.Content className="glass-strong fixed inset-y-3 left-3 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto overscroll-contain rounded-2xl p-6 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left">
           <div className="flex items-center justify-between">
             <Dialog.Title asChild>
               <Link href="/" aria-label="EvaUI home" className="group">
