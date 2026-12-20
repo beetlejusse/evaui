@@ -127,13 +127,18 @@ export async function HowItWorksSection() {
           </ol>
 
           <div className="mt-4 flex flex-col items-stretch gap-3 border-border/70 border-t pt-10 sm:flex-row sm:items-center">
-            <Button size="lg" asChild>
-              <Link href={docsHref("/installation")} className="inline-flex items-center gap-2">
-                Read the installation guide
-                <ArrowUpRight size={16} />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Link
+              href={docsHref("/installation")}
+              className="group/cta relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 font-medium text-background text-sm transition-colors duration-300 hover:text-brand-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-0 origin-bottom scale-y-0 rounded-full bg-brand transition-transform duration-300 ease-out group-hover/cta:scale-y-100"
+              />
+              <span className="relative">Read the installation guide</span>
+              <ArrowUpRight className="relative size-4 transition-transform duration-300 ease-out group-hover/cta:rotate-45" />
+            </Link>
+            <Button size="lg" variant="outline" className="h-11 rounded-full" asChild>
               <Link href={docsHref("/theming")}>Theming</Link>
             </Button>
           </div>
