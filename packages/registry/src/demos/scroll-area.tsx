@@ -29,10 +29,10 @@ function ScrollAreaDemo() {
 }
 
 const themes = [
-  { name: "Aurora", author: "Ada Lovelace", swatch: "from-primary/60 to-sky-500/20" },
-  { name: "Meadow", author: "Grace Hopper", swatch: "from-emerald-500/50 to-amber-500/20" },
-  { name: "Ember", author: "Alan Turing", swatch: "from-amber-500/60 to-destructive/30" },
-  { name: "Tide", author: "Katherine Johnson", swatch: "from-sky-500/60 to-emerald-500/20" },
+  { name: "Aurora", author: "Ada Lovelace", swatch: "from-primary/60 to-chart-4/20" },
+  { name: "Meadow", author: "Grace Hopper", swatch: "from-chart-2/50 to-chart-3/20" },
+  { name: "Ember", author: "Alan Turing", swatch: "from-chart-3/60 to-destructive/30" },
+  { name: "Tide", author: "Katherine Johnson", swatch: "from-chart-4/60 to-chart-2/20" },
   { name: "Slate", author: "Margaret Hamilton", swatch: "from-muted-foreground/50 to-muted" },
   { name: "Orchid", author: "Hedy Lamarr", swatch: "from-primary/40 to-destructive/20" },
 ];
@@ -65,15 +65,15 @@ function ScrollAreaHorizontalDemo() {
 }
 
 const log = [
-  "12:04:11  info   resolving registry https://evaui.dev/r/scroll-area.json",
+  "12:04:11  info   resolving registry https://evaui.tech/r/scroll-area.json",
   "12:04:11  info   fetched 1 item, 1 file, 1 dependency (@radix-ui/react-scroll-area)",
   "12:04:12  info   installing dependencies with bun",
   "12:04:14  info   wrote components/ui/scroll-area.tsx",
   "12:04:14  warn   components/ui/button.tsx already exists, skipped (use --overwrite to replace)",
   "12:04:14  info   updated 0 CSS variables in app/globals.css",
   "12:04:14  done   1 component added in 3.1 s",
-  "12:05:02  info   resolving registry https://evaui.dev/r/resizable.json",
-  "12:05:02  info   fetched 1 item, 1 file, 1 dependency (react-resizable-panels)",
+  "12:05:02  info   resolving registry https://evaui.tech/r/resizable.json",
+  "12:05:02  info   fetched 1 item, 1 file, 2 dependencies (@hugeicons/react, @hugeicons/core-free-icons)",
   "12:05:03  info   installing dependencies with bun",
   "12:05:05  info   wrote components/ui/resizable.tsx",
   "12:05:05  done   1 component added in 2.8 s",
