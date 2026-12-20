@@ -37,7 +37,7 @@ const columns = [
     title: "Connect",
     links: [
       { title: "GitHub", href: siteConfig.links.github, external: true },
-      { title: "X", href: siteConfig.links.twitter, external: true },
+      { title: "X.com", href: siteConfig.links.twitter, external: true },
     ],
   },
 ];

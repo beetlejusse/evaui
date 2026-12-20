@@ -441,21 +441,14 @@
 }
 
 /*
- * Decorative loops stop while their section is scrolled out of view, and
- * everywhere once the visitor presses a pause button. The attributes are set
- * by `usePauseOffscreen` (hooks/use-pause-offscreen.ts) and by the motion
- * preference (components/motion/motion-preference.tsx), which only reaches
- * containers marked `data-motion-loop` so one-time entrances still finish.
- * Both are absent until JavaScript runs, so nothing is ever stuck paused.
+ * Decorative loops stop while their section is scrolled out of view. The
+ * attribute is set by `usePauseOffscreen` (hooks/use-pause-offscreen.ts) and
+ * is absent until JavaScript runs, so nothing is ever stuck paused.
  */
 [data-offscreen="true"],
 [data-offscreen="true"] *,
 [data-offscreen="true"] *::before,
-[data-offscreen="true"] *::after,
-[data-motion="paused"] [data-motion-loop],
-[data-motion="paused"] [data-motion-loop] *,
-[data-motion="paused"] [data-motion-loop] *::before,
-[data-motion="paused"] [data-motion-loop] *::after {
+[data-offscreen="true"] *::after {
   animation-play-state: paused !important;
 }
 

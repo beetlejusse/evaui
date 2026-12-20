@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { AppearanceMenu } from "@/components/appearance-menu";
 import { GlobalNav } from "@/components/site/global-nav";
 import { LandingActions, LandingMenu } from "@/components/site/landing-nav";
+import { LogoMark } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 
 type SiteHeaderVariant = "global" | "hero";
@@ -23,9 +24,12 @@ function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="EvaUI home"
-      className={`rounded-md font-display font-extrabold tracking-tight outline-hidden transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
+      className={`inline-flex items-center gap-[0.2em] rounded-md font-display font-extrabold tracking-tight outline-hidden transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
     >
-      Eva<span className="text-brand-text">UI</span>
+      <LogoMark />
+      <span>
+        Eva<span className="text-brand-text">UI</span>
+      </span>
     </Link>
   );
 }

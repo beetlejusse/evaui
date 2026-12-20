@@ -1,5 +1,4 @@
 import { Star } from "@/components/icons";
-import { SiteMotionToggle } from "@/components/motion/motion-preference";
 import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Marquee } from "@evaui/registry/ui/marquee";
 
@@ -28,16 +27,12 @@ export function MarqueeStrip() {
   return (
     <section className="relative w-full overflow-hidden border-y border-border py-10">
       <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-radial" />
-      <PauseOffscreen
-        data-motion-loop
-        className="relative space-y-4 font-display text-2xl font-semibold tracking-tight text-foreground/80 sm:text-3xl"
-      >
+      <PauseOffscreen className="relative space-y-4 font-display text-2xl font-semibold tracking-tight text-foreground/80 sm:text-3xl">
         <Marquee separator={star}>{items}</Marquee>
         <Marquee reverse duration={65} separator={star}>
           {items}
         </Marquee>
       </PauseOffscreen>
-      <SiteMotionToggle className="absolute end-3 bottom-3 sm:end-5" />
     </section>
   );
 }

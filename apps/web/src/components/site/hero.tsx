@@ -5,7 +5,6 @@ import { Button } from "@evaui/registry/ui/button";
 import { ShimmerButton } from "@evaui/registry/ui/shimmer-button";
 import Link from "next/link";
 
-import { SiteMotionToggle } from "@/components/motion/motion-preference";
 import { InstallCommand } from "@/components/registry/install-command";
 import { GradientBars } from "@/components/site/backdrops/gradient-bars";
 import { SiteHeader } from "@/components/site/site-header";
@@ -42,7 +41,6 @@ export function Hero({ componentCount }: { componentCount?: number }) {
         {/* ---------- panel: rounded card on mobile, notched on md+ ---------- */}
         <div
           ref={panelRef}
-          data-motion-loop
           className="absolute inset-0 overflow-hidden rounded-3xl border border-border lg:rounded-none lg:border-0 lg:[-webkit-mask:url(#heroNotch)] lg:[mask:url(#heroNotch)]"
         >
           <div className="absolute inset-0 opacity-55">
@@ -62,9 +60,6 @@ export function Hero({ componentCount }: { componentCount?: number }) {
           <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/40 via-transparent to-background/70" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,var(--background)_100%)] opacity-70" />
         </div>
-
-        {/* Pause for the bars and glows behind the content (WCAG 2.2.2). */}
-        <SiteMotionToggle className="absolute end-4 bottom-4 z-20 sm:end-6 sm:bottom-6" />
 
         {/* ---------- notch outline (border) — md+ only ---------- */}
         <svg

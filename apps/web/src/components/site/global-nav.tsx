@@ -9,6 +9,7 @@ import { AppearanceMenu } from "@/components/appearance-menu";
 import { ArrowUpRight, Check, Copy, Github, X } from "@/components/icons";
 import { useCopy } from "@/components/registry/use-copy";
 import { usePackageManager } from "@/components/registry/use-package-manager";
+import { LogoMark } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { SearchTrigger } from "@/components/site/site-search";
 import { docsHref, docsIsExternal, mainNav, siteConfig } from "@/config/site";
@@ -180,10 +181,13 @@ export function GlobalNav({
           className={cn(
             cell,
             focusRing,
-            "border-r px-5 font-bold font-display text-xl normal-case tracking-tight transition-colors duration-200 hover:bg-accent/40 sm:px-6"
+            "gap-[0.2em] border-r px-4 font-bold font-display text-xl normal-case tracking-tight transition-colors duration-200 hover:bg-accent/40 sm:px-5"
           )}
         >
-          Eva<span className="text-brand-text">UI</span>
+          <LogoMark />
+          <span>
+            Eva<span className="text-brand-text">UI</span>
+          </span>
         </Link>
 
         {/* numbered links */}
