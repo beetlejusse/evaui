@@ -23,7 +23,7 @@ function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="EvaUI home"
-      className={`rounded-md font-display font-extrabold tracking-tight outline-none transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
+      className={`rounded-md font-display font-extrabold tracking-tight outline-hidden transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
     >
       Eva<span className="text-brand-text">UI</span>
     </Link>
@@ -51,7 +51,7 @@ function HeroHeader() {
         <Wordmark className="text-xl" />
         <div className="flex items-center gap-2">
           <AppearanceMenu />
-          <MobileNav />
+          <MobileNav className="size-10 border border-border bg-card/70 backdrop-blur-md" />
         </div>
       </div>
 

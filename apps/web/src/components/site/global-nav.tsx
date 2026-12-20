@@ -3,21 +3,23 @@
 import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { AppearanceMenu } from "@/components/appearance-menu";
-import { ArrowUpRight, Check, Copy, Github } from "@/components/icons";
+import { ArrowUpRight, Check, Copy, Github, X } from "@/components/icons";
+import { useCopy } from "@/components/registry/use-copy";
+import { usePackageManager } from "@/components/registry/use-package-manager";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { SearchTrigger } from "@/components/site/site-search";
 import { docsHref, docsIsExternal, mainNav, siteConfig } from "@/config/site";
-import { installCommand } from "@/lib/install";
+import { installCommand, runnerFor } from "@/lib/install";
 import { cn } from "@/lib/utils";
 
 /** A cell of the bar: full height, separated from its neighbor by a hairline. */
 const cell = "flex h-full items-center border-border/70";
 
 const focusRing =
-  "outline-none focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+  "outline-hidden focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 /**
  * The install command for whatever the visitor is looking at: the current
@@ -25,25 +27,12 @@ const focusRing =
  */
 function InstallCell() {
   const pathname = usePathname();
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
+  const [pm] = usePackageManager();
 
   const slug = pathname.startsWith("/components/") ? pathname.split("/")[2] : undefined;
   const name = slug || "button";
-  const command = installCommand(name, "bun");
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard unavailable: nothing to do.
-    }
-  }, [command]);
+  const command = installCommand(name, pm);
+  const { state, copy } = useCopy(command, 1600);
 
   return (
     <button
@@ -63,17 +52,24 @@ function InstallCell() {
       <span aria-hidden className="select-none text-brand-text">
         $
       </span>
-      <span className="min-w-0 truncate text-muted-foreground transition-colors duration-200 group-hover:text-foreground">
-        bunx shadcn add <span className="text-foreground">@evaui/{name}</span>
+      {/* Shows exactly what the button copies; the full command is also its name and title. */}
+      <span
+        title={command}
+        className="min-w-0 truncate text-muted-foreground transition-colors duration-200 group-hover:text-foreground"
+      >
+        {runnerFor(pm)} add <span className="text-foreground">@evaui/{name}</span>
       </span>
       <span
         aria-hidden
         className="grid size-4 shrink-0 place-items-center text-muted-foreground transition-colors duration-200 group-hover:text-foreground"
       >
-        {copied ? <Check className="size-3.5 text-brand-text" /> : <Copy className="size-3.5" />}
-      </span>
-      <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+        {state === "copied" ? (
+          <Check className="size-3.5 text-brand-text" />
+        ) : state === "failed" ? (
+          <X className="size-3.5 text-destructive" />
+        ) : (
+          <Copy className="size-3.5" />
+        )}
       </span>
     </button>
   );
@@ -167,13 +163,11 @@ export function GlobalNav({
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* No entrance: the bar is on every page, so it is simply there (and
+          visible in the server HTML, before any script runs). */}
       <motion.header
-        initial={{ y: -16, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: -16, opacity: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 flex h-14 items-stretch border-border/70 border-b font-mono text-[0.72rem] uppercase tracking-[0.14em] transition-[background-color,backdrop-filter] duration-300",
+          "fixed inset-x-0 top-0 z-50 flex h-14 items-stretch border-border/70 border-b font-mono text-xs uppercase tracking-[0.14em] transition-[background-color,backdrop-filter] duration-300",
           // Nearly opaque in both states: a thin tint let the page blur
           // through as a smudge during the scroll-to-top of a navigation.
           scrolled ? "bg-background/90 backdrop-blur-md" : "bg-background/80 backdrop-blur-md"
@@ -223,7 +217,7 @@ export function GlobalNav({
                 {count ? (
                   <span
                     key="count"
-                    className="relative z-10 -ml-1 self-start pt-4 text-[0.6rem] text-muted-foreground tabular-nums tracking-normal"
+                    className="relative z-10 -ms-1 self-start pt-3.5 text-[0.6875rem] text-muted-foreground tabular-nums tracking-normal"
                   >
                     <span className="sr-only">(</span>
                     {count}
@@ -239,7 +233,7 @@ export function GlobalNav({
               },
               className: cn(
                 cell,
-                "relative gap-2.5 border-r px-4 font-medium outline-none xl:px-5 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "relative gap-2.5 border-r px-4 font-medium outline-hidden xl:px-5 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               ),
               onPointerEnter: () => setHovered(item.href),
@@ -316,27 +310,21 @@ export function GlobalNav({
         >
           <Github className="size-4" />
           <span className="sr-only xl:not-sr-only">GitHub</span>
-          <ArrowUpRight
-            size={13}
-            className="hidden transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 xl:block"
-          />
+          <ArrowUpRight size={13} className="hidden xl:block" />
         </a>
         <div className={cn(cell, "border-l px-2.5")}>
           <AppearanceMenu className="size-9 rounded-md border-transparent bg-transparent backdrop-blur-none hover:bg-accent" />
         </div>
         <div className={cn(cell, "border-l px-2.5 lg:hidden")}>
-          <MobileNav />
+          <MobileNav className="rounded-md" />
         </div>
         <a
           href={docsHref("/installation")}
           {...(docsIsExternal ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="group hidden h-full items-center gap-2 bg-foreground px-6 font-semibold text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:ring-inset xl:flex"
+          className="group hidden h-full items-center gap-2 bg-foreground px-6 font-semibold text-background outline-hidden transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:bg-brand focus-visible:text-brand-foreground focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:ring-inset xl:flex"
         >
           Get started
-          <ArrowUpRight
-            size={14}
-            className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
+          <ArrowUpRight size={14} className="transition-transform duration-200 ease-out" />
         </a>
       </motion.header>
     </MotionConfig>

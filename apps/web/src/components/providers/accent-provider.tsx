@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { type ThemePreset, themePresets } from "@/lib/themes";
+import { withoutTransitions } from "@/lib/without-transitions";
 
 const STORAGE_KEY = "evaui-accent";
 const ACCENT_TOKENS = ["primary", "primary-foreground", "ring", "brand-text"] as const;
@@ -29,9 +30,11 @@ const AccentContext = createContext<AccentContextValue | null>(null);
 function applyAccent(preset: ThemePreset, isDark: boolean) {
   const tokens = isDark ? preset.dark : preset.light;
   const root = document.documentElement;
-  for (const token of ACCENT_TOKENS) {
-    root.style.setProperty(`--${token}`, tokens[token]);
-  }
+  withoutTransitions(() => {
+    for (const token of ACCENT_TOKENS) {
+      root.style.setProperty(`--${token}`, tokens[token]);
+    }
+  });
 }
 
 /**

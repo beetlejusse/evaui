@@ -31,7 +31,7 @@ const pages = [
 ];
 
 const docs = [
-  { title: "Introduction", hint: "What evaui is and how it works", path: "" },
+  { title: "Introduction", hint: "What EvaUI is and how it works", path: "" },
   { title: "Installation", hint: "Register the namespace, add a component", path: "/installation" },
   { title: "Theming", hint: "Tokens, dark mode, CSS variables", path: "/theming" },
   { title: "CLI", hint: "The shadcn commands you will use", path: "/cli" },
@@ -39,12 +39,10 @@ const docs = [
 ];
 
 const themes = [
-  { value: "light", title: "Light theme" },
-  { value: "dark", title: "Dark theme" },
-  { value: "system", title: "Match system theme" },
+  { value: "light", title: "Light mode" },
+  { value: "dark", title: "Dark mode" },
+  { value: "system", title: "Auto mode (match your system)" },
 ];
-
-const titleCase = (value: string) => value.replace(/\b\w/g, (char) => char.toUpperCase());
 
 /**
  * Ranks a result for a query. Every word of the query must appear somewhere
@@ -67,7 +65,7 @@ function rank(value: string, search: string, keywords?: string[]): number {
 /** Small mono tag on the trailing edge of a result. */
 function Tag({ children }: { children: string }) {
   return (
-    <span className="ml-auto shrink-0 pl-3 font-mono text-[0.65rem] text-muted-foreground uppercase tracking-[0.14em]">
+    <span className="ms-auto shrink-0 ps-3 font-mono text-xs text-muted-foreground uppercase tracking-[0.12em]">
       {children}
     </span>
   );
@@ -120,7 +118,8 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
       onOpenChange={onOpenChange}
       title="Search"
       description="Search components, documentation, and pages."
-      contentClassName="sm:max-w-xl rounded-xl"
+      // Opened many times a session, so it appears at once and only fades out.
+      contentClassName="sm:max-w-xl rounded-xl data-[state=open]:animate-none"
       filter={rank}
     >
       <CommandInput placeholder="Search components, docs, pages…" />
@@ -128,7 +127,11 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
         <CommandEmpty>No results. Try a component name, like “dialog”.</CommandEmpty>
 
         {groups.map(([category, items]) => (
-          <CommandGroup key={category} heading={titleCase(category)}>
+          <CommandGroup
+            key={category}
+            heading={category}
+            className="[&_[cmdk-group-heading]]:capitalize"
+          >
             {items.map((item) => (
               <CommandItem
                 key={item.name}
@@ -185,7 +188,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
           {themes.map((theme) => (
             <CommandItem
               key={theme.value}
-              value={`theme ${theme.title}`}
+              value={`mode appearance ${theme.title}`}
               keywords={["appearance", "mode", "color scheme"]}
               onSelect={() => run(() => setTheme(theme.value))}
             >
@@ -196,7 +199,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
         </CommandGroup>
       </CommandList>
 
-      <div className="flex items-center gap-4 border-t px-3 py-2 font-mono text-[0.65rem] text-muted-foreground uppercase tracking-[0.14em]">
+      <div className="flex items-center gap-4 border-t px-3 py-2 font-mono text-xs text-muted-foreground uppercase tracking-[0.12em]">
         <span>
           <kbd className="font-mono text-foreground">↑↓</kbd> Navigate
         </span>

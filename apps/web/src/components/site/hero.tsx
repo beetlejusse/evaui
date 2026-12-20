@@ -4,8 +4,8 @@ import { ArrowRight } from "@/components/icons";
 import { Button } from "@evaui/registry/ui/button";
 import { ShimmerButton } from "@evaui/registry/ui/shimmer-button";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
+import { SiteMotionToggle } from "@/components/motion/motion-preference";
 import { InstallCommand } from "@/components/registry/install-command";
 import { GradientBars } from "@/components/site/backdrops/gradient-bars";
 import { SiteHeader } from "@/components/site/site-header";
@@ -24,7 +24,6 @@ const NOTCH_PATH =
   "M0 0.096 V0.982 C0 0.992 0.004 0.9985 0.012 0.9985 H0.988 C0.996 0.9985 1 0.992 1 0.982 V0.096 C1 0.086 0.996 0.08 0.988 0.08 H0.843 C0.835 0.08 0.83 0.073 0.83 0.06 V0.026 C0.83 0.018 0.826 0.012 0.818 0.012 L0.352 0.012 C0.344 0.012 0.339 0.018 0.339 0.026 V0.06 C0.339 0.073 0.334 0.08 0.326 0.08 H0.012 C0.004 0.08 0 0.086 0 0.096 Z";
 
 export function Hero({ componentCount }: { componentCount?: number }) {
-  const router = useRouter();
   const panelRef = usePauseOffscreen<HTMLDivElement>();
 
   return (
@@ -43,6 +42,7 @@ export function Hero({ componentCount }: { componentCount?: number }) {
         {/* ---------- panel: rounded card on mobile, notched on md+ ---------- */}
         <div
           ref={panelRef}
+          data-motion-loop
           className="absolute inset-0 overflow-hidden rounded-3xl border border-border lg:rounded-none lg:border-0 lg:[-webkit-mask:url(#heroNotch)] lg:[mask:url(#heroNotch)]"
         >
           <div className="absolute inset-0 opacity-55">
@@ -62,6 +62,9 @@ export function Hero({ componentCount }: { componentCount?: number }) {
           <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/40 via-transparent to-background/70" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,var(--background)_100%)] opacity-70" />
         </div>
+
+        {/* Pause for the bars and glows behind the content (WCAG 2.2.2). */}
+        <SiteMotionToggle className="absolute end-4 bottom-4 z-20 sm:end-6 sm:bottom-6" />
 
         {/* ---------- notch outline (border) — md+ only ---------- */}
         <svg
@@ -98,8 +101,10 @@ export function Hero({ componentCount }: { componentCount?: number }) {
           </div>
 
           <div className="mt-6 flex w-full max-w-md animate-rise-in flex-col items-stretch gap-3 [--rise-delay:0.37s] sm:w-auto sm:flex-row sm:items-center sm:justify-center">
-            <ShimmerButton size="lg" onClick={() => router.push("/components")}>
-              Browse components <ArrowRight className="size-4" />
+            <ShimmerButton size="lg" asChild>
+              <Link href="/components">
+                Browse components <ArrowRight className="size-4 rtl:-scale-x-100" />
+              </Link>
             </ShimmerButton>
             <Button size="lg" variant="outline" asChild>
               <Link href={docsHref()}>Read the docs</Link>

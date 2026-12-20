@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -52,8 +51,8 @@ export const metadata: Metadata = {
     "copy paste components",
     "radix",
   ],
-  authors: [{ name: "evaui" }],
-  creator: "evaui",
+  authors: [{ name: "EvaUI" }],
+  creator: "EvaUI",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -110,7 +109,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </SiteChrome>
         </Providers>
-        <Analytics />
       </body>
     </html>
   );

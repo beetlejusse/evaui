@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageIntro } from "@/components/site/page-intro";
 import { ThemeCustomizer } from "@/components/theme-customizer";
 
 export const metadata: Metadata = {
@@ -10,21 +11,13 @@ export const metadata: Metadata = {
 
 export default function ThemesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <header className="max-w-2xl">
-        <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.28em]">
-          <span className="h-px w-8 bg-brand" />
-          Theme studio
-        </span>
-        <h1 className="font-bold font-display text-4xl tracking-[-0.03em] sm:text-5xl">Themes</h1>
-        <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-          Pick an accent and radius — every change applies live across the components on the right
-          and the whole site. When it looks right, copy the CSS into your project.
-        </p>
-      </header>
-      <div className="mt-10">
-        <ThemeCustomizer />
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+      <PageIntro
+        label="Theme studio"
+        title="Themes"
+        description="Pick an accent and a radius. Every change applies live to the preview and to the rest of the site. When it looks right, copy the CSS into your project."
+      />
+      <ThemeCustomizer />
     </div>
   );
 }

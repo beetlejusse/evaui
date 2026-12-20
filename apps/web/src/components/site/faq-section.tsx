@@ -12,7 +12,7 @@ import { docsHref } from "@/config/site";
 
 const questions = [
   {
-    question: "Is evaui an npm package?",
+    question: "Is EvaUI an npm package?",
     answer:
       "No. It is a registry, not a runtime library. Components are copied into your project as source through the shadcn CLI, and from then on they are your code. There is nothing of ours to add to your dependencies.",
   },
@@ -34,7 +34,7 @@ const questions = [
   {
     question: "Can I use it with Tailwind v3?",
     answer:
-      "No. evaui targets Tailwind CSS v4 with CSS-first configuration and oklch color tokens.",
+      "No. EvaUI targets Tailwind CSS v4 with CSS-first configuration and oklch color tokens.",
   },
   {
     question: "Can I host the registry myself?",
@@ -65,7 +65,7 @@ export function FaqSection() {
               { text: "answered.", accent: true },
             ]}
           />
-          <p className="mt-5 max-w-sm text-base text-muted-foreground leading-relaxed">
+          <p className="mt-5 max-w-sm text-pretty text-base text-muted-foreground leading-relaxed">
             Something else on your mind? The{" "}
             <Link
               href={docsHref("/faq")}
@@ -84,7 +84,7 @@ export function FaqSection() {
                 <AccordionTrigger className="py-5 font-display font-medium text-lg tracking-tight sm:text-xl">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="max-w-2xl text-base text-muted-foreground leading-relaxed">
+                <AccordionContent className="max-w-lg text-pretty text-base text-muted-foreground leading-relaxed">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

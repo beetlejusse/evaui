@@ -13,7 +13,7 @@ const columns = [
     links: [
       { title: "Components", href: "/components", external: false },
       { title: "Themes", href: "/themes", external: false },
-      { title: "Documentation", href: docsHref(), external: docsIsExternal },
+      { title: "Docs", href: docsHref(), external: docsIsExternal },
     ],
   },
   {
@@ -45,7 +45,7 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="relative w-full px-2 pb-2 sm:px-3 sm:pb-3">
-      <FooterSurface className="rounded-[2rem] border border-border bg-card px-6 pt-14 sm:px-10 md:px-14 md:pt-20">
+      <FooterSurface className="rounded-3xl border border-border bg-card px-6 pt-14 sm:px-10 md:px-14 md:pt-20">
         <div className="relative z-10 mx-auto max-w-7xl">
           <div className="flex flex-col gap-12 pb-12 lg:flex-row lg:items-start lg:justify-between lg:gap-24 lg:pb-14">
             <div className="max-w-xl">
@@ -87,9 +87,9 @@ export function SiteFooter() {
             >
               {columns.map((col) => (
                 <div key={col.title}>
-                  <h4 className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-foreground/70">
+                  <h3 className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-foreground/70">
                     {col.title}
-                  </h4>
+                  </h3>
                   <ul className="space-y-3.5">
                     {col.links.map((link) => (
                       <li key={link.title}>

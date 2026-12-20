@@ -35,11 +35,11 @@ export default function Template({ children }: { children: ReactNode }) {
       if (!ref.current || isFirstPage.current || prefersReducedMotion()) return;
       gsap.fromTo(
         ref.current,
-        { opacity: 0, y: 12 },
+        { opacity: 0, y: 8 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.55,
+          duration: 0.35,
           ease: EASE.out,
           // A leftover transform would turn this wrapper into the containing
           // block for every `position: fixed` element inside the page.

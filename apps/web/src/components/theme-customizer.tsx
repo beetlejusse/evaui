@@ -9,12 +9,14 @@ import { useAccent } from "@/components/providers/accent-provider";
 import { CodeBlock } from "@/components/registry/code-block";
 import { type RadiusOption, radiusOptions, serializeTheme, swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
+import { withoutTransitions } from "@/lib/without-transitions";
 
-function PanelLabel({ children }: { children: string }) {
+/** A panel's small heading; inside a fieldset it is the group's `legend`. */
+function PanelLabel({ children, as: Tag = "p" }: { children: string; as?: "p" | "legend" }) {
   return (
-    <p className="mb-4 font-medium text-muted-foreground text-xs uppercase tracking-[0.2em]">
+    <Tag className="mb-4 font-medium text-muted-foreground text-xs uppercase tracking-[0.2em]">
       {children}
-    </p>
+    </Tag>
   );
 }
 
@@ -24,7 +26,7 @@ export function ThemeCustomizer() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--radius", radius);
+    withoutTransitions(() => root.style.setProperty("--radius", radius));
     return () => {
       root.style.removeProperty("--radius");
     };
@@ -39,7 +41,7 @@ export function ThemeCustomizer() {
       {/* ---------- controls ---------- */}
       <div className="glass-strong space-y-8 rounded-2xl p-5 lg:sticky lg:top-24 sm:p-6">
         <fieldset>
-          <PanelLabel>Accent</PanelLabel>
+          <PanelLabel as="legend">Accent</PanelLabel>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
             {presets.map((p) => (
               <button
@@ -70,7 +72,7 @@ export function ThemeCustomizer() {
         </fieldset>
 
         <fieldset>
-          <PanelLabel>Radius</PanelLabel>
+          <PanelLabel as="legend">Radius</PanelLabel>
           <div className="flex flex-wrap gap-2">
             {radiusOptions.map((r) => (
               <button
@@ -103,7 +105,7 @@ export function ThemeCustomizer() {
 
       {/* ---------- live preview (fills the width) ---------- */}
       <div className="glass-strong bg-noise relative rounded-2xl p-6 sm:p-8">
-        <div className="relative z-10 flex items-center justify-between">
+        <div className="relative z-10 flex items-baseline justify-between">
           <PanelLabel>Live preview</PanelLabel>
           <span className="rounded-full bg-primary/15 px-2.5 py-1 font-medium text-brand-text text-xs">
             {accent.label}
@@ -135,10 +137,10 @@ export function ThemeCustomizer() {
               <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <Check className="size-4" />
               </span>
-              <h4 className="font-semibold">Card title</h4>
+              <p className="font-semibold">Card title</p>
             </div>
             <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-              A surface using the theme's radius, accent ring, and tokens.
+              A surface using the theme’s radius, accent ring, and tokens.
             </p>
             <div className="mt-4 flex gap-2">
               <Button size="sm">Confirm</Button>
@@ -153,11 +155,14 @@ export function ThemeCustomizer() {
             <p className="mb-4 font-medium text-sm">Inputs</p>
             <div className="space-y-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <input
-                  type="text"
+                  type="search"
+                  name="preview-search"
+                  aria-label="Search (sample field)"
+                  autoComplete="off"
                   placeholder="Search…"
-                  className="h-10 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 w-full rounded-lg border border-input bg-background ps-9 pe-3 text-base outline-hidden transition-colors focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -172,7 +177,7 @@ export function ThemeCustomizer() {
               </div>
               <button
                 type="button"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-start text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Focusable field
               </button>

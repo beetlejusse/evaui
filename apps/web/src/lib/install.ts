@@ -10,6 +10,11 @@ const RUNNERS: Record<PackageManager, string> = {
 
 export const packageManagers = Object.keys(RUNNERS) as PackageManager[];
 
+/** The runner a package manager uses for the shadcn CLI, e.g. `bunx shadcn@latest`. */
+export function runnerFor(pm: PackageManager = "bun"): string {
+  return RUNNERS[pm];
+}
+
 export function installCommand(name: string, pm: PackageManager = "bun"): string {
   return `${RUNNERS[pm]} add ${siteConfig.namespace}/${name}`;
 }

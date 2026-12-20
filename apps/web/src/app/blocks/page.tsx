@@ -4,14 +4,14 @@ import { ComingSoon } from "@/components/site/coming-soon";
 
 export const metadata: Metadata = {
   title: "Blocks",
-  description: "Page sections built from evaui components. Coming soon.",
+  description: "Page sections built from EvaUI components. Coming soon.",
 };
 
 export default function BlocksPage() {
   return (
     <ComingSoon
       label="Blocks"
-      description="Page sections built from evaui components are on their way. Until then, every component is ready to copy."
+      description="Page sections built from EvaUI components are on their way. Until then, every component is ready to copy."
     />
   );
 }

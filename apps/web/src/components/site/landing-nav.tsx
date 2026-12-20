@@ -19,7 +19,7 @@ import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
 const docs = [
-  { title: "Introduction", hint: "What evaui is and why it is a registry.", path: "" },
+  { title: "Introduction", hint: "What EvaUI is and why it is a registry.", path: "" },
   {
     title: "Installation",
     hint: "Register the namespace and add a component.",
@@ -30,13 +30,12 @@ const docs = [
   { title: "FAQ", hint: "Short answers to common questions.", path: "/faq" },
 ];
 
-const titleCase = (value: string) => value.replace(/\b\w/g, (char) => char.toUpperCase());
-
 const trigger =
   "h-8 rounded-full bg-transparent px-3.5 font-nav font-medium text-[0.9rem] text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus:bg-foreground/5 focus:text-foreground data-[state=open]:bg-foreground/10 data-[state=open]:text-foreground data-[state=open]:hover:bg-foreground/10 data-[state=open]:focus:bg-foreground/10";
 
+// Inner radius = the panel's radius minus its padding, so corners sit concentric.
 const panelLink =
-  "rounded-xl p-3 hover:bg-foreground/5 hover:text-foreground focus:bg-foreground/5 focus:text-foreground";
+  "rounded-lg p-3 hover:bg-foreground/5 hover:text-foreground focus:bg-foreground/5 focus:text-foreground";
 
 /**
  * The landing page's menu: three triggers that open rich panels in one shared,
@@ -95,7 +94,7 @@ export function LandingMenu({
               <NavigationMenuLink asChild>
                 <Link
                   href="/components"
-                  className="group/feature relative flex h-full flex-col justify-end overflow-hidden rounded-xl bg-linear-to-br from-primary/25 via-primary/10 to-transparent p-4 ring-1 ring-border ring-inset hover:bg-transparent focus:bg-transparent"
+                  className="group/feature relative flex h-full flex-col justify-end overflow-hidden rounded-lg bg-linear-to-br from-primary/25 via-primary/10 to-transparent p-4 ring-1 ring-border ring-inset hover:bg-transparent focus:bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
                 >
                   <span
                     aria-hidden
@@ -109,10 +108,7 @@ export function LandingMenu({
                   </span>
                   <span className="relative mt-3 inline-flex items-center gap-1 text-muted-foreground text-xs transition-colors group-hover/feature:text-foreground">
                     Browse the catalog
-                    <ArrowUpRight
-                      size={12}
-                      className="transition-transform duration-200 group-hover/feature:translate-x-0.5 group-hover/feature:-translate-y-0.5"
-                    />
+                    <ArrowUpRight size={12} className="shrink-0" />
                   </span>
                 </Link>
               </NavigationMenuLink>
@@ -128,7 +124,7 @@ export function LandingMenu({
                           "flex-row items-center justify-between gap-3 px-3 py-2.5"
                         )}
                       >
-                        <span className="font-medium">{titleCase(category)}</span>
+                        <span className="font-medium capitalize">{category}</span>
                         <span className="text-muted-foreground text-xs tabular-nums">{count}</span>
                       </Link>
                     </NavigationMenuLink>
@@ -215,7 +211,7 @@ export function LandingMenu({
                       title={preset.label}
                       className={cn(
                         // The hairline keeps a swatch that matches the menu (Neutral on dark) visible.
-                        "grid size-8 place-items-center rounded-full bg-(--swatch-light) text-(--swatch-fg-light) outline -outline-offset-1 outline-black/10 ring-offset-2 ring-offset-popover transition-transform duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--swatch-dark) dark:text-(--swatch-fg-dark) dark:outline-white/15",
+                        "grid size-8 place-items-center rounded-full bg-(--swatch-light) text-(--swatch-fg-light) outline -outline-offset-1 outline-black/10 ring-offset-2 ring-offset-popover transition-shadow duration-200 hover:ring-2 hover:ring-foreground/30 focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--swatch-dark) dark:text-(--swatch-fg-dark) dark:outline-white/15",
                         active && "ring-2 ring-foreground/70"
                       )}
                       style={swatchVars(preset)}
@@ -234,7 +230,7 @@ export function LandingMenu({
                   )}
                 >
                   <span>
-                    <span className="block font-medium">Open the theme builder</span>
+                    <span className="block font-medium">Open the theme studio</span>
                     <span className="block text-muted-foreground text-xs">
                       Tune accent and radius, then copy the CSS.
                     </span>
@@ -266,7 +262,7 @@ export function LandingActions({
         target="_blank"
         rel="noreferrer"
         className={cn(
-          "h-8 items-center gap-2 rounded-full px-3.5 font-medium font-nav text-[0.9rem] text-muted-foreground outline-none transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "h-8 items-center gap-2 rounded-full px-3.5 font-medium font-nav text-[0.9rem] text-muted-foreground outline-hidden transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           githubClassName
         )}
       >
@@ -276,13 +272,10 @@ export function LandingActions({
       <a
         href={docsHref("/installation")}
         {...(docsIsExternal ? { rel: "noreferrer" } : {})}
-        className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-3 pl-4 font-nav font-semibold text-[0.85rem] text-background outline-none transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-3 pl-4 font-nav font-semibold text-[0.85rem] text-background outline-hidden transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         Get started
-        <ArrowUpRight
-          size={14}
-          className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        />
+        <ArrowUpRight size={14} className="shrink-0" />
       </a>
     </div>
   );

@@ -7,6 +7,7 @@
  * from one place. This is the only module that touches `@hugeicons/*`.
  */
 import {
+  ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   ArrowUpLeft01Icon,
@@ -34,11 +35,26 @@ import {
 import { HugeiconsIcon, type HugeiconsIconProps } from "@hugeicons/react";
 import { forwardRef } from "react";
 
+import { cn } from "@/lib/utils";
+
 export type IconProps = Omit<HugeiconsIconProps, "icon">;
 
+/**
+ * Icons are decorative unless given a name: hidden from assistive tech by
+ * default, and drawn with a 1.5px stroke at every size (HugeIcons scales its
+ * stroke with the icon, which left 12-16px icons hairline next to medium text).
+ */
 function icon(node: HugeiconsIconProps["icon"], name: string) {
-  const Icon = forwardRef<SVGSVGElement, IconProps>((props, ref) => (
-    <HugeiconsIcon ref={ref} icon={node} {...props} />
+  const Icon = forwardRef<SVGSVGElement, IconProps>(({ className, ...props }, ref) => (
+    <HugeiconsIcon
+      ref={ref}
+      icon={node}
+      aria-hidden={props["aria-label"] ? undefined : true}
+      // The size prop stays at 24 while CSS sets the drawn size, so
+      // absoluteStrokeWidth would not help: keep the stroke unscaled instead.
+      className={cn("[&_*]:[vector-effect:non-scaling-stroke]", className)}
+      {...props}
+    />
   ));
   Icon.displayName = name;
   return Icon;
@@ -49,6 +65,7 @@ export const ArrowRight = icon(ArrowRight01Icon, "ArrowRight");
 export const ArrowUpLeft = icon(ArrowUpLeft01Icon, "ArrowUpLeft");
 export const ArrowUpRight = icon(ArrowUpRight01Icon, "ArrowUpRight");
 export const Check = icon(Tick02Icon, "Check");
+export const ChevronDown = icon(ArrowDown01Icon, "ChevronDown");
 export const Code = icon(SourceCodeIcon, "Code");
 export const Copy = icon(Copy01Icon, "Copy");
 export const Download = icon(Download01Icon, "Download");

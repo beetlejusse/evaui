@@ -21,7 +21,7 @@ export default function ComponentsLayout({ children }: { children: ReactNode }) 
       <SkipLink href="#component">Skip the component list</SkipLink>
       <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 xl:gap-14">
         <aside className="hidden lg:block">
-          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto py-2 pr-2">
+          <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain py-2 pe-2">
             <ComponentNav groups={groups} />
           </div>
         </aside>
@@ -32,7 +32,7 @@ export default function ComponentsLayout({ children }: { children: ReactNode }) 
           <div className="mb-6 lg:hidden">
             <MobileComponentNav groups={groups} />
           </div>
-          <div id="component" tabIndex={-1} className="outline-none">
+          <div id="component" tabIndex={-1} className="outline-hidden">
             {children}
           </div>
         </div>

@@ -18,7 +18,7 @@ export function PageIntro({ label, title, description, children }: PageIntroProp
       <h1 className="mt-5 max-w-3xl text-balance font-bold font-display text-4xl leading-[1.02] tracking-[-0.03em] sm:text-6xl">
         {title}
       </h1>
-      <p className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
+      <p className="mt-5 max-w-xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
         {description}
       </p>
       {children ? <div className="mt-8">{children}</div> : null}

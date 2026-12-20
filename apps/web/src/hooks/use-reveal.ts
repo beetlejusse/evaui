@@ -38,9 +38,9 @@ function rootMarginFor(start: string): string {
  */
 export function useReveal<T extends HTMLElement = HTMLDivElement>(options: UseRevealOptions = {}) {
   const {
-    y = 28,
+    y = 16,
     delay = 0,
-    duration = 0.9,
+    duration = 0.6,
     stagger,
     start = "top 88%",
     immediate = false,
@@ -55,6 +55,9 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(options: UseRe
       const targets: Element | Element[] = stagger ? Array.from(el.children) : el;
 
       if (prefersReducedMotion()) return;
+      // Already on screen when the page loads (a short page, a restored scroll
+      // position): leave it be rather than blink it out and back in.
+      if (!immediate && el.getBoundingClientRect().top < window.innerHeight) return;
 
       // Opacity, not autoAlpha: autoAlpha also sets `visibility: hidden`, which
       // takes every link and button inside out of the tab order until the

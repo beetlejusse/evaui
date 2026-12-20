@@ -115,7 +115,7 @@ export function FooterWordmark({ className }: { className?: string }) {
 
   return (
     <div ref={ref} aria-hidden className={cn("h-[17vw] select-none overflow-hidden", className)}>
-      <div className="flex justify-center pt-[1.5vw] font-black font-display text-[29vw] leading-[0.8] tracking-[-0.04em]">
+      <div className="flex justify-center pt-[1.5vw] font-display font-extrabold text-[29vw] leading-[0.8] tracking-[-0.04em]">
         {LETTERS.map(({ char, accent }) => (
           <span
             key={char}

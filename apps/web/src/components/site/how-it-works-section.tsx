@@ -31,7 +31,7 @@ const steps: {
   },
   {
     title: "Add a component",
-    body: "The CLI fetches the source, installs the packages it imports, and pulls in any evaui components it builds on.",
+    body: "The CLI fetches the source, installs the packages it imports, and pulls in any EvaUI components it builds on.",
     filename: "terminal",
     language: "bash",
     code: installCommand("dialog", "bun"),
@@ -73,7 +73,7 @@ export async function HowItWorksSection() {
 
   return (
     <section id="how-it-works" className="relative w-full px-2 sm:px-3">
-      <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-5 py-20 sm:px-8 md:px-12 md:py-28">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-20 sm:px-8 md:px-12 md:py-28">
         <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-radial opacity-70" />
         <div className="pointer-events-none absolute -right-32 bottom-0 size-[26rem] rounded-full bg-primary/10 blur-[130px]" />
 
@@ -109,7 +109,7 @@ export async function HowItWorksSection() {
                       <h3 className="font-display font-semibold text-2xl tracking-tight sm:text-3xl">
                         {step.title}
                       </h3>
-                      <p className="mt-3 max-w-md text-base text-muted-foreground leading-relaxed">
+                      <p className="mt-3 max-w-md text-pretty text-base text-muted-foreground leading-relaxed">
                         {step.body}
                       </p>
                     </div>

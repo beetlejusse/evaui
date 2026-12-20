@@ -58,11 +58,6 @@ export function PreviewStage({
       <div className="@container relative w-full min-w-0">
         {bleed || flush ? children : <div className="flex justify-center">{children}</div>}
       </div>
-      {resizable ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-          <div className="h-1 w-8 rounded-full bg-muted-foreground/30" />
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -79,7 +74,7 @@ interface ComponentPreviewProps extends Omit<StageProps, "children" | "className
 }
 
 const pill =
-  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-muted/70 data-[state=active]:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground data-[state=active]:border-border data-[state=active]:bg-muted/70 data-[state=active]:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Small preview/code toggle used for usage examples. */
 export function ComponentPreview({
@@ -105,13 +100,13 @@ export function ComponentPreview({
         </Tabs.Trigger>
       </Tabs.List>
 
-      <Tabs.Content value="preview" className="mt-3 focus-visible:outline-none" tabIndex={-1}>
+      <Tabs.Content value="preview" className="mt-3 focus-visible:outline-hidden" tabIndex={-1}>
         <PreviewStage resizable={resizable} minH={minH} bleed={bleed}>
           {preview}
         </PreviewStage>
       </Tabs.Content>
 
-      <Tabs.Content value="code" className="mt-3 focus-visible:outline-none" tabIndex={-1}>
+      <Tabs.Content value="code" className="mt-3 focus-visible:outline-hidden" tabIndex={-1}>
         <CodeBlock code={code} html={codeHtml} language={language} collapsible />
       </Tabs.Content>
     </Tabs.Root>

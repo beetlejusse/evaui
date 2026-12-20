@@ -36,7 +36,7 @@ export function SiteChrome({ header, footer, searchIndex, children }: SiteChrome
         <SkipLink href="#main">Skip to content</SkipLink>
         {header}
         {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
-        <main id="main" tabIndex={-1} className="flex-1 pt-20 outline-none">
+        <main id="main" tabIndex={-1} className="flex-1 pt-20 outline-hidden">
           {children}
         </main>
         {footer}

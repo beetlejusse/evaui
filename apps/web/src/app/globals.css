@@ -34,14 +34,17 @@
   --secondary-foreground: oklch(0.22 0.01 292);
   --muted: oklch(0.97 0.004 292);
   --muted-foreground: oklch(0.52 0.02 292);
-  --accent: oklch(0.96 0.02 15);
-  --accent-foreground: oklch(0.36 0.14 15);
+  /* Hover and highlight fills follow whichever accent preset is active. */
+  --accent: color-mix(in oklab, var(--primary) 10%, var(--background));
+  --accent-foreground: color-mix(in oklab, var(--primary) 60%, var(--foreground));
 
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Orange-red rather than true red, so errors never read as the rose accent. */
+  --destructive: oklch(0.54 0.2 38);
   --destructive-foreground: oklch(0.985 0 0);
 
   --border: oklch(0.9 0.006 292);
-  --input: oklch(0.9 0.006 292);
+  /* Field and control edges at 3:1, so inputs, checkboxes and switches are visible. */
+  --input: oklch(0.66 0.006 292);
   --ring: oklch(0.56 0.22 15);
   /* The accent as text: AccentProvider swaps it per preset (see lib/themes.ts). */
   --brand-text: oklch(0.53 0.21 15);
@@ -49,11 +52,16 @@
   /* Consumed by @evaui/shimmer-button (also declared in its registry cssVars). */
   --shimmer-color: oklch(1 0 0 / 0.6);
 
+  /* The code surface is dark in both appearances. */
+  --code: oklch(0.2 0.012 285);
+  --code-foreground: oklch(0.92 0 0);
+
+  /* Five series hues that stay apart for red-green colour blindness, each at 3:1 or more. */
   --chart-1: oklch(0.56 0.22 15);
-  --chart-2: oklch(0.6 0.15 160);
-  --chart-3: oklch(0.72 0.16 70);
-  --chart-4: oklch(0.55 0.2 255);
-  --chart-5: oklch(0.6 0.22 15);
+  --chart-2: oklch(0.55 0.17 250);
+  --chart-3: oklch(0.66 0.15 70);
+  --chart-4: oklch(0.6 0.13 175);
+  --chart-5: oklch(0.52 0.2 300);
 
   /* Glass + spatial surfaces. */
   --glass-bg: oklch(1 0 0 / 62%);
@@ -87,14 +95,14 @@
   --secondary-foreground: oklch(0.98 0.002 292);
   --muted: oklch(0.23 0.009 292);
   --muted-foreground: oklch(0.72 0.02 292);
-  --accent: oklch(0.3 0.03 15);
-  --accent-foreground: oklch(0.93 0.03 15);
+  --accent: color-mix(in oklab, var(--primary) 18%, var(--background));
+  --accent-foreground: color-mix(in oklab, var(--primary) 35%, var(--foreground));
 
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.72 0.17 40);
   --destructive-foreground: oklch(0.2 0.03 22);
 
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 35%);
   --ring: oklch(0.7 0.19 15);
   --brand-text: oklch(0.7 0.19 15);
 
@@ -154,6 +162,8 @@
   --color-brand: var(--primary);
   --color-brand-foreground: var(--primary-foreground);
   --color-brand-text: var(--brand-text);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
@@ -270,14 +280,23 @@
 
   html {
     scroll-behavior: smooth;
+    /* Anchors and keyboard focus stop below the fixed header, not under it. */
+    scroll-padding-block-start: 5rem;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
     letter-spacing: -0.011em;
     overflow-x: hidden;
+  }
+
+  /* The body's slight negative tracking suits Geist, not monospace. */
+  code,
+  kbd,
+  pre,
+  samp {
+    letter-spacing: normal;
   }
 
   ::selection {
@@ -332,30 +351,6 @@
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow: 0 1px 0 0 var(--glass-highlight) inset, 0 8px 40px -12px var(--glass-shadow);
-}
-
-/* Cursor-following radial highlight for glass/framed surfaces. */
-@utility spotlight {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  background: radial-gradient(
-    340px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-    color-mix(in oklch, var(--primary) 22%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-.spotlight:hover::before {
-  opacity: 1;
 }
 
 /* Accent glow used behind CTAs and framed panels. */
@@ -414,18 +409,6 @@
   mask-image: radial-gradient(ellipse farthest-side at center, black 25%, transparent);
 }
 
-@layer utilities {
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
 /*
  * Shiki-highlighted code inside our own dark code surface (.code-surface):
  * the surface owns the background, Shiki owns only token colors, and CSS
@@ -453,19 +436,26 @@
   width: 2rem;
   margin-right: 1.25rem;
   text-align: right;
-  color: color-mix(in oklab, white 28%, transparent);
+  color: color-mix(in oklab, white 45%, transparent);
   user-select: none;
 }
 
 /*
- * Decorative loops stop while their section is scrolled out of view. The
- * attribute is set by `usePauseOffscreen` (hooks/use-pause-offscreen.ts); it
- * is absent until JavaScript runs, so nothing is ever stuck paused.
+ * Decorative loops stop while their section is scrolled out of view, and
+ * everywhere once the visitor presses a pause button. The attributes are set
+ * by `usePauseOffscreen` (hooks/use-pause-offscreen.ts) and by the motion
+ * preference (components/motion/motion-preference.tsx), which only reaches
+ * containers marked `data-motion-loop` so one-time entrances still finish.
+ * Both are absent until JavaScript runs, so nothing is ever stuck paused.
  */
 [data-offscreen="true"],
 [data-offscreen="true"] *,
 [data-offscreen="true"] *::before,
-[data-offscreen="true"] *::after {
+[data-offscreen="true"] *::after,
+[data-motion="paused"] [data-motion-loop],
+[data-motion="paused"] [data-motion-loop] *,
+[data-motion="paused"] [data-motion-loop] *::before,
+[data-motion="paused"] [data-motion-loop] *::after {
   animation-play-state: paused !important;
 }
 
