@@ -29,6 +29,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "bento-grid": () => import("./bento-grid"),
   "border-beam": () => import("./border-beam"),
   breadcrumb: () => import("./breadcrumb"),
+  "brutalist-footer": () => import("./brutalist-footer"),
   calendar: () => import("./calendar"),
   card: () => import("./card"),
   "card-stack": () => import("./card-stack"),
@@ -121,4 +122,5 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "topography-background": () => import("./topography-background"),
   "tree-view": () => import("./tree-view"),
   typewriter: () => import("./typewriter"),
+  "wordmark-footer": () => import("./wordmark-footer"),
 };

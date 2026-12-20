@@ -9,6 +9,7 @@ import { HUGEICONS_DEPS, type RegistryEntry, withSchema } from "./manifest/defin
 import { displayEntries } from "./manifest/display";
 import { effectEntries } from "./manifest/effects";
 import { feedbackEntries } from "./manifest/feedback";
+import { footerEntries } from "./manifest/footers";
 import { inputEntries } from "./manifest/inputs";
 import { navigationEntries } from "./manifest/navigation";
 import { overlayEntries } from "./manifest/overlays";
@@ -565,6 +566,7 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
   ...pickerEntries,
   ...overlayEntries,
   ...navigationEntries,
+  ...footerEntries,
   ...displayEntries,
   ...feedbackEntries,
   ...controlEntries,
