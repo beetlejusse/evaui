@@ -27,6 +27,10 @@ import {
 
 import { ArrowUpRight, X } from "@/components/icons";
 
+/** A portrait from Unsplash, for the signed-in user. */
+const MAYA_AVATAR =
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces&q=80&auto=format";
+
 /*
  * Sidebar demos. Each sidebar is shown exactly as its original standalone app
  * presents it — same shell, same background, same content — first as a blurred
@@ -274,7 +278,7 @@ export function SidebarAppShell() {
         <Sidebar
           activeId={activeId}
           onSelect={setActiveId}
-          user={{ name: "Ada Lovelace", email: "ada@evaui.tech" }}
+          user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: MAYA_AVATAR }}
         />
         <main className="flex h-full min-w-0 flex-1 flex-col">
           <header className="flex shrink-0 items-center gap-2 px-5 pt-6 lg:px-10 lg:pt-5">
@@ -397,7 +401,13 @@ export function SidebarV2AppShell() {
               </span>
             </>
           )}
-          <span className="ml-auto size-7 rounded-full bg-linear-to-br from-neutral-300 to-neutral-400 dark:from-neutral-600 dark:to-neutral-700" />
+          <img
+            src={MAYA_AVATAR}
+            alt=""
+            width={28}
+            height={28}
+            className="ml-auto size-7 rounded-full bg-neutral-200 object-cover dark:bg-neutral-700"
+          />
         </header>
         <motion.div
           key={`${selection.railId}-${selection.itemId}`}

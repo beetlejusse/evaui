@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/bento-grid";
 import { cn } from "@/lib/utils";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 /** The same small panel three times, two of them under another primary color. */
@@ -355,18 +356,16 @@ function BentoGridRowsDemo() {
           <BentoCardTitle>Design review</BentoCardTitle>
         </BentoCardHeader>
         <ol className="flex flex-1 flex-col justify-end gap-3 p-6 pt-0 text-sm">
-          {["Grace Hopper", "Hedy Lamarr", "Ada Lovelace"].map((name) => (
-            <li key={name} className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-medium text-[0.625rem]"
-              >
-                {name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")}
-              </span>
-              <span className="truncate">{name}</span>
+          {[people.noah, people.priya, people.maya].map((person) => (
+            <li key={person.name} className="flex items-center gap-2.5">
+              <img
+                src={person.avatar}
+                alt=""
+                width={28}
+                height={28}
+                className="size-7 shrink-0 rounded-full bg-muted object-cover"
+              />
+              <span className="truncate">{person.name}</span>
             </li>
           ))}
         </ol>

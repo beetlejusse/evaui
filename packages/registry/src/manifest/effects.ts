@@ -357,10 +357,10 @@ export const effectEntries: RegistryEntry[] = [
         description:
           "Round the image with clip-path instead of overflow-hidden, so the page behind its corners is not blurred in.",
         code: `<figure className="relative [clip-path:inset(0_round_1.25rem)]">
-  <img src="/terraces.jpg" alt="Terraced tea fields under a low sun" />
+  <img src="/balloons.jpg" alt="Hot air balloons rising over a valley at sunrise" />
   <ProgressiveBlur blur={32} className="h-[46%] bg-linear-to-t from-black/45" />
   <figcaption className="absolute inset-x-6 bottom-5 text-white">
-    The morning pick
+    First light
   </figcaption>
 </figure>`,
       },
@@ -748,7 +748,7 @@ export const effectEntries: RegistryEntry[] = [
   <RunList />
 </PhoneFrame>
 <PhoneFrame bleed className="max-w-56 text-white">
-  <img src="/lock-screen.jpg" alt="" className="size-full object-cover" />
+  <img src="/canyon-road.jpg" alt="" className="size-full object-cover" />
 </PhoneFrame>`,
       },
     ],

@@ -19,6 +19,7 @@ import { AnimatedList } from "@/components/ui/animated-list";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 const events = [
@@ -140,7 +141,7 @@ function BuildLog({ onRestart }: { onRestart: () => void }) {
   );
 }
 
-const guests = ["Katherine Johnson", "Hedy Lamarr", "Grace Hopper", "Ada Lovelace"];
+const guests = [people.amara, people.priya, people.daniel, people.maya];
 
 function AnimatedListLiveDemo() {
   const [count, setCount] = React.useState(2);
@@ -162,18 +163,16 @@ function AnimatedListLiveDemo() {
         gap="0"
         className="min-h-52 overflow-hidden"
       >
-        {invited.map((name) => (
-          <div key={name} className="flex h-13 items-center gap-3 border-b px-1 text-sm">
-            <span
-              aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-medium text-xs"
-            >
-              {name
-                .split(" ")
-                .map((part) => part[0])
-                .join("")}
-            </span>
-            <span className="min-w-0 truncate">{name}</span>
+        {invited.map((person) => (
+          <div key={person.name} className="flex h-13 items-center gap-3 border-b px-1 text-sm">
+            <img
+              src={person.avatar}
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 shrink-0 rounded-full bg-muted object-cover"
+            />
+            <span className="min-w-0 truncate">{person.name}</span>
             <span className="ms-auto text-muted-foreground text-xs">Invited</span>
           </div>
         ))}

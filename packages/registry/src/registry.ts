@@ -360,7 +360,7 @@ export const registry: RegistryEntry[] = [
         code: `<SidebarProvider>
   <div className="flex">
     <Sidebar
-      user={{ name: "Ada Lovelace", email: "ada@evaui.tech" }}
+      user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: "/maya.jpg" }}
       onSelect={(id) => router.push(\`/\${id}\`)}
     />
     <main className="flex-1">{/* page */}</main>

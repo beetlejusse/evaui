@@ -2,26 +2,18 @@
 
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 
+import { photo, scenes } from "./photos";
 import type { DemoMap } from "./types";
 
 function AspectRatioDemo() {
   return (
     <figure className="w-full max-w-md">
-      <AspectRatio
-        ratio={16 / 9}
-        className="overflow-hidden rounded-lg border bg-linear-to-br from-primary/30 via-accent to-background"
-      >
-        <svg
-          viewBox="0 0 160 90"
-          preserveAspectRatio="xMidYMid slice"
-          className="size-full text-primary"
-          role="img"
-          aria-label="Abstract cover: a sun rising over layered hills"
-        >
-          <circle cx="118" cy="30" r="14" className="fill-current opacity-60" />
-          <path d="M0 62 Q40 38 80 58 T160 50 V90 H0 Z" className="fill-current opacity-25" />
-          <path d="M0 74 Q50 52 95 70 T160 66 V90 H0 Z" className="fill-current opacity-40" />
-        </svg>
+      <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-lg border bg-muted">
+        <img
+          src={photo(scenes.lake, 448, 252)}
+          alt="A rowing boat on a turquoise lake below steep mountains"
+          className="size-full object-cover"
+        />
       </AspectRatio>
       <figcaption className="mt-2 text-center text-muted-foreground text-sm">
         A 16 / 9 cover that keeps its shape at any width.
@@ -31,9 +23,9 @@ function AspectRatioDemo() {
 }
 
 const covers = [
-  { title: "Night Shift", gradient: "from-primary/40 to-accent", radius: 6 },
-  { title: "Tidewater", gradient: "from-chart-2/30 to-chart-4/20", radius: 10 },
-  { title: "Golden Hour", gradient: "from-chart-3/30 to-primary/20", radius: 14 },
+  { title: "Night Shift", src: photo(scenes.milkyWay, 120) },
+  { title: "Tidewater", src: photo(scenes.surf, 120) },
+  { title: "Golden Hour", src: photo(scenes.hazyHills, 120) },
 ];
 
 function AspectRatioSquareDemo() {
@@ -41,14 +33,8 @@ function AspectRatioSquareDemo() {
     <ul className="grid w-full max-w-sm grid-cols-3 gap-3">
       {covers.map((cover) => (
         <li key={cover.title} className="min-w-0">
-          <AspectRatio
-            ratio={1}
-            className={`flex items-center justify-center overflow-hidden rounded-lg border bg-linear-to-br ${cover.gradient}`}
-          >
-            <svg viewBox="0 0 48 48" className="size-1/2 text-foreground/70" aria-hidden="true">
-              <circle cx="24" cy="24" r="20" className="fill-none stroke-current" strokeWidth="2" />
-              <circle cx="24" cy="24" r={cover.radius} className="fill-current opacity-40" />
-            </svg>
+          <AspectRatio ratio={1} className="overflow-hidden rounded-lg border bg-muted">
+            <img src={cover.src} alt="" className="size-full object-cover" />
           </AspectRatio>
           <p className="mt-2 truncate font-medium text-sm">{cover.title}</p>
         </li>
@@ -61,17 +47,11 @@ function AspectRatioPhotoDemo() {
   return (
     <div className="w-full max-w-xs">
       <AspectRatio ratio={4 / 3} className="overflow-hidden rounded-lg border bg-muted">
-        <svg
-          viewBox="0 0 120 90"
-          preserveAspectRatio="xMidYMid slice"
-          className="size-full text-muted-foreground"
-          role="img"
-          aria-label="Placeholder for a 4 by 3 photo"
-        >
-          <rect x="14" y="14" width="92" height="62" rx="6" className="fill-background" />
-          <circle cx="40" cy="36" r="7" className="fill-current opacity-50" />
-          <path d="M22 68 L50 44 L66 58 L80 48 L98 68 Z" className="fill-current opacity-35" />
-        </svg>
+        <img
+          src={photo(scenes.goldenGate, 320, 240)}
+          alt="The Golden Gate Bridge from the hills above it, at dusk"
+          className="size-full object-cover"
+        />
       </AspectRatio>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { BrowserFrame, PhoneFrame } from "@/components/ui/device-frame";
 
+import { photo, scenes } from "./photos";
 import type { DemoMap } from "./types";
 
 const runs = [
@@ -200,25 +201,18 @@ function RunList() {
 
 function Poster() {
   return (
-    <svg
-      viewBox="0 0 300 640"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Lock screen with a path winding to the hills"
-      className="absolute inset-0 size-full"
-    >
-      <rect width="300" height="640" fill="oklch(0.4 0.1 270)" />
-      <circle cx="205" cy="210" r="46" fill="oklch(0.86 0.1 60)" />
-      <path d="M0 330 80 250l70 60 70-84 80 90v330H0Z" fill="oklch(0.33 0.09 285)" />
-      <path d="M0 420c60-50 120-44 170-20s90 10 130-30v280H0Z" fill="oklch(0.26 0.07 285)" />
-      <path
-        d="M120 640c10-60 90-70 96-112s-70-38-76-74 24-38 30-58"
-        fill="none"
-        stroke="oklch(0.86 0.1 60)"
-        strokeWidth="12"
-        strokeLinecap="round"
+    <>
+      <img
+        src={photo(scenes.canyonRoad, 224, 480)}
+        alt="Lock screen: a road running between red canyon walls"
+        className="absolute inset-0 size-full object-cover"
       />
-    </svg>
+      {/* Keeps the white text readable on the bright sky. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-b from-black/45 via-black/10 to-transparent"
+      />
+    </>
   );
 }
 

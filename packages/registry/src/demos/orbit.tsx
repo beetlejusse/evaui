@@ -19,6 +19,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Orbit, OrbitItem, OrbitRing } from "@/components/ui/orbit";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 const inner = [
@@ -84,7 +85,15 @@ function OrbitDemo() {
   );
 }
 
-const reviewers = ["AL", "GH", "HL", "KJ", "DV", "MH", "MJ"];
+const reviewers = [
+  people.maya,
+  people.daniel,
+  people.priya,
+  people.amara,
+  people.lucas,
+  people.elena,
+  people.jonas,
+];
 
 function OrbitPausedDemo() {
   const [paused, setPaused] = React.useState(false);
@@ -96,17 +105,18 @@ function OrbitPausedDemo() {
           <span className="text-muted-foreground text-sm">reading now</span>
         </p>
         <OrbitRing radius={104} duration={36} path={false}>
-          {reviewers.map((name, index) => (
+          {reviewers.map((person) => (
             <OrbitItem
-              key={name}
-              className="grid size-10 place-items-center rounded-full font-medium text-xs ring-4 ring-background"
-              style={{
-                // Pulled toward the text color, so the initials stay legible on every tint.
-                color: `color-mix(in oklab, var(--chart-${(index % 5) + 1}) 55%, var(--foreground))`,
-                backgroundColor: `color-mix(in oklab, var(--chart-${(index % 5) + 1}) 18%, var(--card))`,
-              }}
+              key={person.name}
+              className="size-10 overflow-hidden rounded-full bg-muted ring-4 ring-background"
             >
-              {name}
+              <img
+                src={person.avatar}
+                alt=""
+                width={40}
+                height={40}
+                className="size-full object-cover"
+              />
             </OrbitItem>
           ))}
         </OrbitRing>

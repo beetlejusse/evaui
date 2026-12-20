@@ -153,17 +153,20 @@ export const displayEntries: RegistryEntry[] = [
         description:
           "Three presets, plus any size or radius through className. The text scales with the preset.",
         code: `<Avatar size="sm">
-  <AvatarImage src="/ada.jpg" alt="Ada Lovelace" />
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="Maya Chen" />
+  <AvatarFallback>MC</AvatarFallback>
 </Avatar>
 <Avatar>
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="Maya Chen" />
+  <AvatarFallback>MC</AvatarFallback>
 </Avatar>
 <Avatar size="lg">
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="Maya Chen" />
+  <AvatarFallback>MC</AvatarFallback>
 </Avatar>
 <Avatar className="size-14 text-lg">
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="Maya Chen" />
+  <AvatarFallback>MC</AvatarFallback>
 </Avatar>
 <Avatar size="lg" className="rounded-lg">
   <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">ev</AvatarFallback>
@@ -177,6 +180,7 @@ export const displayEntries: RegistryEntry[] = [
         code: `<AvatarGroup max={3} aria-label="Reviewers">
   {people.map((person) => (
     <Avatar key={person.name} role="img" aria-label={person.name}>
+      <AvatarImage src={person.avatar} alt="" />
       <AvatarFallback>{person.initials}</AvatarFallback>
     </Avatar>
   ))}
@@ -185,6 +189,7 @@ export const displayEntries: RegistryEntry[] = [
 <AvatarGroup size="lg" max={4} total={128} aria-label="Contributors">
   {people.map((person) => (
     <Avatar key={person.name} role="img" aria-label={person.name}>
+      <AvatarImage src={person.avatar} alt="" />
       <AvatarFallback>{person.initials}</AvatarFallback>
     </Avatar>
   ))}
@@ -196,12 +201,14 @@ export const displayEntries: RegistryEntry[] = [
         description:
           "Give the badge an aria-label when the dot is the only place the status appears. It can also hold a small icon.",
         code: `<Avatar size="lg">
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="Maya Chen" />
+  <AvatarFallback>MC</AvatarFallback>
   <AvatarBadge variant="success" aria-label="Online" />
 </Avatar>
 
 <Avatar size="lg" aria-hidden="true">
-  <AvatarFallback>AL</AvatarFallback>
+  <AvatarImage src="/maya.jpg" alt="" />
+  <AvatarFallback>MC</AvatarFallback>
   <AvatarBadge>
     <CheckIcon />
   </AvatarBadge>
@@ -461,7 +468,7 @@ export const displayEntries: RegistryEntry[] = [
         description:
           "The box reserves its height up front, so a placeholder and the loaded photo occupy the same space.",
         code: `<AspectRatio ratio={4 / 3} className="overflow-hidden rounded-lg border bg-muted">
-  <img src="/photo.jpg" alt="Harbor at dusk" className="size-full object-cover" />
+  <img src="/golden-gate.jpg" alt="The Golden Gate Bridge at dusk" className="size-full object-cover" />
 </AspectRatio>`,
       },
     ],

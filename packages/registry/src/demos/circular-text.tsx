@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { CircularText } from "@/components/ui/circular-text";
 
+import { photo, scenes } from "./photos";
 import type { DemoMap } from "./types";
 
 function CircularTextDemo() {
@@ -40,11 +41,15 @@ function CircularTextDemo() {
 function CircularTextSealDemo() {
   return (
     <div className="relative mt-6 w-full max-w-sm rounded-2xl border bg-card p-4 shadow-sm">
-      <div className="h-56 rounded-xl bg-[radial-gradient(120%_90%_at_20%_10%,oklch(0.8_0.1_75),transparent_60%),linear-gradient(160deg,oklch(0.62_0.12_45),oklch(0.36_0.07_30))]" />
+      <img
+        src={photo(scenes.stoneware, 352, 224)}
+        alt="Four speckled stoneware cups on a white shelf"
+        className="h-56 w-full rounded-xl bg-muted object-cover"
+      />
       <div className="flex items-baseline justify-between gap-4 px-2 pt-4 pb-1">
         <div>
-          <h3 className="font-medium">Stoneware bowl</h3>
-          <p className="text-muted-foreground text-sm">Iron glaze, 18 cm</p>
+          <h3 className="font-medium">Stoneware cups</h3>
+          <p className="text-muted-foreground text-sm">Speckled glaze, set of four</p>
         </div>
         <p className="font-medium tabular-nums">$64</p>
       </div>
@@ -66,7 +71,14 @@ function CircularTextSealDemo() {
 
 function CircularTextPlayDemo() {
   return (
-    <div className="relative grid h-72 w-full max-w-2xl place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(90%_120%_at_80%_0%,oklch(0.6_0.12_250),transparent_65%),linear-gradient(200deg,oklch(0.35_0.06_260),oklch(0.18_0.03_270))] text-white">
+    <div className="relative isolate grid h-72 w-full max-w-2xl place-items-center overflow-hidden rounded-2xl bg-neutral-900 text-white">
+      {/* The poster of the film, darkened so the ring of text stays readable. */}
+      <img
+        src={photo(scenes.cloudPeaks, 672, 288)}
+        alt=""
+        className="-z-10 absolute inset-0 size-full object-cover"
+      />
+      <span aria-hidden="true" className="-z-10 absolute inset-0 bg-black/45" />
       <button
         type="button"
         className="group rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

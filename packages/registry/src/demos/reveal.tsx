@@ -7,6 +7,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealGroup } from "@/components/ui/reveal";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 /** Remounts its children, so an entrance can be watched again. */
@@ -94,14 +95,15 @@ function RevealDemo() {
         <div className={`${tile} justify-between gap-4`}>
           <p className="text-muted-foreground text-sm">On call</p>
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium text-primary text-xs"
-            >
-              GH
-            </span>
+            <img
+              src={people.daniel.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-full bg-muted object-cover"
+            />
             <p className="font-medium text-sm leading-tight">
-              Grace Hopper
+              {people.daniel.name}
               <span className="block font-normal text-muted-foreground">Slept through it</span>
             </p>
           </div>

@@ -2,21 +2,22 @@
 
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 
+import { photo, scenes } from "./photos";
 import type { DemoMap } from "./types";
 
 const songs = [
-  { name: "Paper Lanterns", artist: "Low Tide Choir", length: "3:42", hue: 25 },
-  { name: "Northbound", artist: "Etta Kove", length: "4:08", hue: 250 },
-  { name: "Glass Harbor", artist: "The Ferrymen", length: "2:57", hue: 190 },
-  { name: "Second Wind", artist: "Marlow and Finch", length: "3:21", hue: 90 },
-  { name: "Copper Wire", artist: "Ida Sund", length: "5:16", hue: 55 },
-  { name: "Halfway House", artist: "Night Bakery", length: "3:03", hue: 340 },
-  { name: "Slow Signal", artist: "Orla Quist", length: "4:44", hue: 155 },
-  { name: "Rooftop Weather", artist: "Low Tide Choir", length: "3:36", hue: 285 },
-  { name: "Two Left Shoes", artist: "The Ferrymen", length: "2:29", hue: 70 },
-  { name: "Salt and Static", artist: "Etta Kove", length: "3:58", hue: 215 },
-  { name: "Understudy", artist: "Ida Sund", length: "4:20", hue: 10 },
-  { name: "Last Tram Home", artist: "Night Bakery", length: "6:02", hue: 130 },
+  { name: "Paper Lanterns", artist: "Low Tide Choir", length: "3:42", art: scenes.orangeBranches },
+  { name: "Northbound", artist: "Etta Kove", length: "4:08", art: scenes.mountains },
+  { name: "Glass Harbor", artist: "The Ferrymen", length: "2:57", art: scenes.seaSunset },
+  { name: "Second Wind", artist: "Marlow and Finch", length: "3:21", art: scenes.poppies },
+  { name: "Copper Wire", artist: "Ida Sund", length: "5:16", art: scenes.guitarRoom },
+  { name: "Halfway House", artist: "Night Bakery", length: "3:03", art: scenes.loneTree },
+  { name: "Slow Signal", artist: "Orla Quist", length: "4:44", art: scenes.tealPeak },
+  { name: "Rooftop Weather", artist: "Low Tide Choir", length: "3:36", art: scenes.skyline },
+  { name: "Two Left Shoes", artist: "The Ferrymen", length: "2:29", art: scenes.crowd },
+  { name: "Salt and Static", artist: "Etta Kove", length: "3:58", art: scenes.surfAerial },
+  { name: "Understudy", artist: "Ida Sund", length: "4:20", art: scenes.canopy },
+  { name: "Last Tram Home", artist: "Night Bakery", length: "6:02", art: scenes.goldenCity },
 ];
 
 /**
@@ -35,21 +36,16 @@ function ProgressiveBlurDemo() {
         aria-label="Recently played"
         className="h-full overflow-y-auto px-3 pt-20 pb-20 focus-visible:outline-hidden"
       >
-        {songs.map((song, index) => (
+        {songs.map((song) => (
           <li key={song.name} className="flex items-center gap-3 rounded-lg px-2 py-2">
-            <span
-              aria-hidden="true"
-              className="relative size-11 shrink-0 overflow-hidden rounded-md"
-              style={{ backgroundColor: `oklch(0.62 0.16 ${song.hue})` }}
-            >
-              <span
-                className="absolute size-full rounded-full"
-                style={{
-                  backgroundColor: `oklch(0.86 0.11 ${song.hue + 40})`,
-                  translate: `${(index % 3) * 28 - 10}% ${(index % 4) * 18 + 20}%`,
-                }}
-              />
-            </span>
+            <img
+              src={photo(song.art, 44)}
+              alt=""
+              width={44}
+              height={44}
+              loading="lazy"
+              className="size-11 shrink-0 rounded-md bg-muted object-cover"
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-sm">{song.name}</span>
               <span className="block truncate text-muted-foreground text-sm">{song.artist}</span>
@@ -67,68 +63,18 @@ function ProgressiveBlurDemo() {
   );
 }
 
-/** One contour of the near hill, `drop` pixels below its ridge. */
-const nearHill = (drop: number) =>
-  `M-10 ${282 + drop}C90 ${214 + drop} 190 ${232 + drop * 0.92} 300 ${276 + drop}S520 ${330 + drop * 0.9} 650 ${250 + drop * 1.08}`;
-/** And of the one behind it. */
-const farHill = (drop: number) =>
-  `M-10 ${246 + drop}C70 ${262 + drop} 180 ${258 + drop} 290 ${214 + drop * 1.1}S480 ${172 + drop * 1.2} 650 ${222 + drop}`;
-
-function Terraces() {
-  return (
-    <svg
-      viewBox="0 0 640 420"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Terraced tea fields under a low sun"
-      className="size-full"
-    >
-      <defs>
-        <linearGradient id="progressive-blur-demo-sky" x2="0" y2="1">
-          <stop stopColor="oklch(0.74 0.11 25)" />
-          <stop offset="0.55" stopColor="oklch(0.9 0.09 75)" />
-        </linearGradient>
-      </defs>
-      <rect width="640" height="420" fill="url(#progressive-blur-demo-sky)" />
-      <circle cx="452" cy="118" r="44" fill="oklch(0.97 0.07 95)" />
-      <path
-        d="M0 206 96 132l58 46 84-76 92 88 74-50 96 70 70-44 70 40v220H0Z"
-        fill="oklch(0.66 0.09 10)"
-      />
-      <path d="M0 236 80 190l90 34 110-52 100 48 120-46 140 58v200H0Z" fill="oklch(0.5 0.08 350)" />
-      <path d={`${farHill(0)}V420H-10Z`} fill="oklch(0.6 0.13 130)" />
-      <g fill="none" stroke="oklch(0.48 0.12 140)" strokeWidth="5">
-        {[12, 25, 39, 54, 70, 87].map((drop) => (
-          <path key={drop} d={farHill(drop)} />
-        ))}
-      </g>
-      <path d={`${nearHill(0)}V420H-10Z`} fill="oklch(0.53 0.13 145)" />
-      <g fill="none" stroke="oklch(0.36 0.09 155)" strokeWidth="9">
-        {[18, 38, 60, 84, 110, 138, 168].map((drop) => (
-          <path key={drop} d={nearHill(drop)} />
-        ))}
-      </g>
-      {/* Two pickers with their baskets. */}
-      <g>
-        <path d="M186 292v-26" stroke="oklch(0.9 0.1 85)" strokeWidth="9" strokeLinecap="round" />
-        <circle cx="186" cy="253" r="7" fill="oklch(0.42 0.06 50)" />
-        <path d="M177 250q9-13 18 0Z" fill="oklch(0.62 0.2 25)" />
-        <path d="M214 300v-24" stroke="oklch(0.6 0.19 25)" strokeWidth="9" strokeLinecap="round" />
-        <circle cx="214" cy="264" r="7" fill="oklch(0.42 0.06 50)" />
-        <path d="M205 261q9-13 18 0Z" fill="oklch(0.95 0.04 90)" />
-      </g>
-    </svg>
-  );
-}
-
 function ProgressiveBlurImageDemo() {
   return (
     <figure className="relative aspect-[4/3] w-full max-w-lg [clip-path:inset(0_round_1.25rem)]">
-      <Terraces />
+      <img
+        src={photo(scenes.balloons, 512, 384)}
+        alt="Hot air balloons rising over a valley of rock chimneys at sunrise"
+        className="size-full object-cover"
+      />
       <ProgressiveBlur blur={32} className="h-[46%] bg-linear-to-t from-black/45" />
       <figcaption className="absolute inset-x-6 bottom-5 text-white">
-        <p className="font-display font-semibold text-2xl tracking-tight">The morning pick</p>
-        <p className="mt-1 text-sm text-white/80">Munnar, 6:20. The first leaves go by noon.</p>
+        <p className="font-display font-semibold text-2xl tracking-tight">First light</p>
+        <p className="mt-1 text-sm text-white/80">Göreme, 5:40. Every basket is down by eight.</p>
       </figcaption>
     </figure>
   );

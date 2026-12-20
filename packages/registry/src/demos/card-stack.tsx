@@ -2,41 +2,41 @@
 
 import { CardStack } from "@/components/ui/card-stack";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 const quotes = [
   {
     text: "We deleted two internal packages the week we moved over. Nobody has asked where they went.",
-    name: "Grace Hopper",
+    name: people.noah.name,
+    avatar: people.noah.avatar,
     role: "Engineering lead, Flowline",
   },
   {
     text: "The tokens did most of the work. I changed eleven variables and the whole product looked like ours.",
-    name: "Ada Lovelace",
+    name: people.sofia.name,
+    avatar: people.sofia.avatar,
     role: "Design engineer, Analytical",
   },
   {
     text: "Our customers navigate by keyboard all day. This is the first library I did not have to apologize for.",
-    name: "Hedy Lamarr",
+    name: people.priya.name,
+    avatar: people.priya.avatar,
     role: "Founder, Frequency",
   },
   {
     text: "I read the source before I trust anything. It took one coffee, and I would have written it the same way.",
-    name: "Katherine Johnson",
+    name: people.amara.name,
+    avatar: people.amara.avatar,
     role: "Staff engineer, Orbital",
   },
   {
     text: "New people ship on their second day now, because the code they need is already in the repository.",
-    name: "Dorothy Vaughan",
+    name: people.lucas.name,
+    avatar: people.lucas.avatar,
     role: "Platform lead, West Area",
   },
 ];
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .join("");
 
 function CardStackDemo() {
   return (
@@ -51,12 +51,13 @@ function CardStackDemo() {
             {quote.text}
           </blockquote>
           <figcaption className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-10 place-items-center rounded-full bg-primary/12 font-medium text-primary text-sm"
-            >
-              {initials(quote.name)}
-            </span>
+            <img
+              src={quote.avatar}
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 shrink-0 rounded-full bg-muted object-cover"
+            />
             <span className="text-sm leading-tight">
               <span className="block font-medium">{quote.name}</span>
               <span className="mt-0.5 block text-muted-foreground">{quote.role}</span>
