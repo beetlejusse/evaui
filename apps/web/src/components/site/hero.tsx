@@ -1,22 +1,24 @@
 "use client";
 
-import { ArrowRight } from "@/components/icons";
-import { Button } from "@evaui/registry/ui/button";
-import { ShimmerButton } from "@evaui/registry/ui/shimmer-button";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import Link from "next/link";
 
 import { InstallCommand } from "@/components/registry/install-command";
 import { GradientBars } from "@/components/site/backdrops/gradient-bars";
+import { HeroWall } from "@/components/site/hero-wall";
 import { SiteHeader } from "@/components/site/site-header";
 import { docsHref } from "@/config/site";
 import { usePauseOffscreen } from "@/hooks/use-pause-offscreen";
 
 /*
- * The headline, tagline, install command and buttons rise in one after
- * another. `animate-rise-in` is a CSS animation (globals.css), so the
- * sequence starts with the first paint instead of waiting for hydration, and
- * the largest text on the page is never server-rendered invisible. Each
- * `--rise-delay` below is 0.1s plus 0.09s per step.
+ * The hero: the promise on one side, the product on the other. From 1280px
+ * the copy stands on the left and a wall of live components fills the right;
+ * below that the copy is centered and stands alone.
+ *
+ * The copy rises in one line after another. `animate-rise-in` is a CSS
+ * animation (globals.css), so the sequence starts with the first paint
+ * instead of waiting for hydration, and the largest text on the page is never
+ * server-rendered invisible.
  */
 
 const NOTCH_PATH =
@@ -27,7 +29,7 @@ export function Hero({ componentCount }: { componentCount?: number }) {
 
   return (
     <section className="relative -mt-20 w-full bg-background p-2 sm:p-[1.2%]">
-      {/* mask definition (shapes the panel's notched top edge on md+) */}
+      {/* mask definition (shapes the panel's notched top edge on lg+) */}
       <svg width="0" height="0" className="absolute" aria-hidden="true" role="presentation">
         <defs>
           <mask id="heroNotch" maskContentUnits="objectBoundingBox">
@@ -38,30 +40,19 @@ export function Hero({ componentCount }: { componentCount?: number }) {
       </svg>
 
       <div className="relative isolate min-h-[calc(100svh-1.2rem)] w-full sm:min-h-[calc(100svh-2.4vw)]">
-        {/* ---------- panel: rounded card on mobile, notched on md+ ---------- */}
+        {/* ---------- panel: rounded card on mobile, notched on lg+ ---------- */}
         <div
           ref={panelRef}
           className="absolute inset-0 overflow-hidden rounded-3xl border border-border lg:rounded-none lg:border-0 lg:[-webkit-mask:url(#heroNotch)] lg:[mask:url(#heroNotch)]"
         >
-          <div className="absolute inset-0 opacity-55">
+          {/* One backdrop: the brand bars, calmed by a single fade. */}
+          <div className="absolute inset-0 opacity-50">
             <GradientBars bars={26} />
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-radial" />
-          {/* Drifting glows: transform-only CSS loops, so each blurred disc is
-              rasterized once and then moved by the compositor. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-24 -left-24 size-[26rem] animate-drift rounded-full bg-primary/25 blur-[120px] [--drift-scale:1.1] [--drift-x:60px] [--drift-y:40px] sm:size-[34rem]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute right-0 -bottom-20 size-[24rem] animate-drift rounded-full bg-primary/15 blur-[120px] [--drift-duration:26s] [--drift-scale:1.14] [--drift-x:-50px] [--drift-y:-30px] sm:size-[32rem]"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/40 via-transparent to-background/70" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,var(--background)_100%)] opacity-70" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/60 via-background/10 to-background/60" />
         </div>
 
-        {/* ---------- notch outline (border) — md+ only ---------- */}
+        {/* ---------- notch outline (border), lg+ only ---------- */}
         <svg
           className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
           viewBox="0 0 1 1"
@@ -81,30 +72,58 @@ export function Hero({ componentCount }: { componentCount?: number }) {
         <SiteHeader variant="hero" componentCount={componentCount} />
 
         {/* ---------- content ---------- */}
-        <div className="relative z-10 flex min-h-[calc(100svh-1.2rem)] flex-col items-center justify-center px-5 py-24 text-center sm:min-h-[calc(100svh-2.4vw)] sm:px-8">
-          <h1 className="animate-rise-in font-display font-bold text-[2.75rem] leading-[0.92] tracking-[-0.02em] [--rise-delay:0.1s] sm:text-6xl md:text-7xl lg:text-8xl xl:text-[8.5rem]">
-            <span className="block text-foreground">Own your</span>
-            <span className="block text-brand-text">components.</span>
-          </h1>
+        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-1.2rem)] max-w-[100rem] items-center justify-center gap-12 px-5 py-24 text-center sm:min-h-[calc(100svh-2.4vw)] sm:px-8 xl:justify-between xl:px-[5%] xl:py-0">
+          <div className="flex w-full min-w-0 flex-col items-center xl:w-auto xl:items-start xl:text-start">
+            <Link
+              href="/components"
+              className="group/count mb-6 inline-flex animate-rise-in items-center gap-2 rounded-full border border-border bg-card/70 py-1 ps-1 pe-3 text-muted-foreground text-xs backdrop-blur-md [--rise-delay:0.05s] hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:mb-7 sm:text-sm"
+            >
+              <span className="rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground tabular-nums">
+                {componentCount ?? "100+"}
+              </span>
+              components, free and open source
+              <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+            </Link>
 
-          <p className="mt-6 animate-rise-in text-pretty font-display font-medium text-base text-muted-foreground tracking-tight [--rise-delay:0.19s] sm:mt-7 sm:text-xl md:text-2xl lg:text-3xl">
-            Copy the source. <span className="text-foreground">Own the components.</span>
-          </p>
+            <h1 className="animate-rise-in font-display font-bold text-[2.75rem] leading-[0.92] tracking-[-0.02em] [--rise-delay:0.1s] sm:text-6xl md:text-7xl lg:text-8xl xl:text-[5.5rem] 2xl:text-[6.5rem] min-[1800px]:text-[7rem]">
+              <span className="block text-foreground">Own your</span>
+              <span className="block text-brand-text">components.</span>
+            </h1>
 
-          <div className="mt-8 w-full max-w-md animate-rise-in [--rise-delay:0.28s] sm:mt-10">
-            <InstallCommand name="button" />
-          </div>
+            <p className="mt-6 max-w-[34rem] animate-rise-in text-pretty text-base text-muted-foreground [--rise-delay:0.19s] sm:mt-7 sm:text-lg 2xl:text-xl">
+              Accessible React components with motion built in.{" "}
+              <span className="text-foreground">
+                Add one with the shadcn CLI and the source is yours to edit.
+              </span>
+            </p>
 
-          <div className="mt-6 flex w-full max-w-md animate-rise-in flex-col items-stretch gap-3 [--rise-delay:0.37s] sm:w-auto sm:flex-row sm:items-center sm:justify-center">
-            <ShimmerButton size="lg" asChild>
-              <Link href="/components">
-                Browse components <ArrowRight className="size-4 rtl:-scale-x-100" />
+            <div className="mt-8 flex w-full max-w-md animate-rise-in flex-col items-stretch gap-3 [--rise-delay:0.28s] sm:w-auto sm:flex-row sm:items-center sm:justify-center xl:justify-start">
+              <Link
+                href="/components"
+                className="group/cta relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 font-medium text-background text-sm transition-colors duration-300 hover:text-brand-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-0 origin-bottom scale-y-0 rounded-full bg-brand transition-transform duration-300 ease-out group-hover/cta:scale-y-100"
+                />
+                <span className="relative">Browse components</span>
+                <ArrowUpRight className="relative size-4 transition-transform duration-300 ease-out group-hover/cta:rotate-45" />
               </Link>
-            </ShimmerButton>
-            <Button size="lg" variant="outline" asChild>
-              <Link href={docsHref()}>Read the docs</Link>
-            </Button>
+              <Link
+                href={docsHref()}
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card/70 px-6 font-medium text-foreground text-sm backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                Read the docs
+              </Link>
+            </div>
+
+            <div className="mt-5 w-full max-w-md animate-rise-in [--rise-delay:0.37s]">
+              <InstallCommand name="button" />
+            </div>
           </div>
+
+          {/* The product, live, beside the copy. */}
+          <HeroWall className="hidden h-[calc(100svh-2.4vw)] w-[34rem] shrink-0 animate-rise-in pt-16 [--rise-delay:0.3s] xl:grid 2xl:w-[39rem] min-[1800px]:w-[48rem]" />
         </div>
       </div>
     </section>
