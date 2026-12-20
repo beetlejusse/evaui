@@ -1,15 +1,15 @@
 export const metadata = {
   title: "Introduction",
   description:
-    "evaui is a copy-paste component library distributed through the shadcn registry protocol.",
+    "EvaUI is a copy-paste component library distributed through the shadcn registry protocol.",
 };
 
 # Introduction
 
-**evaui** is an open-source collection of accessible React components, distributed through the
+**EvaUI** is an open-source collection of accessible React components, distributed through the
 [shadcn registry](https://ui.shadcn.com/docs/registry) protocol. It is **not** an npm package you
 add to your `dependencies`. Instead, you install a component and its source is copied directly into
-your project — you own it, you edit it, and nothing about evaui ships to your users at runtime.
+your project — you own it, you edit it, and nothing about EvaUI ships to your users at runtime.
 
 ## Why a registry, not a package
 
@@ -25,10 +25,10 @@ bundle size, and its breaking changes. A registry inverts that:
 
 ## How it works
 
-evaui hosts a registry that conforms to the shadcn specification. Each component is served as JSON
-at a stable URL (for example, `/r/button.json`) with its source inlined. When you run the add
-command, the CLI fetches that JSON, resolves any dependencies, and writes the files into your
-project at the locations defined by your `components.json` aliases.
+EvaUI hosts a registry that conforms to the shadcn specification. Each component is served as JSON
+at a stable URL (for example, `https://evaui.tech/r/button.json`) with its source inlined. When you
+run the add command, the CLI fetches that JSON, resolves any dependencies, and writes the files into
+your project at the locations defined by your `components.json` aliases.
 
 Because the `@evaui` namespace is registered in your `components.json`, `@evaui/button` resolves to
 our registry while bare names like `button` continue to resolve to shadcn's built-ins.
@@ -38,4 +38,4 @@ our registry while bare names like `button` continue to resolve to shadcn's buil
 - [Installation](/installation) — register the `@evaui` namespace and add your first component.
 - [Theming](/theming) — customize tokens with CSS variables.
 - [CLI](/cli) — the commands you'll use day to day.
-- [Components](/components/button) — browse the collection.
+- [Components](/components) — browse the collection.

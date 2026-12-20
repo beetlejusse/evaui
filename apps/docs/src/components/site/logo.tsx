@@ -9,7 +9,7 @@ export function Logo({ className }: { className?: string }) {
     <span
       className={cn("font-display text-lg font-bold tracking-tight text-foreground", className)}
     >
-      Eva<span className="text-brand">UI</span>
+      Eva<span className="text-brand-text">UI</span>
     </span>
   );
 }

@@ -3,24 +3,36 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { CodeBlock } from "@/components/registry/code-block";
+import { CommandTabs } from "@/components/registry/command-tabs";
+import { getFlatDocsNav } from "@/config/docs";
+import { siteUrl } from "@/config/site";
 import { cn } from "@/lib/utils";
 
+/** Paths this docs app serves. Any other root-relative link lives on the main site. */
+const docsPaths = new Set(getFlatDocsNav().map((item) => item.href));
+
+const SHELL_LANGUAGES = new Set(["bash", "sh", "shell", "zsh"]);
+
 /**
- * Global MDX element mapping — styles the prose docs (/docs/**) so they match
- * the rest of the design system rather than looking like raw HTML.
+ * Global MDX element mapping — styles the prose docs so they match the rest of
+ * the design system rather than looking like raw HTML. Headings need no
+ * scroll margin: `scroll-padding-top` on the page clears the fixed header.
  */
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    h1: (props: ComponentPropsWithoutRef<"h1">) => (
+    h1: ({ className, ...props }: ComponentPropsWithoutRef<"h1">) => (
       <h1
-        className="mt-2 scroll-m-20 text-3xl font-bold tracking-tight text-foreground"
+        className={cn(
+          "mt-2 text-balance font-bold text-3xl text-foreground tracking-tight",
+          className
+        )}
         {...props}
       />
     ),
     h2: ({ className, ...props }: ComponentPropsWithoutRef<"h2">) => (
       <h2
         className={cn(
-          "mt-12 scroll-m-20 border-b border-border pb-2 text-2xl font-semibold tracking-tight first:mt-0",
+          "mt-12 text-balance border-border border-b pb-2 font-semibold text-2xl tracking-tight first:mt-0",
           className
         )}
         {...props}
@@ -28,38 +40,56 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     h3: ({ className, ...props }: ComponentPropsWithoutRef<"h3">) => (
       <h3
-        className={cn("mt-8 scroll-m-20 text-lg font-semibold tracking-tight", className)}
+        className={cn("mt-8 text-balance font-semibold text-lg tracking-tight", className)}
         {...props}
       />
     ),
     p: ({ className, ...props }: ComponentPropsWithoutRef<"p">) => (
       <p
-        className={cn("leading-7 text-muted-foreground [&:not(:first-child)]:mt-5", className)}
+        className={cn(
+          "max-w-prose text-pretty text-muted-foreground leading-7 [&:not(:first-child)]:mt-5",
+          className
+        )}
         {...props}
       />
     ),
     ul: ({ className, ...props }: ComponentPropsWithoutRef<"ul">) => (
       <ul
-        className={cn("my-5 ml-6 list-disc space-y-2 text-muted-foreground", className)}
+        className={cn("my-5 ml-6 max-w-prose list-disc space-y-2 text-muted-foreground", className)}
         {...props}
       />
     ),
     ol: ({ className, ...props }: ComponentPropsWithoutRef<"ol">) => (
       <ol
-        className={cn("my-5 ml-6 list-decimal space-y-2 text-muted-foreground", className)}
+        className={cn(
+          "my-5 ml-6 max-w-prose list-decimal space-y-2 text-muted-foreground",
+          className
+        )}
         {...props}
       />
     ),
     li: ({ className, ...props }: ComponentPropsWithoutRef<"li">) => (
-      <li className={cn("leading-7 marker:text-muted-foreground/60", className)} {...props} />
+      <li
+        className={cn("text-pretty leading-7 marker:text-muted-foreground", className)}
+        {...props}
+      />
     ),
     a: ({ href = "", className, ...props }: ComponentPropsWithoutRef<"a">) => {
       const styles = cn(
-        "font-medium text-foreground underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary",
+        "rounded-sm font-medium text-foreground underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className
       );
+      // Same-page anchors.
+      if (href.startsWith("#")) {
+        return <a href={href} className={styles} {...props} />;
+      }
       if (href.startsWith("/")) {
-        return <Link href={href} className={styles} {...props} />;
+        const path = href.split(/[?#]/)[0] ?? href;
+        if (docsPaths.has(path)) {
+          return <Link href={href} className={styles} {...props} />;
+        }
+        // Components, themes and the registry JSON are served by the main site.
+        return <a href={siteUrl(href)} className={styles} {...props} />;
       }
       return <a href={href} className={styles} target="_blank" rel="noreferrer" {...props} />;
     },
@@ -69,7 +99,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     blockquote: ({ className, ...props }: ComponentPropsWithoutRef<"blockquote">) => (
       <blockquote
         className={cn(
-          "mt-6 border-l-2 border-primary/50 pl-6 italic text-muted-foreground",
+          "mt-6 max-w-prose border-primary/50 border-l-2 pl-6 text-muted-foreground italic",
           className
         )}
         {...props}
@@ -83,7 +113,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     th: ({ className, ...props }: ComponentPropsWithoutRef<"th">) => (
       <th
         className={cn(
-          "border-b border-border px-4 py-2 text-left font-medium text-foreground",
+          "border-border border-b px-4 py-2 text-start font-medium text-foreground",
           className
         )}
         {...props}
@@ -91,7 +121,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     td: ({ className, ...props }: ComponentPropsWithoutRef<"td">) => (
       <td
-        className={cn("border-b border-border/60 px-4 py-2 text-muted-foreground", className)}
+        className={cn("border-border/60 border-b px-4 py-2 text-muted-foreground", className)}
         {...props}
       />
     ),
@@ -113,7 +143,13 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       const raw = typeof child?.props?.children === "string" ? child.props.children : "";
       const lang = child?.props?.className?.replace("language-", "") ?? "tsx";
       if (raw) {
-        return <CodeBlock code={raw.replace(/\n$/, "")} language={lang} />;
+        const code = raw.replace(/\n$/, "");
+        // Shell commands written with bunx get a tab per package manager.
+        const lines = code.split("\n").filter(Boolean);
+        if (SHELL_LANGUAGES.has(lang) && lines.every((line) => line.startsWith("bunx "))) {
+          return <CommandTabs command={code} />;
+        }
+        return <CodeBlock code={code} language={lang} />;
       }
       return <pre {...props}>{children}</pre>;
     },

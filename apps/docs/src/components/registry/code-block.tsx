@@ -29,7 +29,13 @@ export function CodeBlock({ code, language = "tsx", filename, className }: CodeB
           className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
         />
       </figcaption>
-      <div className="overflow-x-auto">
+      <div
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must take focus so a keyboard can reach lines past the edge (WCAG 2.1.1)
+        tabIndex={0}
+        role="region"
+        aria-label={`${filename ?? language} code`}
+        className="overflow-x-auto rounded-b-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
         <pre className="px-4 py-4 text-[0.8125rem] leading-relaxed">
           <code className="font-mono">{code}</code>
         </pre>

@@ -1,13 +1,27 @@
 import { siteConfig } from "@/config/site";
 
 /**
- * The install command for a component. Bun throughout, per project policy —
- * `bunx` is the Bun equivalent of `npx`. The namespaced form (`@evaui/button`)
- * resolves once the consumer registers the namespace in components.json.
+ * How each package manager runs the shadcn CLI without installing it. The
+ * docs write commands with `bunx`; the command tabs swap the runner per tab.
+ * Matches the main site's lib/install.ts.
  */
-export function installCommand(name: string): string {
-  return `bunx shadcn@latest add ${siteConfig.namespace}/${name}`;
+export type PackageManager = "bun" | "npm" | "pnpm" | "yarn";
+
+export const RUNNERS: Record<PackageManager, string> = {
+  bun: "bunx",
+  npm: "npx",
+  pnpm: "pnpm dlx",
+  yarn: "yarn dlx",
+};
+
+export const packageManagers = Object.keys(RUNNERS) as PackageManager[];
+
+/** The install command for a component, e.g. `npx shadcn@latest add @evaui/button`. */
+export function installCommand(name: string, pm: PackageManager = "bun"): string {
+  return `${RUNNERS[pm]} shadcn@latest add ${siteConfig.namespace}/${name}`;
 }
 
-/** The command to register the whole registry index. */
-export const initCommand = "bunx shadcn@latest init";
+/** Rewrite a `bunx …` command for another package manager. */
+export function withRunner(command: string, pm: PackageManager): string {
+  return command.replace(/^bunx /gm, `${RUNNERS[pm]} `);
+}

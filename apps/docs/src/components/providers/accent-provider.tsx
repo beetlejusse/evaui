@@ -14,7 +14,7 @@ import {
 import { type ThemePreset, themePresets } from "@/lib/themes";
 
 const STORAGE_KEY = "evaui-accent";
-const ACCENT_TOKENS = ["primary", "primary-foreground", "ring"] as const;
+const ACCENT_TOKENS = ["primary", "primary-foreground", "ring", "brand-text"] as const;
 
 interface AccentContextValue {
   /** Currently active accent preset id. */
@@ -36,11 +36,10 @@ function applyAccent(preset: ThemePreset, isDark: boolean) {
 
 /**
  * Global accent controller. Persists the user's chosen accent to localStorage
- * and writes `--primary` / `--primary-foreground` / `--ring` onto the document
- * root for the active light/dark mode. Because every brand-tinted surface —
- * buttons, the hero, the landing gradient bars — reads these variables, one
- * change retints the whole site. Lives inside next-themes so it can react to
- * light/dark switches.
+ * and writes `--primary` / `--primary-foreground` / `--ring` / `--brand-text`
+ * onto the document root for the active light/dark mode. Because every
+ * brand-tinted surface reads these variables, one change retints the whole
+ * site. Lives inside next-themes so it can react to light/dark switches.
  */
 export function AccentProvider({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
@@ -54,6 +53,15 @@ export function AccentProvider({ children }: { children: ReactNode }) {
       setAccentId(saved);
     }
     setHydrated(true);
+
+    // Follow a change made in another docs tab.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY && themePresets.some((p) => p.id === event.newValue)) {
+        setAccentId(event.newValue as string);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const accent = useMemo(

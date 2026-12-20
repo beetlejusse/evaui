@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AppearanceMenu } from "@/components/appearance-menu";
+import { DocsMobileNav } from "@/components/docs/docs-mobile-nav";
 import { ArrowUpLeft, Github } from "@/components/icons";
 import { Logo } from "@/components/site/logo";
+import type { DocsNavSection } from "@/config/docs";
 import { siteConfig, siteUrl } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-export function DocsHeader() {
+const focusRing =
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+export function DocsHeader({ sections }: { sections: DocsNavSection[] }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -37,26 +42,39 @@ export function DocsHeader() {
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-6">
-        <a href={siteUrl("/")} aria-label="EvaUI home" className="flex shrink-0 items-center gap-2">
+        <a
+          href={siteUrl("/")}
+          aria-label="EvaUI home"
+          className={cn("flex shrink-0 items-center gap-2 rounded-md", focusRing)}
+        >
           <Logo className="text-lg" />
-          <span className="hidden rounded border border-border px-1.5 py-0.5 text-[0.6rem] font-medium uppercase tracking-wider text-muted-foreground sm:inline">
+          <span className="hidden rounded border border-border px-1.5 py-0.5 font-medium text-muted-foreground text-xs uppercase leading-none tracking-wider sm:inline">
             Docs
           </span>
         </a>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Site">
-          <Link href="/" className="text-sm font-medium text-foreground">
+          <Link
+            href="/"
+            className={cn("rounded-sm font-medium text-foreground text-sm", focusRing)}
+          >
             Documentation
           </Link>
           <a
             href={siteUrl("/components")}
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className={cn(
+              "rounded-sm text-muted-foreground text-sm transition-colors hover:text-foreground",
+              focusRing
+            )}
           >
             Components
           </a>
           <a
             href={siteUrl("/themes")}
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className={cn(
+              "rounded-sm text-muted-foreground text-sm transition-colors hover:text-foreground",
+              focusRing
+            )}
           >
             Themes
           </a>
@@ -64,22 +82,29 @@ export function DocsHeader() {
 
         <div className="ml-auto flex items-center gap-1">
           <AppearanceMenu />
-          <Link
+          <a
             href={siteConfig.links.github}
             target="_blank"
             rel="noreferrer"
             aria-label="EvaUI on GitHub"
-            className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className={cn(
+              "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+              focusRing
+            )}
           >
             <Github className="size-4" />
-          </Link>
+          </a>
           <a
             href={siteUrl("/")}
-            className="ml-1.5 hidden items-center gap-1.5 rounded-md border border-border px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent sm:inline-flex"
+            className={cn(
+              "ml-1.5 hidden items-center gap-1.5 rounded-md border border-border px-3.5 py-2 font-medium text-foreground text-sm transition-colors hover:bg-accent sm:inline-flex",
+              focusRing
+            )}
           >
             <ArrowUpLeft className="size-4" />
             Back to site
           </a>
+          <DocsMobileNav sections={sections} />
         </div>
       </div>
     </header>
