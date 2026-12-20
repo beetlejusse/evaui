@@ -47,6 +47,19 @@ describe("buildRegistry", () => {
     expect(shimmer?.css?.["@keyframes shimmer-sweep"]).toBeDefined();
   });
 
+  it("writes every CSS value as a string, as the shadcn CLI requires", () => {
+    const { builtItems, registry: index } = buildRegistry();
+    const numbers: string[] = [];
+    const walk = (value: unknown, path: string) => {
+      if (typeof value === "number") numbers.push(path);
+      else if (value && typeof value === "object") {
+        for (const [key, inner] of Object.entries(value)) walk(inner, `${path} > ${key}`);
+      }
+    };
+    for (const item of [...builtItems, ...index.items]) walk(item.css, item.name);
+    expect(numbers).toEqual([]);
+  });
+
   it("ships the keyframes the marquee's animation classes reference", () => {
     const marquee = result.builtItems.find((i) => i.name === "marquee");
     const source = marquee?.files[0]?.content ?? "";

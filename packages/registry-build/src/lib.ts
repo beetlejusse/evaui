@@ -37,6 +37,25 @@ function formatZodError(name: string, error: ZodError): string {
   return `Schema violation in "${name}":\n${lines.join("\n")}`;
 }
 
+/**
+ * The shadcn CLI validates a registry item's `css` and accepts only strings as
+ * values: a keyframe written as `{ opacity: 0 }` makes it reject the whole
+ * install. Manifests may use numbers for convenience; they ship as strings.
+ */
+export function stringifyCssValues<T>(value: T): T {
+  if (typeof value === "number") return String(value) as T;
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [key, stringifyCssValues(inner)])
+    ) as T;
+  }
+  return value;
+}
+
+function withStringCss<T extends { css?: unknown }>(item: T): T {
+  return item.css === undefined ? item : { ...item, css: stringifyCssValues(item.css) };
+}
+
 export function buildRegistry(options?: {
   sourceDir?: string;
   outDir?: string;
@@ -44,7 +63,7 @@ export function buildRegistry(options?: {
 }): BuildResult {
   const sourceDir = options?.sourceDir ?? resolveSourceDir();
   const outDir = options?.outDir ?? resolveOutDir();
-  const homepage = options?.homepage ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://evaui.dev";
+  const homepage = options?.homepage ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://evaui.tech";
 
   const builtItems: BuiltRegistryItem[] = [];
 
@@ -61,7 +80,7 @@ export function buildRegistry(options?: {
       return { ...file, content, target: file.target ?? "" };
     });
 
-    const candidate = { ...item, files };
+    const candidate = withStringCss({ ...item, files });
 
     try {
       builtItems.push(builtRegistryItemSchema.parse(candidate));
@@ -79,7 +98,7 @@ export function buildRegistry(options?: {
     $schema: REGISTRY_SCHEMA_URL,
     name: "evaui",
     homepage,
-    items: registry.map((e) => e.item),
+    items: registry.map((e) => withStringCss(e.item)),
   });
 
   // Re-validate the root document explicitly (defensive; parseRegistry already did).
