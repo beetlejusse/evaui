@@ -382,7 +382,7 @@ export const effectEntries: RegistryEntry[] = [
       name: "card-stack",
       title: "Card Stack",
       description:
-        "A deck to throw through: drag or flick the top card and it flies off and returns to the bottom. The arrow keys and optional buttons do the same, and it follows the carousel pattern for assistive tech.",
+        "A deck to throw through: drag or flick the top card and it flies off and returns to the bottom. The arrow keys and optional buttons do the same, Home and End go to the first and last card, and it follows the carousel pattern for assistive tech.",
       dependencies: HUGEICONS_DEPS,
       registryDependencies: ["@evaui/utils", "@evaui/button"],
     }),
@@ -735,7 +735,7 @@ export const effectEntries: RegistryEntry[] = [
       {
         name: "device-frame-plain",
         title: "Address bar only",
-        code: `<BrowserFrame controls={false} url="evaui.dev/changelog" className="shadow-none">
+        code: `<BrowserFrame controls={false} url="evaui.tech/changelog" className="shadow-none">
   <Changelog />
 </BrowserFrame>`,
       },
@@ -847,7 +847,7 @@ export const effectEntries: RegistryEntry[] = [
       name: "beam-connector",
       title: "Beam Connector",
       description:
-        "A curved line between two elements with a light travelling along it. It measures its route from refs, follows layout changes, and keeps the line without the light under reduced motion.",
+        "A curved line between two elements with a light travelling along it. It measures its route from refs, follows layout changes, holds the light while off screen, and keeps the line without the light under reduced motion.",
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes beam-connector": {

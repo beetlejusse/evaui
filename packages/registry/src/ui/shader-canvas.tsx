@@ -20,7 +20,11 @@ export interface ShaderCanvasProps extends Omit<React.HTMLAttributes<HTMLDivElem
   paused?: boolean;
   /** Value of `u_time` on the first frame, which is also the still shown under reduced motion. */
   offset?: number;
-  /** Feed the pointer to the shader as `u_pointer` (0 to 1, eased) and `u_hover` (0 to 1, eased). */
+  /**
+   * Feed the pointer to the shader as `u_pointer` (0 to 1, eased) and
+   * `u_hover` (0 to 1, eased). Ignored on touch, while still, and under
+   * reduced motion, where `u_hover` stays 0.
+   */
   interactive?: boolean;
   /**
    * Shader pixels per CSS pixel. Defaults to the display's own ratio, capped
@@ -207,7 +211,8 @@ const NO_COLORS: readonly string[] = [];
  * colors are read from CSS, so tokens like `var(--primary)` work and the
  * shader eases to the new palette when the theme changes; rendering stops
  * while the layer is off screen, in a hidden tab, or `paused`; and a lost
- * WebGL context is restored. With reduced motion it draws one still frame.
+ * WebGL context is restored. With reduced motion it draws one still frame
+ * and ignores the pointer.
  *
  * It renders an `aria-hidden` layer that fills its container and sits behind
  * the content. Put it inside an element with `relative isolate`. Without
@@ -236,7 +241,7 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
     // The render loop reads the latest props from here, so changing a uniform
     // or the speed never rebuilds the GL program.
     const live = React.useRef({ colors, uniforms, speed, paused, pixelRatio });
-    const invalidate = React.useRef<(recolor?: boolean) => void>(() => {});
+    const invalidate = React.useRef<(recolor?: boolean, resize?: boolean) => void>(() => {});
     const colorKey = colors.join("|");
     const uniformKey = JSON.stringify(uniforms);
     const uniformShape = Object.entries(uniforms ?? {})
@@ -246,8 +251,9 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
     // biome-ignore lint/correctness/useExhaustiveDependencies: colorKey and uniformKey stand in for the colors and uniforms objects, whose identity changes every render
     React.useEffect(() => {
       const recolor = live.current.colors.join("|") !== colorKey;
+      const resize = live.current.pixelRatio !== pixelRatio;
       live.current = { colors, uniforms, speed, paused, pixelRatio };
-      invalidate.current(recolor);
+      invalidate.current(recolor, resize);
     }, [colorKey, uniformKey, speed, paused, pixelRatio]);
 
     const colorCount = colors.length;
@@ -283,10 +289,18 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
       let frame = 0;
       let visible = true;
       let size: [number, number] = [0, 0];
+      // Device pixels reported by the observer, and the CSS width for u_ratio,
+      // both kept from the last resize so no frame reads layout.
+      let exact: [number, number] | null = null;
+      let cssWidth = 1;
       const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, hover: 0, over: 0 };
 
       const playing = () =>
-        visible && !live.current.paused && !reducedMotion.matches && live.current.speed !== 0;
+        visible &&
+        !document.hidden &&
+        !live.current.paused &&
+        !reducedMotion.matches &&
+        live.current.speed !== 0;
 
       const draw = (now: number) => {
         frame = 0;
@@ -306,9 +320,15 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
           if (Math.abs(goal - next) > 0.002) settling = true;
           return Math.abs(goal - next) > 0.002 ? next : goal;
         });
-        pointer.x += (pointer.tx - pointer.x) * ease(5);
-        pointer.y += (pointer.ty - pointer.y) * ease(5);
-        pointer.hover += (pointer.over - pointer.hover) * ease(4);
+        // The pointer only bends a moving shader. Under reduced motion it has
+        // no effect at all, and a paused frame keeps the hover it had.
+        if (reducedMotion.matches) {
+          pointer.hover = 0;
+        } else if (play) {
+          pointer.x += (pointer.tx - pointer.x) * ease(5);
+          pointer.y += (pointer.ty - pointer.y) * ease(5);
+          pointer.hover += (pointer.over - pointer.hover) * ease(4);
+        }
 
         if (canvas.width !== size[0] || canvas.height !== size[1]) {
           canvas.width = size[0];
@@ -320,7 +340,7 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform1f(locate("u_time"), time);
         gl.uniform2f(locate("u_resolution"), canvas.width, canvas.height);
-        gl.uniform1f(locate("u_ratio"), canvas.width / Math.max(1, host.clientWidth));
+        gl.uniform1f(locate("u_ratio"), canvas.width / cssWidth);
         gl.uniform2f(locate("u_pointer"), pointer.x, pointer.y);
         gl.uniform1f(locate("u_hover"), pointer.hover);
         if (current.length > 0) gl.uniform3fv(locate("u_colors[0]"), current);
@@ -340,22 +360,27 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
       const request = () => {
         if (!frame) frame = requestAnimationFrame(draw);
       };
-      invalidate.current = (recolor) => {
-        if (recolor) target = resolveColors(host, live.current.colors);
-        request();
-      };
-
-      const measure = (entry?: ResizeObserverEntry) => {
+      const measure = () => {
         const dpr = window.devicePixelRatio || 1;
         const ratio = live.current.pixelRatio ?? Math.min(dpr, 2);
-        const exact = entry?.devicePixelContentBoxSize?.[0];
+        cssWidth = Math.max(1, host.clientWidth);
         size =
           exact && ratio === dpr
-            ? [exact.inlineSize, exact.blockSize]
+            ? exact
             : [Math.round(host.clientWidth * ratio), Math.round(host.clientHeight * ratio)];
         request();
       };
-      const resizes = new ResizeObserver(([entry]) => measure(entry));
+      invalidate.current = (recolor, resize) => {
+        if (recolor) target = resolveColors(host, live.current.colors);
+        if (resize) measure();
+        else request();
+      };
+
+      const resizes = new ResizeObserver(([entry]) => {
+        const box = entry?.devicePixelContentBoxSize?.[0];
+        exact = box ? [box.inlineSize, box.blockSize] : null;
+        measure();
+      });
       try {
         resizes.observe(host, { box: "device-pixel-content-box" });
       } catch {
@@ -384,9 +409,15 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
       const scheme = window.matchMedia("(prefers-color-scheme: dark)");
       scheme.addEventListener("change", retheme);
       reducedMotion.addEventListener("change", request);
+      // requestAnimationFrame already sleeps in a background tab; this resumes
+      // the loop the moment the tab is shown again.
+      const onVisibility = () => {
+        if (!document.hidden) request();
+      };
+      document.addEventListener("visibilitychange", onVisibility);
 
       const onPointer = (event: PointerEvent) => {
-        if (event.pointerType === "touch") return;
+        if (event.pointerType === "touch" || reducedMotion.matches) return;
         const rect = host.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = 1 - (event.clientY - rect.top) / rect.height;
@@ -425,6 +456,7 @@ const ShaderCanvas = React.forwardRef<HTMLDivElement, ShaderCanvasProps>(
         themes.disconnect();
         scheme.removeEventListener("change", retheme);
         reducedMotion.removeEventListener("change", request);
+        document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("pointermove", onPointer);
         document.documentElement.removeEventListener("pointerleave", onLeave);
         canvas.removeEventListener("webglcontextlost", onLost);

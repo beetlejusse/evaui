@@ -49,9 +49,24 @@ const effects: Record<TextRotatorEffect, { in: string; out: string; stage?: stri
   },
 };
 
-/** Reduced motion: the old word fades out, then the new one fades in. */
+/**
+ * Reduced motion holds the current word. A turn already under way when the
+ * setting changes finishes as a fade: the old word out, then the new one in.
+ */
 const reducedIn = "motion-reduce:animate-[text-rotator-fade-in_0.3s_ease-out_0.2s_both]";
 const reducedOut = "motion-reduce:animate-[text-rotator-fade-out_0.2s_ease-out_both]";
+
+function usePrefersReducedMotion() {
+  return React.useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
+}
 
 /** False while the element is scrolled out of view or the tab is hidden. */
 function useWatched(ref: React.RefObject<Element | null>) {
@@ -87,8 +102,8 @@ function useWatched(ref: React.RefObject<Element | null>) {
  * Assistive tech reads `label` (or all the words) once and nothing when they
  * change. Turning stops off screen and in hidden tabs. Text that keeps moving
  * needs a way to stop it: use `pauseOnHover`, and wire `paused` to a button
- * for people who do not use a pointer. Reduced motion fades one word out and
- * the next one in.
+ * for people who do not use a pointer. Under reduced motion the words do not
+ * turn: the slot holds its current word, like any other text.
  */
 const TextRotator = React.forwardRef<HTMLSpanElement, TextRotatorProps>(
   (
@@ -114,8 +129,9 @@ const TextRotator = React.forwardRef<HTMLSpanElement, TextRotatorProps>(
     const current = count > 0 ? turn.current % count : 0;
 
     const watched = useWatched(hostRef);
+    const still = usePrefersReducedMotion();
     const [hovered, setHovered] = React.useState(false);
-    const running = count > 1 && watched && !paused && !(pauseOnHover && hovered);
+    const running = count > 1 && watched && !paused && !still && !(pauseOnHover && hovered);
 
     const onChangeRef = React.useRef(onChange);
     React.useEffect(() => {

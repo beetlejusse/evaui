@@ -169,19 +169,17 @@ function Item({
       aria-describedby={item.trailing === undefined ? undefined : `${id}-trailing`}
       data-slot="tree-view-item"
       data-item={item.id}
-      className="min-w-0 outline-none"
+      className="min-w-0 focus-visible:outline-hidden"
     >
       <div
         data-slot="tree-view-row"
         className={cn(
-          "flex h-8 select-none items-center gap-1 rounded-md pe-2.5 text-sm transition-colors duration-150",
-          "[[role=treeitem]:focus-visible>&]:ring-[3px] [[role=treeitem]:focus-visible>&]:ring-ring/50 [[role=treeitem]:focus-visible>&]:ring-inset",
-          item.disabled
-            ? "opacity-50"
-            : cn(
-                "cursor-pointer",
-                selected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50"
-              )
+          "relative flex h-8 select-none items-center gap-1 rounded-md pe-2.5 text-sm transition-colors duration-150",
+          "[[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[role=treeitem]:focus-visible>&]:ring-inset",
+          // Selection is more than a tint: a bar marks the start of the row.
+          selected &&
+            "bg-accent text-accent-foreground before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-primary",
+          item.disabled ? "opacity-50" : cn("cursor-pointer", !selected && "hover:bg-accent/50")
         )}
         style={{ paddingInlineStart: `calc(${level - 1} * var(--tree-indent) + 0.25rem)` }}
       >

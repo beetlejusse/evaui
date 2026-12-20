@@ -47,9 +47,12 @@ function useControllableState<T>(
 const labelClasses =
   "absolute rounded-md bg-background/75 px-2 py-1 font-medium text-foreground text-xs shadow-xs backdrop-blur-sm";
 
-/** Eases the divider and everything that moves with it, for jumps but not for drags. */
+/**
+ * Eases the divider and everything that moves with it after a jump: a click,
+ * a key, or a new `value`. While a hand drags it, it stays glued to the hand.
+ */
 const glideClasses =
-  "group-data-glide/compare:transition-transform group-data-glide/compare:duration-300 group-data-glide/compare:ease-out motion-reduce:transition-none";
+  "transition-transform duration-300 ease-out group-data-dragging/compare:transition-none motion-reduce:transition-none";
 
 /**
  * Two versions of one thing under a divider that can be dragged to compare
@@ -86,32 +89,35 @@ const CompareSlider = React.forwardRef<HTMLDivElement, CompareSliderProps>(
     const position = Math.min(100, Math.max(0, value));
     const vertical = orientation === "vertical";
 
-    /** Ease to a new position after a jump, but stay glued to the hand while dragging. */
-    const glide = (on: boolean) => {
+    /** Stay glued to the hand while it drags, and ease again once it lets go. */
+    const dragging = (on: boolean) => {
       const root = rootRef.current;
       if (!root) return;
-      if (on) root.dataset.glide = "";
-      else delete root.dataset.glide;
+      if (on) root.dataset.dragging = "";
+      else delete root.dataset.dragging;
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-      // The divider goes the way the arrow points. Browsers disagree on this
-      // for vertical ranges, so every key is handled here.
-      const forward = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-      const backward = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
-      const step = event.shiftKey ? 10 : 2;
+      // The divider goes the way the arrow points; the arrows across it follow
+      // the slider convention. Browsers disagree on vertical and right-to-left
+      // ranges, so every key is handled here.
+      const more = vertical
+        ? ["ArrowDown", "ArrowRight", "PageDown"]
+        : [rtl ? "ArrowLeft" : "ArrowRight", "ArrowUp", "PageUp"];
+      const less = vertical
+        ? ["ArrowUp", "ArrowLeft", "PageUp"]
+        : [rtl ? "ArrowRight" : "ArrowLeft", "ArrowDown", "PageDown"];
+      const step = event.key.startsWith("Page") || event.shiftKey ? 10 : 2;
       let next: number;
-      if (event.key === forward) next = position + step;
-      else if (event.key === backward) next = position - step;
-      else if (event.key === "PageDown") next = position + 10;
-      else if (event.key === "PageUp") next = position - 10;
+      if (more.includes(event.key)) next = position + step;
+      else if (less.includes(event.key)) next = position - step;
       else if (event.key === "Home") next = 0;
       else if (event.key === "End") next = 100;
       else return;
       event.preventDefault();
-      glide(true);
+      dragging(false);
       setValue(Math.min(100, Math.max(0, next)));
     };
 
@@ -184,10 +190,12 @@ const CompareSlider = React.forwardRef<HTMLDivElement, CompareSliderProps>(
           )}
           onChange={(event) => setValue(Number(event.target.value))}
           onKeyDown={handleKeyDown}
-          onPointerDown={() => glide(true)}
           onPointerMove={(event) => {
-            if (event.buttons > 0) glide(false);
+            if (event.buttons > 0) dragging(true);
           }}
+          onPointerUp={() => dragging(false)}
+          onPointerCancel={() => dragging(false)}
+          onBlur={() => dragging(false)}
         />
         <div
           aria-hidden="true"
@@ -209,7 +217,7 @@ const CompareSlider = React.forwardRef<HTMLDivElement, CompareSliderProps>(
             data-slot="compare-slider-handle"
             className={cn(
               "absolute grid size-9 place-items-center rounded-full bg-background text-foreground shadow-md ring-1 ring-black/10 transition-[scale,box-shadow] duration-200 ease-out dark:bg-foreground dark:text-background",
-              "group-active/compare:scale-90 group-has-focus-visible/compare:ring-[3px] group-has-focus-visible/compare:ring-ring/60",
+              "group-active/compare:scale-90 group-has-focus-visible/compare:ring-2 group-has-focus-visible/compare:ring-ring group-has-focus-visible/compare:ring-offset-2 group-has-focus-visible/compare:ring-offset-background",
               vertical
                 ? "-translate-x-1/2 -translate-y-1/2 top-0 left-1/2 rotate-90"
                 : "-translate-x-1/2 -translate-y-1/2 start-0 top-1/2 rtl:translate-x-1/2"

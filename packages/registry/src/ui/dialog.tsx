@@ -24,7 +24,7 @@ const DialogOverlay = React.forwardRef<
     data-slot="dialog-overlay"
     className={cn(
       "fixed inset-0 z-50 bg-black/50",
-      "data-[state=closed]:animate-out data-[state=open]:animate-in",
+      "ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-150 data-[state=open]:duration-200",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
@@ -45,7 +45,9 @@ export interface DialogContentProps
  * Focus is trapped inside while it is open and returns to the trigger on
  * close; Escape and overlay clicks dismiss it. Always include a
  * `DialogTitle` (visually hidden if need be) so the dialog has an accessible
- * name. Content taller than the viewport scrolls inside the panel.
+ * name. Content taller than the viewport scrolls inside the panel; with
+ * reduced motion the panel fades without scaling. While the close button is
+ * shown, `DialogHeader` keeps its text clear of it.
  */
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
@@ -56,11 +58,12 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       data-slot="dialog-content"
+      data-close-button={showCloseButton || undefined}
       className={cn(
-        "-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg outline-hidden duration-200 sm:max-w-lg",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "group/dialog -translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto overscroll-contain rounded-lg border bg-background p-6 shadow-lg outline-hidden sm:max-w-lg",
+        "ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-150 data-[state=open]:duration-200",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "motion-safe:data-[state=closed]:zoom-out-99 motion-safe:data-[state=open]:zoom-in-98",
         className
       )}
       {...props}
@@ -69,9 +72,9 @@ const DialogContent = React.forwardRef<
       {showCloseButton ? (
         <DialogPrimitive.Close
           data-slot="dialog-close"
-          className="absolute top-4 right-4 rounded-sm opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+          className="absolute end-2 top-2 grid size-8 place-items-center rounded-md text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"
         >
-          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden="true" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       ) : null}
@@ -85,7 +88,11 @@ const DialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
     <div
       ref={ref}
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      className={cn(
+        "flex flex-col gap-2 text-center sm:text-start",
+        "group-data-[close-button]/dialog:px-6 sm:group-data-[close-button]/dialog:ps-0",
+        className
+      )}
       {...props}
     />
   )
@@ -111,7 +118,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     data-slot="dialog-title"
-    className={cn("font-semibold text-lg leading-none", className)}
+    className={cn("text-balance font-semibold text-lg leading-snug", className)}
     {...props}
   />
 ));

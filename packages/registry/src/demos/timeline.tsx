@@ -71,8 +71,8 @@ function TimelineDemo() {
           </TimelineIndicator>
           <TimelineConnector />
           <TimelineContent>
-            <div className="flex items-baseline justify-between gap-3">
-              <TimelineTitle className="min-w-0 truncate">{event.title}</TimelineTitle>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <TimelineTitle className="min-w-0">{event.title}</TimelineTitle>
               <TimelineTime dateTime={event.dateTime} className="shrink-0">
                 {event.time}
               </TimelineTime>
@@ -88,7 +88,7 @@ function TimelineDemo() {
 const orderSteps = [
   {
     title: "Order placed",
-    description: "We received your order and sent a receipt to ada@evaui.dev.",
+    description: "We received your order and sent a receipt to ada@evaui.tech.",
     time: "Mar 9, 9:24 AM",
     dateTime: "2026-03-09T09:24",
     state: "completed",
@@ -166,7 +166,14 @@ const milestones = [
 
 function TimelineHorizontalDemo() {
   return (
-    <div className="w-full max-w-2xl overflow-x-auto p-1">
+    // On narrow screens the plan scrolls sideways; the focusable region lets the arrow keys scroll it too.
+    <div
+      role="region"
+      aria-label="Release plan, scrollable"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region of plain text has to take focus to be scrolled from the keyboard.
+      tabIndex={0}
+      className="w-full max-w-2xl overflow-x-auto rounded-md p-1 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+    >
       <Timeline orientation="horizontal" className="min-w-md" aria-label="Release plan">
         {milestones.map((milestone) => (
           <TimelineItem

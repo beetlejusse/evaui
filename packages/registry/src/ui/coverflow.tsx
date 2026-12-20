@@ -148,11 +148,7 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
         role="region"
         aria-roledescription="carousel"
         data-slot="coverflow"
-        className={cn(
-          // The ring sits here because the fading edges of the track would hide it.
-          "@container w-full rounded-xl ring-ring/50 has-[>[data-slot=coverflow-track]:focus-visible]:ring-[3px]",
-          className
-        )}
+        className={cn("@container w-full", className)}
         style={
           {
             "--coverflow-width": `min(${itemWidth}px, 68cqi)`,
@@ -163,48 +159,54 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
         }
         {...props}
       >
+        {/* The focus ring of the track sits here, where its fading edges cannot hide it. */}
         <div
-          ref={trackRef}
-          data-slot="coverflow-track"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
-          tabIndex={0}
-          className={cn(
-            // Always left to right, because view timelines measure right-to-left
-            // rows unreliably. There, the items take the reverse order instead.
-            "[direction:ltr]",
-            "relative flex snap-x snap-mandatory gap-(--coverflow-gap) overflow-x-auto overscroll-x-contain rounded-xl py-8 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            // Room for the first and the last item to reach the center.
-            "px-[calc(50%-var(--coverflow-width)/2)]",
-            "[mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
-          )}
-          onKeyDown={(event) => {
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-            const rtl = event.currentTarget.matches(":dir(rtl)");
-            if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) go(heading.current + 1);
-            else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) go(heading.current - 1);
-            else if (event.key === "Home") go(0);
-            else if (event.key === "End") go(count - 1);
-            else return;
-            event.preventDefault();
-          }}
+          data-slot="coverflow-viewport"
+          className="rounded-xl has-[>[data-slot=coverflow-track]:focus-visible]:ring-2 has-[>[data-slot=coverflow-track]:focus-visible]:ring-ring has-[>[data-slot=coverflow-track]:focus-visible]:ring-offset-2 has-[>[data-slot=coverflow-track]:focus-visible]:ring-offset-background"
         >
-          {items.map((item, index) => (
-            <ItemContext.Provider
-              // biome-ignore lint/suspicious/noArrayIndexKey: an item is identified by its place in the row
-              key={index}
-              value={{
-                index,
-                count,
-                focus: () => {
-                  if (index === current) return false;
-                  go(index);
-                  return true;
-                },
-              }}
-            >
-              {item}
-            </ItemContext.Provider>
-          ))}
+          <div
+            ref={trackRef}
+            data-slot="coverflow-track"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
+            tabIndex={0}
+            className={cn(
+              // Always left to right, because view timelines measure right-to-left
+              // rows unreliably. There, the items take the reverse order instead.
+              "[direction:ltr]",
+              "relative flex snap-x snap-mandatory gap-(--coverflow-gap) overflow-x-auto overscroll-x-contain rounded-xl py-8 focus-visible:outline-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              // Room for the first and the last item to reach the center.
+              "px-[calc(50%-var(--coverflow-width)/2)]",
+              "[mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+            )}
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
+              const rtl = event.currentTarget.matches(":dir(rtl)");
+              if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) go(heading.current + 1);
+              else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) go(heading.current - 1);
+              else if (event.key === "Home") go(0);
+              else if (event.key === "End") go(count - 1);
+              else return;
+              event.preventDefault();
+            }}
+          >
+            {items.map((item, index) => (
+              <ItemContext.Provider
+                // biome-ignore lint/suspicious/noArrayIndexKey: an item is identified by its place in the row
+                key={index}
+                value={{
+                  index,
+                  count,
+                  focus: () => {
+                    if (index === current) return false;
+                    go(index);
+                    return true;
+                  },
+                }}
+              >
+                {item}
+              </ItemContext.Provider>
+            ))}
+          </div>
         </div>
         {controls || caption ? (
           <div
@@ -215,16 +217,21 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Previous"
+                aria-label="Previous item"
                 aria-disabled={current > 0 ? undefined : true}
                 className="rounded-full aria-disabled:opacity-50"
                 onClick={() => go(heading.current - 1)}
               >
-                <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="rtl:rotate-180" />
+                <HugeiconsIcon
+                  icon={ArrowLeft01Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="rtl:rotate-180"
+                />
               </Button>
             ) : null}
             {caption ? (
-              <div aria-live="polite" className="min-w-0 flex-1 text-center">
+              <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 text-center">
                 {caption}
               </div>
             ) : null}
@@ -232,12 +239,17 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Next"
+                aria-label="Next item"
                 aria-disabled={current < count - 1 ? undefined : true}
                 className="rounded-full aria-disabled:opacity-50"
                 onClick={() => go(heading.current + 1)}
               >
-                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="rtl:rotate-180" />
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="rtl:rotate-180"
+                />
               </Button>
             ) : null}
           </div>

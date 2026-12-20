@@ -41,7 +41,7 @@ function CollapsibleDemo() {
 const lines = [
   { label: "Team plan, 5 seats", amount: "$100.00" },
   { label: "Extra build minutes", amount: "$12.50" },
-  { label: "Annual discount", amount: "-$22.50" },
+  { label: "Annual discount", amount: "−$22.50" },
 ];
 
 function CollapsibleControlledDemo() {
@@ -106,13 +106,13 @@ const tree: TreeNode[] = [
 ];
 
 const rowClassName =
-  "flex w-full items-center gap-2 rounded-sm px-2 py-1 text-start text-sm outline-none [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex w-full items-center gap-2 rounded-sm px-2 py-1 text-start text-sm [&_svg]:size-4 [&_svg]:shrink-0";
 
 function TreeItem({ node, defaultOpen = false }: { node: TreeNode; defaultOpen?: boolean }) {
   if (!node.children) {
     return (
       <li className={rowClassName}>
-        <span className="size-4 shrink-0" />
+        <span aria-hidden="true" className="size-4 shrink-0" />
         <HugeiconsIcon
           icon={File01Icon}
           strokeWidth={2}
@@ -128,7 +128,7 @@ function TreeItem({ node, defaultOpen = false }: { node: TreeNode; defaultOpen?:
     <li>
       <Collapsible defaultOpen={defaultOpen}>
         <CollapsibleTrigger
-          className={`${rowClassName} group hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50`}
+          className={`${rowClassName} group hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`}
         >
           <HugeiconsIcon
             icon={ArrowRight01Icon}

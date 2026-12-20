@@ -94,7 +94,8 @@ function CalendarDayButton({ className, day, modifiers, ...props }: DayButtonPro
       data-range-end={modifiers.range_end || undefined}
       className={cn(
         buttonVariants({ variant: "ghost" }),
-        "relative aspect-square h-auto w-full min-w-(--cell-size) select-none p-0 font-normal tabular-nums leading-none focus-visible:z-10 active:translate-y-0 aria-disabled:opacity-50",
+        "relative aspect-square h-auto w-full min-w-(--cell-size) select-none p-0 font-normal tabular-nums leading-none active:translate-y-0 aria-disabled:opacity-50",
+        "focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         modifiers.today && "bg-accent font-medium text-accent-foreground",
         isRangeMiddle && "bg-transparent text-accent-foreground hover:bg-primary/10",
         modifiers.outside && "text-muted-foreground",
@@ -114,6 +115,7 @@ function getClassNames(
   const navButton = cn(
     buttonVariants({ variant: "ghost", size: "icon" }),
     "pointer-events-auto size-(--cell-size) select-none p-0 active:translate-y-0 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "group-data-[nav-layout=around]/calendar:absolute group-data-[nav-layout=around]/calendar:top-0 group-data-[nav-layout=around]/calendar:z-10"
   );
 
@@ -132,9 +134,9 @@ function getClassNames(
     dropdowns:
       "flex h-(--cell-size) w-full items-center justify-center gap-1.5 font-medium text-sm",
     dropdown_root:
-      "relative rounded-md border border-input shadow-xs has-[:focus-visible]:border-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 data-[disabled=true]:opacity-50",
+      "relative rounded-md border border-input shadow-xs transition-[border-color,box-shadow] has-[:focus-visible]:border-ring has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring data-[disabled=true]:opacity-50",
     dropdown:
-      "absolute inset-0 cursor-pointer bg-popover text-popover-foreground opacity-0 disabled:cursor-not-allowed",
+      "absolute inset-0 cursor-pointer bg-popover text-base text-popover-foreground opacity-0 disabled:cursor-not-allowed md:text-sm",
     month_grid: "-my-1 w-full border-separate border-spacing-x-0 border-spacing-y-1",
     weekday: "select-none pb-1 font-normal text-[0.8rem] text-muted-foreground",
     weeks:

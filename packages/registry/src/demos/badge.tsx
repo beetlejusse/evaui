@@ -14,7 +14,7 @@ function BadgeDemo() {
       <Badge variant="secondary">Beta</Badge>
       <Badge variant="outline">v0.1.0</Badge>
       <Badge variant="success">
-        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} />
+        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} aria-hidden="true" />
         Passing
       </Badge>
     </div>
@@ -63,7 +63,7 @@ function BadgeLinkDemo() {
     <Badge asChild variant="secondary">
       <a href="#changelog">
         Read the changelog
-        <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2} />
+        <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2} aria-hidden="true" />
       </a>
     </Badge>
   );

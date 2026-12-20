@@ -13,8 +13,18 @@ function DatePickerDemo() {
 
   return (
     <div className="grid w-full max-w-xs gap-2">
-      <DatePicker value={date} onValueChange={setDate} placeholder="Pick a due date" />
-      <p className="text-muted-foreground text-sm">
+      <Label id="date-picker-demo-due-label" htmlFor="date-picker-demo-due">
+        Due date
+      </Label>
+      <DatePicker
+        id="date-picker-demo-due"
+        aria-labelledby="date-picker-demo-due-label date-picker-demo-due"
+        aria-describedby="date-picker-demo-due-hint"
+        value={date}
+        onValueChange={setDate}
+        placeholder="Pick a due date"
+      />
+      <p id="date-picker-demo-due-hint" className="text-muted-foreground text-sm">
         {date ? "Pick the same day again to clear it." : "No due date yet."}
       </p>
     </div>
@@ -137,11 +147,13 @@ function DatePickerFormDemo() {
           Reset
         </Button>
       </div>
-      {submitted ? (
-        <pre className="rounded-md bg-muted p-3 font-mono text-xs" aria-live="polite">
-          {submitted}
-        </pre>
-      ) : null}
+      <div aria-live="polite">
+        {submitted ? (
+          <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
+            {submitted}
+          </pre>
+        ) : null}
+      </div>
     </form>
   );
 }

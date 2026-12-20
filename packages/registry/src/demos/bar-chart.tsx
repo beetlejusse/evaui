@@ -47,7 +47,12 @@ function BarChartDemo() {
             className="size-7 text-muted-foreground"
             onClick={() => setRun((value) => value + 1)}
           >
-            <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} className="size-3.5" />
+            <HugeiconsIcon
+              icon={RefreshIcon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="size-3.5"
+            />
           </Button>
         </CardAction>
       </CardHeader>
@@ -61,10 +66,11 @@ function BarChartDemo() {
             {
               key: "before",
               label: "Last week",
-              color: "color-mix(in oklab, var(--muted-foreground) 45%, var(--card))",
+              color: "color-mix(in oklab, var(--muted-foreground) 75%, var(--card))",
             },
             { key: "now", label: "This week", color: "var(--chart-1)" },
           ]}
+          className="[--chart-surface:var(--card)]"
         />
       </CardContent>
     </Card>
@@ -138,6 +144,7 @@ function BarChartHorizontalDemo() {
           x="channel"
           series={[{ key: "revenue", label: "Revenue", color: "var(--chart-4)" }]}
           formatValue={euros.format}
+          className="[--chart-surface:var(--card)]"
         />
       </CardContent>
     </Card>

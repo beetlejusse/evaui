@@ -10,10 +10,11 @@ import { ScrollProgress } from "@/components/ui/scroll-progress";
 import type { DemoMap } from "./types";
 
 const scroller =
-  "overflow-y-auto overscroll-contain outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset motion-safe:scroll-smooth";
+  "overflow-y-auto overscroll-contain focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-safe:scroll-smooth";
 
+/** Fades the edges while reading; keyboard focus drops the fade so the ring shows whole. */
 const faded =
-  "[mask-image:linear-gradient(transparent,black_1.5rem,black_calc(100%-2.5rem),transparent)]";
+  "[mask-image:linear-gradient(transparent,black_1.5rem,black_calc(100%-2.5rem),transparent)] focus-visible:[mask-image:none]";
 
 /** Starts a little way in, so there is something to see before the first scroll. */
 function useHeadStart(ref: React.RefObject<HTMLElement | null>, top: number) {
@@ -33,7 +34,7 @@ function ScrollProgressDemo() {
         <h3 className="text-balance font-display font-semibold text-2xl tracking-tight">
           Every lighthouse has a rhythm
         </h3>
-        <p className="mt-1.5 text-muted-foreground text-sm">Katherine Johnson, six minute read</p>
+        <p className="mt-1.5 text-muted-foreground text-sm">Katherine Johnson · 6 min read</p>
       </div>
       <section
         ref={article}
@@ -164,7 +165,7 @@ function ScrollProgressPageDemo() {
           <span className="size-2.5 rounded-full bg-border" />
         </span>
         <span className="rounded-md bg-muted px-3 py-1 text-muted-foreground text-xs">
-          evaui.dev/guides/motion
+          evaui.tech/guides/motion
         </span>
       </div>
       <div className="relative">

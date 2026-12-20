@@ -48,7 +48,7 @@ function TiltCardDemo() {
           <p className="font-mono text-[0.95rem] tabular-nums tracking-[0.14em]">1815 1210 0001</p>
           <p className="mt-2 font-medium text-sm">Ada Lovelace</p>
         </div>
-        <p className="text-right text-white/70 text-xs">
+        <p className="text-end text-white/70 text-xs">
           Valid until
           <span className="block font-medium text-sm text-white tabular-nums">12 / 29</span>
         </p>

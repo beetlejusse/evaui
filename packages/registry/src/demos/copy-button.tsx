@@ -24,7 +24,7 @@ function CopyButtonDemo() {
   );
 }
 
-const link = "https://evaui.dev/r/4f2c9e";
+const link = "https://evaui.tech/r/4f2c9e";
 
 function CopyButtonTextDemo() {
   return (

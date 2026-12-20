@@ -22,18 +22,22 @@ const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
   (
     { className, strokeWidth = 2, role = "status", "aria-label": ariaLabel = "Loading", ...props },
     ref
-  ) => (
-    <HugeiconsIcon
-      ref={ref}
-      icon={Loading03Icon}
-      strokeWidth={strokeWidth}
-      role={role}
-      aria-label={ariaLabel}
-      data-slot="spinner"
-      className={cn("size-4 shrink-0 animate-spin motion-reduce:animate-pulse", className)}
-      {...props}
-    />
-  )
+  ) => {
+    // Hidden from assistive tech, it needs no role or name of its own.
+    const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
+    return (
+      <HugeiconsIcon
+        ref={ref}
+        icon={Loading03Icon}
+        strokeWidth={strokeWidth}
+        role={hidden ? undefined : role}
+        aria-label={hidden ? undefined : ariaLabel}
+        data-slot="spinner"
+        className={cn("size-4 shrink-0 animate-spin motion-reduce:animate-pulse", className)}
+        {...props}
+      />
+    );
+  }
 );
 Spinner.displayName = "Spinner";
 

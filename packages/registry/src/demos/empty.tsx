@@ -93,10 +93,12 @@ function EmptySearchDemo() {
         <Input
           ref={inputRef}
           id="empty-demo-search"
+          name="q"
           type="search"
+          autoComplete="off"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search components"
+          placeholder="Search components…"
           aria-label="Search components"
           className="ps-9"
         />
@@ -114,7 +116,7 @@ function EmptySearchDemo() {
             ))}
           </ul>
         ) : (
-          <Empty className="p-6 @2xl:p-6">
+          <Empty className="p-6 md:p-6">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <HugeiconsIcon icon={Search01Icon} strokeWidth={2} aria-hidden="true" />
@@ -146,7 +148,7 @@ function EmptyCardDemo() {
         <CardDescription>People with access to this workspace.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Empty className="border p-6 @2xl:p-8">
+        <Empty className="border p-6 md:p-8">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} aria-hidden="true" />

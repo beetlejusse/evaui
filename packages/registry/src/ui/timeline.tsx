@@ -132,7 +132,7 @@ const TimelineContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
       ref={ref}
       data-slot="timeline-content"
       className={cn(
-        "col-start-2 row-start-1 row-end-3 flex min-w-0 flex-col gap-0.5 pb-6 group-last/timeline-item:pb-0",
+        "col-start-2 row-start-1 row-end-3 flex min-w-0 wrap-break-word flex-col gap-0.5 pb-6 group-last/timeline-item:pb-0",
         "group-data-[orientation=horizontal]/timeline:col-start-1 group-data-[orientation=horizontal]/timeline:col-end-3 group-data-[orientation=horizontal]/timeline:row-start-2 group-data-[orientation=horizontal]/timeline:pe-4 group-data-[orientation=horizontal]/timeline:pt-2 group-data-[orientation=horizontal]/timeline:pb-0",
         className
       )}

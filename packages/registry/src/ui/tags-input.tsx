@@ -248,8 +248,8 @@ const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(
         data-invalid={rejected ? "" : undefined}
         className={cn(
           "relative flex min-h-9 w-full min-w-0 cursor-text flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs transition-[color,box-shadow] dark:bg-input/30",
-          "has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50",
-          "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 data-[invalid]:border-destructive data-[invalid]:ring-destructive/20",
+          "has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring",
+          "has-[[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]:focus-visible]:ring-destructive data-[invalid]:border-destructive data-[invalid]:has-[input:focus-visible]:ring-destructive",
           "data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
           className
         )}
@@ -263,7 +263,7 @@ const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(
           <span
             key={item.key}
             data-slot="tags-input-tag"
-            className="inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-secondary ps-2 pe-2 font-medium text-secondary-foreground text-xs transition-[box-shadow] has-[button]:pe-1 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
+            className="inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-secondary ps-2 pe-2 font-medium text-secondary-foreground text-xs transition-[box-shadow] has-[button]:pe-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background"
           >
             <span className="truncate">{item.tag}</span>
             {locked ? null : (
@@ -274,7 +274,7 @@ const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(
                 aria-label={`Remove ${item.tag}`}
                 onClick={(event) => removeAt(index, event.detail === 0 ? "next" : "input")}
                 onKeyDown={(event) => handleTagKeyDown(event, index)}
-                className="flex size-4 shrink-0 items-center justify-center rounded-sm opacity-60 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100 [&_svg]:pointer-events-none [&_svg]:size-3 [&_svg]:shrink-0"
+                className="relative flex size-4 shrink-0 items-center justify-center rounded-sm opacity-60 outline-hidden transition-opacity after:absolute after:-inset-1 hover:opacity-100 focus-visible:opacity-100 [&_svg]:pointer-events-none [&_svg]:size-3 [&_svg]:shrink-0"
               >
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.5} aria-hidden="true" />
               </button>
@@ -291,7 +291,7 @@ const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(
           readOnly={readOnly}
           form={form}
           placeholder={tags.length === 0 ? placeholder : undefined}
-          className="min-w-20 flex-1 bg-transparent px-1 py-0.5 text-base outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+          className="min-w-20 flex-1 bg-transparent px-1 py-0.5 text-base outline-hidden selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
           {...props}
           value={draft}
           onChange={(event) => {

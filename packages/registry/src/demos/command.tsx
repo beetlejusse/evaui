@@ -189,7 +189,10 @@ function CommandFilteringDemo() {
         </CommandList>
       </Command>
       <p className="text-center text-muted-foreground text-sm" aria-live="polite">
-        Theme preference: <span className="font-medium text-foreground">{theme}</span>
+        Theme preference:{" "}
+        <span className="font-medium text-foreground">
+          {themes.find((item) => item.value === theme)?.label}
+        </span>
       </p>
     </div>
   );

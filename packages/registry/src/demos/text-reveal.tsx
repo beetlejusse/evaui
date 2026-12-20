@@ -44,7 +44,7 @@ function TextRevealEffectsDemo() {
     <Replay>
       <div className="grid w-full max-w-2xl gap-x-10 gap-y-8 @lg:grid-cols-2">
         {effects.map((effect) => (
-          <div key={effect} className="border-border border-l pl-5">
+          <div key={effect} className="border-border border-s ps-5">
             <p className="font-mono text-muted-foreground text-xs">{effect}</p>
             <TextReveal
               effect={effect}

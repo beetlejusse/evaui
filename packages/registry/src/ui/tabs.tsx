@@ -85,7 +85,8 @@ export type TabsTriggerProps = React.ComponentPropsWithoutRef<typeof TabsPrimiti
  * variant of the enclosing `TabsList`.
  *
  * Icons placed next to the label are sized automatically. A `disabled` tab is
- * skipped by the arrow keys.
+ * skipped by the arrow keys. The focus ring is drawn inside the tab, so the
+ * scrolling list never clips it.
  */
 const TabsTrigger = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.Trigger>,
@@ -95,8 +96,8 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     data-slot="tabs-trigger"
     className={cn(
-      "relative inline-flex h-7.5 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 font-medium text-muted-foreground text-sm outline-none transition-[color,background-color,border-color,box-shadow]",
-      "hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "relative inline-flex h-7.5 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2.5 font-medium text-muted-foreground text-sm outline-hidden transition-[color,background-color,border-color,box-shadow]",
+      "hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
       "disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground",
       "data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start",
       "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -105,7 +106,7 @@ const TabsTrigger = React.forwardRef<
       "group-data-[variant=default]/tabs-list:data-[state=active]:bg-background group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm",
       "dark:group-data-[variant=default]/tabs-list:data-[state=active]:border-input dark:group-data-[variant=default]/tabs-list:data-[state=active]:bg-input/30",
       // Underlined list: the active tab draws a bar over the baseline.
-      "group-data-[variant=line]/tabs-list:h-9 group-data-[variant=line]/tabs-list:focus-visible:ring-inset",
+      "group-data-[variant=line]/tabs-list:h-9",
       "after:pointer-events-none after:absolute after:bg-primary after:opacity-0 after:transition-opacity group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
       "data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:-bottom-px data-[orientation=horizontal]:after:h-0.5",
       "data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:-end-0.5 data-[orientation=vertical]:after:w-0.5",
@@ -133,7 +134,7 @@ const TabsContent = React.forwardRef<
     ref={ref}
     data-slot="tabs-content"
     className={cn(
-      "min-w-0 flex-1 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "min-w-0 flex-1 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       className
     )}
     {...props}

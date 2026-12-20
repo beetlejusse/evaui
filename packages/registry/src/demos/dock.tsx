@@ -50,7 +50,8 @@ function DockDemo() {
         <p className="font-display font-semibold text-4xl tracking-tight @lg:text-5xl">{place}</p>
         <p className="mt-3 text-balance text-muted-foreground">{line}</p>
       </div>
-      <Dock label="Workspace" className="max-sm:[&>:nth-child(n+7)]:hidden">
+      {/* Narrow stages keep five places, so the dock never runs off the edge. */}
+      <Dock label="Workspace" className="@max-md:[&>:nth-child(n+7)]:hidden">
         {places.map((item) => (
           <DockItem
             key={item.name}
@@ -166,7 +167,7 @@ function DockLinksDemo() {
           <DockItem
             key={channel.name}
             label={channel.name}
-            href={`https://evaui.dev/${channel.name.toLowerCase()}`}
+            href={`https://evaui.tech/${channel.name.toLowerCase()}`}
             onClick={(event) => event.preventDefault()}
             className="rounded-full bg-transparent text-muted-foreground"
           >

@@ -62,7 +62,7 @@ function rhythm(letters: string[], position: number): number {
   const previous = letters[position - 1] ?? "";
   const wave = Math.sin((position + 1) * 12.9898) * 43758.5453;
   const beats = 0.55 + 0.9 * (wave - Math.floor(wave));
-  // Only punctuation before a space ends a clause: "evaui.dev" has no rest.
+  // Only punctuation before a space ends a clause: "evaui.tech" has no rest.
   if (letter === " " && /[.!?…]/.test(previous)) return beats + 8;
   if (letter === " " && /[,;:]/.test(previous)) return beats + 4;
   if (previous === " ") return beats + 0.6;
@@ -249,7 +249,8 @@ const Typewriter = React.forwardRef<HTMLSpanElement, TypewriterProps>(
         className={cn("relative inline-grid text-start", className)}
         {...props}
       >
-        <span className="sr-only">{texts.join(", ")}</span>
+        {/* Not selectable: a copy takes the letters on screen, not every phrase. */}
+        <span className="select-none sr-only">{texts.join(", ")}</span>
         {Array.from(new Set(texts), (phrase) => (
           <span key={phrase} aria-hidden="true" className="invisible col-start-1 row-start-1">
             {phrase}

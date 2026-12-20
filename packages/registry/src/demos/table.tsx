@@ -84,23 +84,23 @@ type SortColumn = "customer" | "amount";
 type SortDirection = "ascending" | "descending";
 
 const orders: { id: string; customer: string; email: string; plan: string; amount: number }[] = [
-  { id: "ord-7301", customer: "Ada Lovelace", email: "ada@evaui.dev", plan: "Team", amount: 480 },
-  { id: "ord-7302", customer: "Grace Hopper", email: "grace@evaui.dev", plan: "Pro", amount: 96 },
+  { id: "ord-7301", customer: "Ada Lovelace", email: "ada@evaui.tech", plan: "Team", amount: 480 },
+  { id: "ord-7302", customer: "Grace Hopper", email: "grace@evaui.tech", plan: "Pro", amount: 96 },
   {
     id: "ord-7303",
     customer: "Katherine Johnson",
-    email: "katherine@evaui.dev",
+    email: "katherine@evaui.tech",
     plan: "Enterprise",
     amount: 2400,
   },
   {
     id: "ord-7304",
     customer: "Margaret Hamilton",
-    email: "margaret@evaui.dev",
+    email: "margaret@evaui.tech",
     plan: "Team",
     amount: 480,
   },
-  { id: "ord-7305", customer: "Hedy Lamarr", email: "hedy@evaui.dev", plan: "Pro", amount: 144 },
+  { id: "ord-7305", customer: "Hedy Lamarr", email: "hedy@evaui.tech", plan: "Pro", amount: 144 },
 ];
 
 function TableDataTableDemo() {
@@ -318,12 +318,8 @@ const deployments: {
 function TableStickyHeaderDemo() {
   return (
     <Table
-      containerProps={{
-        className: "max-h-64 max-w-2xl rounded-md border bg-background",
-        role: "region",
-        "aria-label": "Deployment history",
-        tabIndex: 0,
-      }}
+      aria-label="Deployment history"
+      containerProps={{ className: "max-h-64 max-w-2xl rounded-md border bg-background" }}
     >
       <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
         <TableRow>

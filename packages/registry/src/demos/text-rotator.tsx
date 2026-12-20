@@ -1,10 +1,8 @@
 "use client";
 
-import { PauseIcon, PlayIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
-import { Button } from "@/components/ui/button";
+import { MotionToggle } from "@/components/ui/motion-toggle";
 import { TextRotator } from "@/components/ui/text-rotator";
 
 import type { DemoMap } from "./types";
@@ -71,17 +69,12 @@ function TextRotatorSyncedDemo() {
             className="rounded-md bg-primary/10 px-2 text-primary"
           />
         </h3>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="-me-2 -mt-1 size-8 text-muted-foreground"
-          aria-label={paused ? "Resume" : "Pause"}
-          onClick={() => setPaused((value) => !value)}
-        >
-          <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
-        </Button>
+        <MotionToggle paused={paused} onPausedChange={setPaused} label="cities" />
       </div>
-      <div key={index} className="fade-in-0 mt-5 flex animate-in items-center gap-3 duration-500">
+      <div
+        key={index}
+        className="fade-in-0 mt-5 flex animate-in items-center gap-3 duration-500 motion-reduce:animate-none"
+      >
         <span className="grid size-9 place-items-center rounded-full bg-secondary font-medium text-secondary-foreground text-xs">
           {office?.initials}
         </span>

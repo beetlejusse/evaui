@@ -34,16 +34,19 @@ export interface AlertProps
  *
  * Lays out an optional leading icon (any direct `<svg>` child), an
  * `AlertTitle`, an `AlertDescription`, and an optional trailing `AlertAction`.
- * Renders `role="alert"`, which interrupts screen readers when the alert is
- * inserted, so keep that for errors and time-sensitive messages. For a static,
- * non-urgent callout pass `role="status"` or `role="note"` instead. Never rely
- * on the color alone: say what happened in the text.
+ *
+ * The `destructive` and `warning` variants render `role="alert"`, which
+ * interrupts screen readers when the alert is inserted; the others render
+ * `role="status"`, which waits for a pause. Either way an alert that is
+ * already on the page when it loads is usually not read out. Pass `role` to choose,
+ * e.g. `role="note"` for a static callout. Never rely on the color alone: say
+ * what happened in the text.
  */
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
-  ({ className, variant, role = "alert", ...props }, ref) => (
+  ({ className, variant, role, ...props }, ref) => (
     <div
       ref={ref}
-      role={role}
+      role={role ?? (variant === "destructive" || variant === "warning" ? "alert" : "status")}
       data-slot="alert"
       className={cn(alertVariants({ variant }), className)}
       {...props}
@@ -57,7 +60,10 @@ const AlertTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       data-slot="alert-title"
-      className={cn("col-start-2 min-h-5 font-medium leading-5 tracking-tight", className)}
+      className={cn(
+        "col-start-2 min-h-5 wrap-break-word font-medium leading-5 tracking-tight",
+        className
+      )}
       {...props}
     />
   )
@@ -70,7 +76,7 @@ const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
       ref={ref}
       data-slot="alert-description"
       className={cn(
-        "col-start-2 grid justify-items-start gap-1 text-muted-foreground text-sm [&_p]:leading-relaxed",
+        "col-start-2 grid justify-items-start gap-1 wrap-break-word text-muted-foreground text-sm [&_p]:leading-relaxed",
         "[[data-slot=alert-title]+&]:mt-0.5",
         className
       )}

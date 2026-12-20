@@ -109,7 +109,9 @@ function ToolCallApprovalDemo() {
           voucher: "5 EUR",
         }}
         output={status === "success" ? "42 emails queued." : undefined}
-        error={status === "error" ? "Ada Lovelace did not allow this call." : undefined}
+        error={
+          status === "error" ? "You did not allow this call, so no email was sent." : undefined
+        }
         question="Email 42 customers about their delivery?"
         onApprove={() => setStatus("running")}
         onDeny={() => setStatus("error")}

@@ -15,7 +15,7 @@ import type { DemoMap } from "./types";
 
 /** A tiny inline portrait, so the image demo needs no network request. */
 const portrait = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#6d5bd0"/><circle cx="32" cy="25" r="11" fill="#f3efff"/><path d="M10 64c2-15 11-22 22-22s20 7 22 22z" fill="#f3efff"/></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#be1f4b"/><circle cx="32" cy="25" r="11" fill="#ffe4ea"/><path d="M10 64c2-15 11-22 22-22s20 7 22 22z" fill="#ffe4ea"/></svg>'
 )}`;
 
 function AvatarDemo() {
@@ -34,7 +34,7 @@ function AvatarDemo() {
         </Avatar>
         <div className="text-sm">
           <p className="font-medium leading-tight">Katherine Johnson</p>
-          <p className="text-muted-foreground">katherine@evaui.dev</p>
+          <p className="text-muted-foreground">katherine@evaui.tech</p>
         </div>
       </div>
     </div>
@@ -130,7 +130,7 @@ function AvatarBadgeDemo() {
         <Avatar size="lg" aria-hidden="true">
           <AvatarFallback>AL</AvatarFallback>
           <AvatarBadge>
-            <HugeiconsIcon icon={Tick02Icon} strokeWidth={3} />
+            <HugeiconsIcon icon={Tick02Icon} strokeWidth={3} aria-hidden="true" />
           </AvatarBadge>
         </Avatar>
         <div className="text-sm">

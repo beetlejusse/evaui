@@ -16,7 +16,7 @@ function Replay({ children }: { children: React.ReactNode }) {
     <div className="flex w-full flex-col items-center gap-6">
       <React.Fragment key={run}>{children}</React.Fragment>
       <Button variant="outline" size="sm" onClick={() => setRun((value) => value + 1)}>
-        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} aria-hidden="true" />
         Replay
       </Button>
     </div>

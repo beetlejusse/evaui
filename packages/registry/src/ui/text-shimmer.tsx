@@ -17,7 +17,7 @@ export interface TextShimmerProps extends React.HTMLAttributes<HTMLElement> {
 
 /**
  * Muted text with a band of light passing over it: the "still working" state
- * of a label, such as "Thinking..." in a chat.
+ * of a label, such as "Thinking…" in a chat.
  *
  * Pure CSS on real text, so it works in server components and reads normally
  * in assistive tech. It only looks alive: when the state matters, announce it
@@ -42,7 +42,9 @@ const TextShimmer = React.forwardRef<HTMLElement, TextShimmerProps>(
       data-slot="text-shimmer"
       className={cn(
         "inline-block bg-clip-text text-transparent",
-        "[--shimmer-base:color-mix(in_oklab,var(--muted-foreground)_75%,transparent)]",
+        // The muted color at full strength: the text has to be readable
+        // between passes and when the light is off.
+        "[--shimmer-base:var(--muted-foreground)]",
         "bg-[linear-gradient(100deg,transparent_calc(50%-var(--shimmer-spread)),var(--shimmer-highlight)_50%,transparent_calc(50%+var(--shimmer-spread))),linear-gradient(var(--shimmer-base),var(--shimmer-base))]",
         "bg-[position:150%_0,0_0] bg-[length:200%_100%,auto] bg-no-repeat",
         "animate-[text-shimmer_var(--shimmer-duration)_linear_infinite] motion-reduce:animate-none",

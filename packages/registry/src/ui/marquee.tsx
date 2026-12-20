@@ -1,6 +1,12 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+
+/** Everything the browser would put in the tab order. */
+const FOCUSABLE =
+  "a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable], [tabindex]";
 
 export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Seconds for the content to travel its own length once. */
@@ -11,7 +17,7 @@ export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
   reverse?: boolean;
   /** Scroll along the vertical axis. Give the marquee a height. */
   vertical?: boolean;
-  /** Pause while the pointer is over the marquee or focus is inside it. */
+  /** Pause while the pointer is over the marquee. Focus inside always pauses it. */
   pauseOnHover?: boolean;
   /** Stop where it is. Wire it to a pause control such as `MotionToggle`. */
   paused?: boolean;
@@ -28,8 +34,13 @@ export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * The content is rendered `repeat` times; every copy slides by exactly its own
  * length (trailing gap included), so the loop point is invisible whatever the
- * content measures. Pure CSS: it works in server components, animates off the
- * main thread, and stands still for users who prefer reduced motion.
+ * content measures. The motion is pure CSS: it animates off the main thread
+ * and stands still for users who prefer reduced motion.
+ *
+ * Only the first copy reaches assistive tech and the tab order; the others
+ * are `aria-hidden` with their controls set to `tabIndex={-1}`, yet stay
+ * clickable. Keyboard focus inside the marquee always pauses it, so a focused
+ * link never slides away. Under `dir="rtl"` the horizontal track mirrors.
  *
  * Needs the `marquee` / `marquee-vertical` keyframes, which the registry item
  * adds to your global CSS on install.
@@ -53,27 +64,50 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(
     },
     ref
   ) => {
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
+
+    // The duplicate copies are hidden from assistive tech, so their controls
+    // must leave the tab order too. They stay clickable for pointers, which
+    // `inert` would prevent. Re-run whenever the content can have changed.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-apply when the copies re-render.
+    React.useEffect(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      for (const element of root.querySelectorAll<HTMLElement>(
+        `:scope > [aria-hidden] :is(${FOCUSABLE})`
+      )) {
+        element.tabIndex = -1;
+      }
+    }, [children, separator, repeat]);
+
+    // The separator is decoration between items, so screen readers skip it.
     const items = separator
       ? React.Children.map(children, (child) => (
           <>
             {child}
-            {separator}
+            <span aria-hidden="true" className="flex shrink-0 items-center">
+              {separator}
+            </span>
           </>
         ))
       : children;
 
     // Identical copies laid end to end. All but the first only exist to fill
-    // the loop, so they are hidden from assistive tech.
-    const copies = Array.from({ length: repeat }, (_, copy) => copy);
+    // the loop, so they are hidden from assistive tech and the tab order.
+    const copies = Array.from({ length: Math.max(1, Math.floor(repeat)) }, (_, copy) => copy);
 
     // The group is named so an ancestor's own `group` can't pause the marquee.
+    // In RTL the moving track is laid out left to right (so the stock
+    // keyframes still loop seamlessly) and runs the other way, mirroring LTR.
+    // A still track keeps the RTL order, so its start stays in view.
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         data-slot="marquee"
         className={cn(
           "group/marquee flex overflow-hidden",
-          vertical && "flex-col",
+          vertical ? "flex-col" : "rtl:motion-safe:flex-row-reverse",
           fade &&
             (vertical
               ? "[mask-image:linear-gradient(to_bottom,transparent,black_8%,black_92%,transparent)]"
@@ -95,13 +129,19 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(
             aria-hidden={copy > 0 ? true : undefined}
             className={cn(
               "flex shrink-0 gap-[var(--marquee-gap)] motion-reduce:animate-none",
+              "group-focus-within/marquee:[animation-play-state:paused]",
               vertical
                 ? "animate-[marquee-vertical_var(--marquee-duration)_linear_infinite] flex-col pb-[var(--marquee-gap)]"
-                : "animate-[marquee_var(--marquee-duration)_linear_infinite] items-center pr-[var(--marquee-gap)]",
+                : [
+                    "animate-[marquee_var(--marquee-duration)_linear_infinite] items-center",
+                    "pe-[var(--marquee-gap)] rtl:motion-safe:ps-[var(--marquee-gap)] rtl:motion-safe:pe-0",
+                    reverse
+                      ? "rtl:[animation-direction:normal]"
+                      : "rtl:[animation-direction:reverse]",
+                  ],
               reverse && "[animation-direction:reverse]",
               paused && "[animation-play-state:paused]",
-              pauseOnHover &&
-                "group-focus-within/marquee:[animation-play-state:paused] group-hover/marquee:[animation-play-state:paused]"
+              pauseOnHover && "group-hover/marquee:[animation-play-state:paused]"
             )}
           >
             {items}

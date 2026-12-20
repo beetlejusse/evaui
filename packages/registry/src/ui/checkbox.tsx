@@ -16,7 +16,8 @@ export type CheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimit
  * native forms through `name` / `value`. Pass `checked="indeterminate"` for
  * the mixed state of a parent whose children are only partly selected. Give
  * it a `Label` (matching `htmlFor` / `id`) or an `aria-label`, and set
- * `aria-invalid` to show the error state.
+ * `aria-invalid` to show the error state. The box is 16px, but its hit area
+ * reaches 4px past it, so it stays a 24px target.
  */
 const Checkbox = React.forwardRef<React.ComponentRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(
   ({ className, ...props }, ref) => (
@@ -24,10 +25,10 @@ const Checkbox = React.forwardRef<React.ComponentRef<typeof CheckboxPrimitive.Ro
       ref={ref}
       data-slot="checkbox"
       className={cn(
-        "peer group/checkbox size-4 shrink-0 rounded-[4px] border border-input bg-transparent shadow-xs outline-none transition-[color,box-shadow,background-color,border-color] dark:bg-input/30",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "peer group/checkbox relative size-4 shrink-0 rounded-[4px] border border-input bg-transparent shadow-xs outline-hidden transition-[color,box-shadow,background-color,border-color] after:absolute after:-inset-1 dark:bg-input/30",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary",
         "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:data-[state=indeterminate]:bg-primary",
         className

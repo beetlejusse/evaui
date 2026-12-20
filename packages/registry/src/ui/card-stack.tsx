@@ -196,6 +196,19 @@ function CardStackRoot<T>(
     onChange?.(next);
   };
 
+  /** Straight to a card, for Home and End: the deck reshuffles without a throw. */
+  const jump = (index: number) => {
+    const deck = deckRef.current;
+    if (!deck || index === current || index < 0 || index >= count) return;
+    if (cardRefs.current[current]?.contains(document.activeElement)) {
+      deck.focus({ preventScroll: true });
+    }
+    letGo();
+    setTop(index);
+    setSpoken(`${index + 1} of ${count}`);
+    onChange?.(index);
+  };
+
   /** Drop everything the drag wrote, so the cards ease to where their styles put them. */
   const letGo = () => {
     cancelAnimationFrame(frame.current);
@@ -358,6 +371,8 @@ function CardStackRoot<T>(
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
         if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) go(1);
         else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) go(-1);
+        else if (event.key === "Home") jump(0);
+        else if (event.key === "End") jump(count - 1);
         else return;
         event.preventDefault();
       }}
@@ -386,7 +401,7 @@ function CardStackRoot<T>(
         className={cn(
           "group/deck relative isolate grid select-none rounded-xl [--card-stack-peek:14px]",
           "touch-pan-y touch-pinch-zoom pb-[calc(var(--card-stack-seen)*var(--card-stack-peek))]",
-          "outline-2 outline-transparent outline-offset-6 focus-visible:outline-ring/60"
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         )}
         style={{ "--card-stack-seen": seen - 1 } as React.CSSProperties}
         onClickCapture={(event) => {
@@ -454,7 +469,12 @@ function CardStackRoot<T>(
             className="rounded-full aria-disabled:opacity-50"
             onClick={() => go(-1)}
           >
-            <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="rtl:rotate-180" />
+            <HugeiconsIcon
+              icon={ArrowLeft01Icon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="rtl:rotate-180"
+            />
           </Button>
           <span aria-hidden="true" className="min-w-14 text-center text-muted-foreground text-sm">
             <span className="text-foreground tabular-nums">{current + 1}</span>
@@ -465,11 +485,15 @@ function CardStackRoot<T>(
             <Button
               variant="ghost"
               size="icon"
-              aria-label={playing ? "Pause" : "Play"}
+              aria-label={playing ? "Pause autoplay" : "Start autoplay"}
               className="rounded-full"
               onClick={() => setStopped((value) => !value)}
             >
-              <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} strokeWidth={2} />
+              <HugeiconsIcon
+                icon={playing ? PauseIcon : PlayIcon}
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </Button>
           ) : null}
           <Button
@@ -480,7 +504,12 @@ function CardStackRoot<T>(
             className="rounded-full aria-disabled:opacity-50"
             onClick={() => go(1)}
           >
-            <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="rtl:rotate-180" />
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="rtl:rotate-180"
+            />
           </Button>
         </div>
       ) : null}
@@ -496,7 +525,8 @@ function CardStackRoot<T>(
  *
  * Drag the top card and let go, or flick it: it flies off the way it was
  * thrown and returns at the bottom of the deck. The arrow keys and the
- * optional buttons do the same. Every card is stretched to the height of the
+ * optional buttons do the same, and Home and End go straight to the first and
+ * the last card. Every card is stretched to the height of the
  * tallest, and draws its own surface: pass `Card`s or any element.
  *
  * Follows the carousel pattern: give it an `aria-label`. Each card is a group

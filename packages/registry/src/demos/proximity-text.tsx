@@ -28,7 +28,7 @@ function ProximityTextColorDemo() {
       effect="color"
       color="var(--foreground)"
       radius={170}
-      className="max-w-2xl cursor-default text-pretty font-display font-medium text-3xl text-muted-foreground/75 leading-[1.15] tracking-tight @lg:text-4xl"
+      className="max-w-2xl cursor-default text-pretty font-display font-medium text-3xl text-muted-foreground leading-[1.15] tracking-tight @lg:text-4xl"
     >
       Carry the light to the part you want to read. Nothing else on the page needs to change while
       you do.
@@ -47,7 +47,7 @@ function ProximityTextLiftDemo() {
             <a
               href={`#proximity-text-demo-${link.toLowerCase()}`}
               onClick={(event) => event.preventDefault()}
-              className="rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="rounded-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <ProximityText
                 effect="lift"

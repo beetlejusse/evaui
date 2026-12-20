@@ -40,7 +40,7 @@ function AuroraBackgroundPausedDemo() {
     <div className="relative isolate flex h-72 w-full items-end justify-end overflow-hidden rounded-xl border bg-background p-4">
       <AuroraBackground paused={paused} speed={1.6} strength={0.7} />
       <Button variant="secondary" size="sm" onClick={() => setPaused((value) => !value)}>
-        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} aria-hidden="true" />
         {paused ? "Play" : "Pause"} animation
       </Button>
     </div>

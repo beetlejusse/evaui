@@ -21,7 +21,7 @@ export const displayEntries: RegistryEntry[] = [
         type: "boolean",
         default: "false",
         description:
-          "Card / CardTitle: merge props onto the child element, e.g. an <article> for the card or an <h2> for the title.",
+          "Card / CardTitle: merge props onto the child element, e.g. an <article> for the card or an <h2> for the title. A card rendered as a link shows the focus ring when it is reached with the keyboard.",
       },
       {
         name: "className",
@@ -69,7 +69,7 @@ export const displayEntries: RegistryEntry[] = [
         code: `<Card>
   <CardHeader className="border-b">
     <CardTitle>Team members</CardTitle>
-    <CardDescription>People with access to the evaui registry.</CardDescription>
+    <CardDescription>People with access to the EvaUI registry.</CardDescription>
     <CardAction>
       <Button variant="outline" size="sm">
         <PlusIcon />
@@ -215,7 +215,7 @@ export const displayEntries: RegistryEntry[] = [
       name: "table",
       title: "Table",
       description:
-        "A styled native table inside a container that scrolls horizontally on small screens. Pure markup with header, body, footer, and caption parts, ready for sorting and row selection.",
+        "A styled native table inside a container that scrolls on small screens, with an edge shadow while columns are hidden and keyboard scrolling switched on as soon as it overflows. Header, body, footer, and caption parts, ready for sorting and row selection.",
       registryDependencies: ["@evaui/utils"],
     }),
     props: [
@@ -223,7 +223,7 @@ export const displayEntries: RegistryEntry[] = [
         name: "containerProps",
         type: "React.HTMLAttributes<HTMLDivElement>",
         description:
-          'Table: props for the scrollable wrapper, e.g. a max height, or `tabIndex={0}`, `role="region"`, and an `aria-label` to make an overflowing table keyboard-scrollable.',
+          'Table: props for the scrollable wrapper, e.g. a `className` with a max height or a border. Once the wrapper scrolls it becomes a focusable `region` named after the caption (or the table `aria-label`); set `tabIndex`, `role`, or `aria-label` here to take over. The wrapper carries `data-overflow="left" | "right" | "both"` while columns are hidden.',
       },
       {
         name: "data-state",
@@ -237,8 +237,15 @@ export const displayEntries: RegistryEntry[] = [
       },
       {
         name: "scope",
-        type: '"col" | "row"',
+        type: '"col" | "row" | "colgroup" | "rowgroup"',
+        default: '"col" in TableHeader, "row" elsewhere',
         description: "TableHead: tells assistive tech whether the header names a column or a row.",
+      },
+      {
+        name: "TableCaption",
+        type: "React.HTMLAttributes<HTMLTableCaptionElement>",
+        description:
+          "Names the table, and the scrollable region around it when it overflows. Gets an id automatically.",
       },
       {
         name: "colSpan / rowSpan",
@@ -303,19 +310,15 @@ export const displayEntries: RegistryEntry[] = [
         name: "table-sticky-header",
         title: "Sticky header in a scrollable region",
         description:
-          "Cap the height of the container through containerProps and stick the header cells. Because the rows are plain text, the container is made focusable so it can be scrolled with the keyboard. Long cells truncate.",
+          "Cap the height of the container through containerProps and stick the header cells. The rows are plain text, so once the container scrolls it joins the tab order as a region named after the table, and the arrow keys scroll it. Long cells truncate.",
         code: `<Table
-  containerProps={{
-    className: "max-h-64 rounded-md border bg-background",
-    role: "region",
-    "aria-label": "Deployment history",
-    tabIndex: 0,
-  }}
+  aria-label="Deployment history"
+  containerProps={{ className: "max-h-64 rounded-md border bg-background" }}
 >
   <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-background [&_th]:shadow-[inset_0_-1px_0_var(--border)]">
     <TableRow>
-      <TableHead scope="col">Commit</TableHead>
-      <TableHead scope="col">Status</TableHead>
+      <TableHead>Commit</TableHead>
+      <TableHead>Status</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
@@ -469,7 +472,7 @@ export const displayEntries: RegistryEntry[] = [
       name: "carousel",
       title: "Carousel",
       description:
-        "A swipeable strip of slides with previous/next buttons and dots, built on Embla Carousel. Keyboard, RTL, and vertical support, following the WAI-ARIA carousel pattern.",
+        "A swipeable strip of slides with previous/next buttons and dots, built on Embla Carousel. Keyboard, RTL, and vertical support, following the WAI-ARIA carousel pattern, with the new position announced after each move from the buttons, dots, or arrow keys.",
       dependencies: ["embla-carousel-react", ...HUGEICONS_DEPS],
       registryDependencies: ["@evaui/utils", "@evaui/button"],
     }),
@@ -483,7 +486,8 @@ export const displayEntries: RegistryEntry[] = [
       {
         name: "plugins",
         type: "CarouselPlugin",
-        description: "Carousel: an array of Embla plugins, e.g. autoplay.",
+        description:
+          "Carousel: an array of Embla plugins, e.g. autoplay. Autoplay needs a visible pause button and should stop on hover and focus (`stopOnMouseEnter`, `stopOnFocusIn`); moves it makes are not announced.",
       },
       {
         name: "orientation",
@@ -670,8 +674,8 @@ export const displayEntries: RegistryEntry[] = [
         name: "timeline-horizontal",
         title: "Horizontal",
         description:
-          "Indicators without children render as dots. Give the list a minimum width inside a scrolling wrapper for small screens.",
-        code: `<div className="overflow-x-auto">
+          "Indicators without children render as dots. Give the list a minimum width inside a scrolling wrapper for small screens, and make the wrapper a focusable region so it scrolls from the keyboard too.",
+        code: `<div role="region" aria-label="Release plan, scrollable" tabIndex={0} className="overflow-x-auto">
   <Timeline orientation="horizontal" className="min-w-md" aria-label="Release plan">
     {milestones.map((milestone) => (
       <TimelineItem key={milestone.title}>

@@ -63,7 +63,7 @@ const Slider = React.forwardRef<React.ComponentRef<typeof SliderPrimitive.Root>,
       >
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-muted data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:h-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-1.5"
+          className="relative grow overflow-hidden rounded-full bg-primary/20 data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:h-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-1.5"
         >
           <SliderPrimitive.Range
             data-slot="slider-range"
@@ -77,7 +77,7 @@ const Slider = React.forwardRef<React.ComponentRef<typeof SliderPrimitive.Root>,
             data-slot="slider-thumb"
             aria-label={thumbLabels?.[index] ?? (isRange ? undefined : ariaLabel)}
             aria-labelledby={isRange ? undefined : ariaLabelledby}
-            className="relative block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm outline-none ring-ring/50 transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-[3px] focus-visible:ring-[3px] data-[disabled]:pointer-events-none"
+            className="relative block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm outline-hidden transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-[3px] hover:ring-ring/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[disabled]:pointer-events-none"
           />
         ))}
       </SliderPrimitive.Root>

@@ -65,7 +65,7 @@ export const overlayEntries: RegistryEntry[] = [
         name: "alert-dialog-destructive",
         title: "Destructive confirmation",
         description:
-          "One prop turns the confirming button red. Focus still opens on Cancel, so a reflexive Enter never deletes anything.",
+          "One prop turns the confirming button red, and an icon plus a label that names the action mark it as destructive without relying on color. Focus still opens on Cancel, so a reflexive Enter never deletes anything.",
         code: `<AlertDialog>
   <AlertDialogTrigger asChild>
     <Button variant="destructive">Delete project</Button>
@@ -80,7 +80,10 @@ export const overlayEntries: RegistryEntry[] = [
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
-      <AlertDialogAction variant="destructive">Delete project</AlertDialogAction>
+      <AlertDialogAction variant="destructive">
+        <TrashIcon />
+        Delete project
+      </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`,
@@ -209,7 +212,7 @@ async function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
         name: "sheet-scroll",
         title: "Scrolling body",
         description:
-          "Long content scrolls inside the panel. Give the body flex-1 and overflow-y-auto to keep the header and footer pinned while it scrolls.",
+          "Long content scrolls inside the panel. Give the body flex-1 and overflow-y-auto to keep the header and footer pinned while it scrolls, and overscroll-contain so reaching its end never scrolls the page behind.",
         code: `<Sheet>
   <SheetTrigger asChild>
     <Button variant="outline">View activity</Button>
@@ -219,7 +222,7 @@ async function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
       <SheetTitle>Activity</SheetTitle>
       <SheetDescription>What happened in this project over the last week.</SheetDescription>
     </SheetHeader>
-    <ul className="flex-1 divide-y overflow-y-auto border-y">
+    <ul className="flex-1 divide-y overflow-y-auto overscroll-contain border-y">
       {activity.map((event) => (
         <li key={event.id} className="px-4 py-3 text-sm">
           {event.who} {event.what} <a href={event.href}>{event.target}</a>
@@ -346,7 +349,7 @@ async function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
         name: "drawer-scroll",
         title: "Scrolling content",
         description:
-          "Put long content in a child with overflow-y-auto. Dragging takes over only when that child is scrolled to the top; any wrapper between it and DrawerContent needs flex, flex-col, and min-h-0.",
+          "Put long content in a child with overflow-y-auto and overscroll-contain. Dragging takes over only when that child is scrolled to the top; any wrapper between it and DrawerContent needs flex, flex-col, and min-h-0.",
         code: `const [region, setRegion] = React.useState("Frankfurt, Germany");
 
 <Drawer>
@@ -361,7 +364,7 @@ async function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
           Where your functions run. Pick the one closest to your users.
         </DrawerDescription>
       </DrawerHeader>
-      <div className="grid gap-1 overflow-y-auto px-4 pt-1 pb-4">
+      <div className="grid gap-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
         {regions.map((name) => (
           <DrawerClose asChild key={name}>
             <Button
@@ -486,7 +489,9 @@ async function handleConfirm(event: React.MouseEvent<HTMLButtonElement>) {
       </TooltipTrigger>
       <TooltipContent className="flex items-center gap-2">
         Bold
-        <kbd className="rounded-sm bg-background/20 px-1 font-sans text-[0.625rem]">Ctrl B</kbd>
+        <kbd className="whitespace-nowrap rounded-sm bg-background/20 px-1 font-sans text-[0.625rem]">
+          Ctrl B
+        </kbd>
       </TooltipContent>
     </Tooltip>
     {/* Italic, Underline… */}
@@ -937,7 +942,7 @@ const [zoom, setZoom] = React.useState("100");
         <ContextMenuTrigger asChild>
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm hover:bg-accent/60 data-[state=open]:bg-accent"
+            className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-start text-sm hover:bg-accent/60 data-[state=open]:bg-accent"
             onClick={() => open(file)}
           >
             <FileIcon />

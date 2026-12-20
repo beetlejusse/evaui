@@ -45,6 +45,8 @@ const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       data-slot="chat-message"
       data-from={from}
       data-streaming={streaming ? "" : undefined}
+      // Tells assistive tech to wait for the end instead of reading fragments.
+      aria-busy={streaming || undefined}
       className={cn(
         "group/message relative w-full min-w-0 gap-x-3 text-sm leading-6",
         authorClasses[from],
@@ -106,7 +108,9 @@ const typography = [
   "[:where(&_:is(h1,h2,h3,h4))]:font-semibold [:where(&>:is(h1,h2,h3,h4):not(:first-child))]:mt-6 [:where(&_:is(h1,h2))]:text-base",
   "[:where(&_a)]:font-medium [:where(&_a)]:underline [:where(&_a)]:decoration-foreground/30 [:where(&_a)]:underline-offset-4 [:where(&_a)]:transition-colors [:where(&_a:hover)]:decoration-foreground",
   "[:where(&_:not(pre)>code)]:rounded-sm [:where(&_:not(pre)>code)]:bg-foreground/8 [:where(&_:not(pre)>code)]:px-1.5 [:where(&_:not(pre)>code)]:py-0.5 [:where(&_code)]:font-mono [:where(&_:not(pre)>code)]:text-[0.875em]",
-  "[:where(&_pre)]:overflow-x-auto [:where(&_pre)]:rounded-lg [:where(&_pre)]:border [:where(&_pre)]:bg-muted/50 [:where(&_pre)]:p-4 [:where(&_pre)]:text-[0.8125rem] [:where(&_pre)]:leading-relaxed",
+  "[:where(&_pre)]:overflow-x-auto [:where(&_pre)]:overscroll-x-contain [:where(&_pre)]:rounded-lg [:where(&_pre)]:border [:where(&_pre)]:bg-muted/50 [:where(&_pre)]:p-4 [:where(&_pre)]:text-[0.8125rem] [:where(&_pre)]:leading-relaxed",
+  // Long lines scroll. Give the pre a tabIndex of 0 so the keyboard can scroll it too.
+  "[:where(&_pre:focus-visible)]:outline-2 [:where(&_pre:focus-visible)]:outline-offset-2 [:where(&_pre:focus-visible)]:outline-ring",
   // Code reads from left to right, also on a page that does not.
   "[:where(&_:is(pre,code))]:[direction:ltr] [:where(&_code)]:[unicode-bidi:isolate] [:where(&_pre)]:text-left",
   "[:where(&_blockquote)]:border-s-2 [:where(&_blockquote)]:ps-4 [:where(&_blockquote)]:text-muted-foreground",

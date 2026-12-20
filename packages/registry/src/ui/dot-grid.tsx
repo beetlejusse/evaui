@@ -19,6 +19,8 @@ export interface DotGridProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   push?: number;
   /** Send a ring through the grid when its container is pressed. */
   ripple?: boolean;
+  /** Settle every dot at rest and stop reacting to the pointer. */
+  paused?: boolean;
 }
 
 interface Ring {
@@ -37,8 +39,9 @@ const RING = { speed: 620, life: 1.3, width: 70 };
  *
  * Drawn on one canvas, in the theme's colors, and idle whenever nothing
  * moves. It is a layer that ignores the pointer itself: place it first inside
- * an element with `relative isolate`. Under reduced motion the dots light up
- * but stay where they are.
+ * an element with `relative isolate`. Under reduced motion, or while
+ * `paused`, it is a still grid that does not react to the pointer. Touch
+ * never lights it; a tap still sends a ring.
  */
 const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
   (
@@ -51,12 +54,21 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
       radius = 150,
       push = 9,
       ripple = true,
+      paused = false,
       ...props
     },
     ref
   ) => {
     const hostRef = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => hostRef.current as HTMLDivElement);
+    // Read by the draw loop, so pausing never rebuilds the canvas.
+    const pausedRef = React.useRef(paused);
+    const wakeRef = React.useRef<() => void>(() => {});
+
+    React.useEffect(() => {
+      pausedRef.current = paused;
+      wakeRef.current();
+    }, [paused]);
 
     React.useEffect(() => {
       const host = hostRef.current;
@@ -68,6 +80,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
       host.appendChild(canvas);
 
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const stillNow = () => pausedRef.current || reducedMotion.matches;
       let width = 0;
       let height = 0;
       let columns = 0;
@@ -97,7 +110,12 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
         frame = 0;
         const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
         last = now;
-        const still = reducedMotion.matches;
+        // Paused or reduced motion: every dot snaps back to rest and stays.
+        if (stillNow()) {
+          rings = [];
+          pointer.inside = false;
+          state.fill(0);
+        }
         rings = rings.filter((ring) => {
           ring.age += dt;
           return ring.age < RING.life;
@@ -127,7 +145,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
             if (distance < radius) {
               const near = 1 - distance / radius;
               light = near * near * (3 - 2 * near);
-              if (!still && distance > 0) {
+              if (distance > 0) {
                 targetX = (dx / distance) * light * push;
                 targetY = (dy / distance) * light * push;
               }
@@ -141,7 +159,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
             if (offset < RING.width) {
               const wave = (1 - offset / RING.width) ** 2 * (1 - ring.age / RING.life);
               light = Math.max(light, wave);
-              if (!still && distance > 0) {
+              if (distance > 0) {
                 targetX += (dx / distance) * wave * push * 1.4;
                 targetY += (dy / distance) * wave * push * 1.4;
               }
@@ -185,6 +203,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
       const wake = () => {
         if (!frame && visible) frame = requestAnimationFrame(draw);
       };
+      wakeRef.current = wake;
 
       const resize = () => {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -203,10 +222,12 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
         visible = entries[entries.length - 1]?.isIntersecting ?? true;
         wake();
       });
-      const themes = new MutationObserver(() => {
+      const retheme = () => {
         readInk();
         wake();
-      });
+      };
+      const themes = new MutationObserver(retheme);
+      const scheme = window.matchMedia("(prefers-color-scheme: dark)");
 
       const locate = (event: PointerEvent) => {
         const rect = host.getBoundingClientRect();
@@ -215,7 +236,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
         return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
       };
       const onMove = (event: PointerEvent) => {
-        if (event.pointerType === "touch") return;
+        if (event.pointerType === "touch" || stillNow()) return;
         const was = pointer.inside;
         Object.assign(pointer, locate(event));
         if (pointer.inside || was) wake();
@@ -225,6 +246,7 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
         wake();
       };
       const onPress = (event: PointerEvent) => {
+        if (stillNow()) return;
         const spot = locate(event);
         if (!spot.inside) return;
         rings.push({ x: spot.x, y: spot.y, age: 0 });
@@ -239,15 +261,20 @@ const DotGrid = React.forwardRef<HTMLDivElement, DotGridProps>(
         attributes: true,
         attributeFilter: ["class", "style", "data-theme"],
       });
+      scheme.addEventListener("change", retheme);
+      reducedMotion.addEventListener("change", wake);
       window.addEventListener("pointermove", onMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
       if (ripple) window.addEventListener("pointerdown", onPress, { passive: true });
 
       return () => {
         cancelAnimationFrame(frame);
+        wakeRef.current = () => {};
         resizes.disconnect();
         sightings.disconnect();
         themes.disconnect();
+        scheme.removeEventListener("change", retheme);
+        reducedMotion.removeEventListener("change", wake);
         window.removeEventListener("pointermove", onMove);
         document.documentElement.removeEventListener("pointerleave", onLeave);
         window.removeEventListener("pointerdown", onPress);

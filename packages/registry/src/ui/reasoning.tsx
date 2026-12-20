@@ -112,6 +112,10 @@ const Reasoning = React.forwardRef<HTMLDivElement, ReasoningProps>(
     const [open, setOpen] = useControllableState(openProp, defaultOpen ?? streaming, onOpenChange);
     const elapsed = useElapsed(streaming);
     const contentId = React.useId();
+    // The status region is in the page, empty, before it says anything, so
+    // screen readers announce a trace that is already streaming when it mounts.
+    const [announces, setAnnounces] = React.useState(false);
+    React.useEffect(() => setAnnounces(true), []);
 
     const touched = React.useRef(false);
     const latest = React.useRef({ setOpen, closeDelay });
@@ -162,7 +166,7 @@ const Reasoning = React.forwardRef<HTMLDivElement, ReasoningProps>(
           {...props}
         >
           <span role="status" className="sr-only">
-            {streaming || elapsed !== undefined ? label : null}
+            {announces && (streaming || elapsed !== undefined) ? label : null}
           </span>
           {children}
         </div>
@@ -193,7 +197,7 @@ const ReasoningTrigger = React.forwardRef<HTMLButtonElement, ReasoningTriggerPro
         aria-expanded={open}
         aria-controls={contentId}
         className={cn(
-          "-mx-1 flex h-6 w-fit max-w-full items-center gap-2 rounded-sm px-1 text-muted-foreground outline-none transition-[color,box-shadow] hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+          "-mx-1 flex h-6 w-fit max-w-full items-center gap-2 rounded-sm px-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
           className
         )}
@@ -249,7 +253,7 @@ const ReasoningContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
             ref={ref}
             data-slot="reasoning-content"
             className={cn(
-              "ms-2 mt-2 whitespace-pre-line border-s py-0.5 ps-4 text-muted-foreground leading-6",
+              "ms-2 mt-2 whitespace-pre-line break-words border-s py-0.5 ps-4 text-muted-foreground leading-6",
               "[:where(&>*+*)]:mt-2 [:where(&_:is(ul,ol))]:space-y-1 [:where(&_ol)]:list-decimal [:where(&_ol)]:ps-5 [:where(&_ul)]:list-disc [:where(&_ul)]:ps-5",
               className
             )}

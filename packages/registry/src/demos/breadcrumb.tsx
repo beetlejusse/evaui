@@ -75,7 +75,10 @@ function BreadcrumbEllipsisDemo() {
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <Popover>
-            <PopoverTrigger className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <PopoverTrigger
+              aria-label="Show hidden breadcrumbs"
+              className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
               <BreadcrumbEllipsis className="size-6" />
             </PopoverTrigger>
             <PopoverContent align="start" className="w-48 p-1">
@@ -84,7 +87,7 @@ function BreadcrumbEllipsisDemo() {
                   <li key={crumb.href}>
                     <a
                       href={crumb.href}
-                      className="block rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+                      className="block rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       {crumb.label}
                     </a>
@@ -107,7 +110,7 @@ function BreadcrumbEllipsisDemo() {
   );
 }
 
-/** Stands in for a router link (`next/link`, React Router's `Link`, ...). */
+/** Stands in for a router link (`next/link`, the React Router `Link`, and so on). */
 function RouterLink({ to, ...props }: { to: string } & React.ComponentPropsWithoutRef<"a">) {
   return <a href={to} {...props} />;
 }

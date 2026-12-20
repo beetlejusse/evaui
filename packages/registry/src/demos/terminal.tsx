@@ -29,7 +29,7 @@ function TerminalDemo() {
         <TerminalCommand>bun run build</TerminalCommand>
         <TerminalOutput delay={0.9}>Compiled 48 routes in 2.1s</TerminalOutput>
         <TerminalOutput delay={0.25} className="text-foreground">
-          Ready at <span className="text-primary">https://harbor.evaui.dev</span>
+          Ready at <span className="text-primary">https://harbor.evaui.tech</span>
         </TerminalOutput>
       </Terminal>
       <Button variant="outline" size="sm" onClick={() => setRun((value) => value + 1)}>
@@ -75,7 +75,7 @@ const jobs = [
 
 function TerminalPromptDemo() {
   return (
-    <Terminal title="ssh ada@evaui.dev" prompt="ada@evaui ~" className="max-w-lg">
+    <Terminal title="ssh ada@evaui.tech" prompt="ada@evaui ~" className="max-w-lg">
       <TerminalCommand>deploy status</TerminalCommand>
       <TerminalOutput delay={0.5}>
         <table className="my-1 w-full max-w-xs text-start">

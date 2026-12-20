@@ -10,8 +10,9 @@ import type { DemoMap } from "./types";
 
 /** A panel that scrolls by itself, so the effect can be tried in place. */
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  // The panel clips its corners, so the ring of the scrolling region is drawn on the panel.
   return (
-    <div className="w-full max-w-3xl overflow-hidden rounded-2xl border bg-card shadow-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+    <div className="w-full max-w-3xl overflow-hidden rounded-2xl border bg-card shadow-sm has-[>section:focus-visible]:ring-2 has-[>section:focus-visible]:ring-ring has-[>section:focus-visible]:ring-offset-2 has-[>section:focus-visible]:ring-offset-background">
       <div className="flex items-center justify-between gap-4 border-b px-6 py-3 text-sm @lg:px-10">
         <p className="font-medium">{title}</p>
         <p className="flex items-center gap-1.5 text-muted-foreground">
@@ -23,7 +24,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
         aria-label={title}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region has to be reachable by keyboard
         tabIndex={0}
-        className="h-[26rem] overflow-y-auto px-6 outline-none [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_80%,transparent)] @lg:px-10"
+        className="h-[26rem] overflow-y-auto px-6 focus-visible:outline-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_80%,transparent)] @lg:px-10"
       >
         {children}
       </section>
@@ -66,7 +67,7 @@ function ScrollTextMarkupDemo() {
           first letter. What did not make it is listed in{" "}
           <a
             href="#scroll-text-demo-notes"
-            className="font-medium text-primary underline underline-offset-4"
+            className="rounded-sm font-medium text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             the release notes
           </a>

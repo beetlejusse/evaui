@@ -63,7 +63,7 @@ const BentoCard = React.forwardRef<HTMLDivElement, BentoCardProps>(
         className={cn(
           "relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-card-foreground",
           "@3xl/bento:col-span-(--bento-span) @lg/bento:col-span-(--bento-span-narrow) @lg/bento:row-span-(--bento-rows)",
-          "outline-none transition-[border-color,box-shadow,background-color] duration-200 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a&]:hover:border-foreground/25 [a&]:hover:bg-accent/30",
+          "transition-[border-color,box-shadow,background-color] duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [a&]:hover:border-foreground/25 [a&]:hover:bg-accent/30",
           className
         )}
         style={

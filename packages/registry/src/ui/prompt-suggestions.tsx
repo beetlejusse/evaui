@@ -22,10 +22,12 @@ const PromptSuggestionsContext = React.createContext<PromptSuggestionsContextVal
  * One row that scrolls sideways. Its ends fade only where there is more to
  * see: two masks, one per edge, that the scroll position slides in and out of
  * view. Without scroll-driven animations, or when everything fits, both masks
- * rest outside and nothing fades.
+ * rest outside and nothing fades; the scrollbar then stays, thin, as the cue
+ * that there is more.
  */
 const scroller = [
-  "overflow-x-auto overscroll-x-contain scroll-px-10 motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  "overflow-x-auto overscroll-x-contain scroll-px-10 motion-safe:scroll-smooth [scrollbar-width:thin]",
+  "supports-[animation-timeline:scroll()]:[scrollbar-width:none] supports-[animation-timeline:scroll()]:[&::-webkit-scrollbar]:hidden",
   // Room for focus rings, which the scroll container would cut off.
   "-mx-1 w-[calc(100%+0.5rem)] px-1 py-1",
   "[--suggestions-fade:2.5rem] [mask-composite:intersect] [mask-repeat:no-repeat] [mask-size:calc(100%+var(--suggestions-fade))_100%]",
@@ -132,11 +134,12 @@ const PromptSuggestion = React.forwardRef<HTMLButtonElement, PromptSuggestionPro
         type="button"
         data-slot="prompt-suggestion"
         className={cn(
-          "group/suggestion flex items-center text-start text-sm outline-none transition-[color,background-color,border-color,box-shadow,translate] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+          "group/suggestion flex items-center text-start text-sm transition-[color,background-color,border-color,translate] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
           list
-            ? "w-full gap-3.5 rounded-lg p-2.5 hover:bg-accent/60"
-            : "h-9 max-w-full gap-2 whitespace-nowrap rounded-full border bg-background px-3.5 shadow-xs hover:bg-accent hover:text-accent-foreground active:translate-y-px",
+            ? // A full-width row: the ring sits inside it.
+              "w-full gap-3.5 rounded-lg p-2.5 hover:bg-accent/60 focus-visible:ring-inset"
+            : "h-9 max-w-full gap-2 whitespace-nowrap rounded-full border bg-background px-3.5 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px",
           className
         )}
         onClick={(event) => {
@@ -181,7 +184,7 @@ const PromptSuggestion = React.forwardRef<HTMLButtonElement, PromptSuggestionPro
             icon={ArrowRight01Icon}
             strokeWidth={2}
             aria-hidden="true"
-            className="-translate-x-1 rtl:-scale-x-100 text-muted-foreground opacity-0 transition-[opacity,translate] duration-200 group-hover/suggestion:translate-x-0 group-hover/suggestion:opacity-100 group-focus-visible/suggestion:translate-x-0 group-focus-visible/suggestion:opacity-100 rtl:translate-x-1 rtl:group-focus-visible/suggestion:translate-x-0 rtl:group-hover/suggestion:translate-x-0"
+            className="text-muted-foreground opacity-0 transition-opacity duration-150 ease-out group-hover/suggestion:opacity-100 group-focus-visible/suggestion:opacity-100 rtl:-scale-x-100"
           />
         ) : null}
       </button>

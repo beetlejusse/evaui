@@ -32,7 +32,9 @@ export interface BorderBeamProps extends Omit<React.HTMLAttributes<HTMLDivElemen
  * fills the element, ignores the pointer, and is hidden from assistive tech.
  * The light follows the edge at a constant speed whatever the proportions.
  * Pure CSS, so it works in server components. It is not shown under reduced
- * motion: keep a normal border on the container.
+ * motion: keep a normal border on the container. It loops for as long as it
+ * is shown, so take it away when the work it stands for is done, or wire
+ * `paused` to a pause control when it sits beside something to read.
  */
 const BorderBeam = React.forwardRef<HTMLDivElement, BorderBeamProps>(
   (

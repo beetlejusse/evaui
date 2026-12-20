@@ -49,8 +49,8 @@ function randomizer(seed: number) {
  *
  * Drawn on one canvas in the theme's foreground color, so it becomes dark
  * specks on a light theme. It is a layer: place it first inside an element
- * with `relative isolate`. It stops off screen, accepts `paused`, and is a
- * still sky under reduced motion.
+ * with `relative isolate`. It stops off screen and in a hidden tab, accepts
+ * `paused`, and is a still sky without parallax under reduced motion.
  */
 const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
   (
@@ -172,8 +172,10 @@ const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
         frame = 0;
         const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
         last = now;
-        const moving = !live.current.paused && !reducedMotion.matches;
+        const moving = !live.current.paused && !reducedMotion.matches && !document.hidden;
         if (moving) time += dt;
+        // No parallax under reduced motion: the sky sits centered.
+        if (reducedMotion.matches) Object.assign(pointer, { x: 0, y: 0, tx: 0, ty: 0 });
         pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4));
         pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
 
@@ -207,10 +209,17 @@ const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
         visible = entries[entries.length - 1]?.isIntersecting ?? true;
         wake();
       });
-      const themes = new MutationObserver(() => {
+      const retheme = () => {
         readInk();
         wake();
-      });
+      };
+      const themes = new MutationObserver(retheme);
+      const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+      // requestAnimationFrame already sleeps in a background tab; this resumes
+      // the sky the moment the tab is shown again.
+      const onVisibility = () => {
+        if (!document.hidden) wake();
+      };
       const onMove = (event: PointerEvent) => {
         if (event.pointerType === "touch" || reducedMotion.matches) return;
         const rect = host.getBoundingClientRect();
@@ -226,6 +235,8 @@ const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
         attributeFilter: ["class", "style", "data-theme"],
       });
       reducedMotion.addEventListener("change", wake);
+      scheme.addEventListener("change", retheme);
+      document.addEventListener("visibilitychange", onVisibility);
       if (parallax > 0) window.addEventListener("pointermove", onMove, { passive: true });
 
       return () => {
@@ -235,6 +246,8 @@ const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
         sightings.disconnect();
         themes.disconnect();
         reducedMotion.removeEventListener("change", wake);
+        scheme.removeEventListener("change", retheme);
+        document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("pointermove", onMove);
         canvas.remove();
       };

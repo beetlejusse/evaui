@@ -63,8 +63,8 @@ const AccordionTrigger = React.forwardRef<
       ref={ref}
       data-slot="accordion-trigger"
       className={cn(
-        "group/accordion-trigger flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-start font-medium text-sm outline-none transition-[color,box-shadow]",
-        "hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/accordion-trigger flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-start font-medium text-sm transition-[color,box-shadow]",
+        "hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-50",
         className
       )}
@@ -88,8 +88,9 @@ export type AccordionContentProps = React.ComponentPropsWithoutRef<
 
 /**
  * The section revealed by a trigger, labelled by it. Animates its height
- * open and closed; `className` styles the inner padding box, so the height
- * animation stays smooth.
+ * open and closed (with reduced motion it fades instead); `className` styles
+ * the inner padding box, so the height animation stays smooth. The section
+ * clips while it animates, so keep focusable content clear of its edges.
  */
 const AccordionContent = React.forwardRef<
   React.ComponentRef<typeof AccordionPrimitive.Content>,
@@ -98,7 +99,11 @@ const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     data-slot="accordion-content"
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduce:data-[state]:animate-none"
+    className={cn(
+      "overflow-hidden text-sm",
+      "motion-safe:data-[state=closed]:animate-accordion-up motion-safe:data-[state=open]:animate-accordion-down",
+      "motion-reduce:data-[state=closed]:animate-out motion-reduce:data-[state=open]:animate-in motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0"
+    )}
     {...props}
   >
     <div className={cn("pt-0 pb-4", className)}>{children}</div>

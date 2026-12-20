@@ -61,7 +61,7 @@ function StackingCardsDemo() {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
       tabIndex={0}
       aria-label="How we work"
-      className="h-[30rem] w-full max-w-3xl overflow-y-auto rounded-2xl border bg-background px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 @lg:px-8"
+      className="h-[30rem] w-full max-w-3xl overflow-y-auto rounded-2xl border bg-background px-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background @lg:px-8"
     >
       <div className="flex h-44 flex-col justify-end pb-8">
         <h3 className="font-display font-semibold text-4xl tracking-tight">How we work</h3>
@@ -135,7 +135,7 @@ function StackingCardsIndexDemo() {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
       tabIndex={0}
       aria-label="Folders"
-      className="h-96 w-full max-w-md overflow-y-auto rounded-2xl border bg-background p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="h-96 w-full max-w-md overflow-y-auto rounded-2xl border bg-background p-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <StackingCards top={0} peek={48} scale={0} gap={16}>
         {folders.map((folder) => (

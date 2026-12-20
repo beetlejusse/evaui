@@ -54,9 +54,10 @@ export interface TooltipContentProps
 
 /**
  * The floating hint. Rendered in a portal on an inverted surface, positioned
- * against the trigger, and flipped/shifted to stay inside the viewport. The
- * entry animation is skipped when it opens instantly (on focus, or right
- * after another tooltip).
+ * against the trigger, and flipped/shifted to stay inside the viewport. It
+ * grows out of the trigger; the entry animation is skipped when it opens
+ * instantly (on focus, or right after another tooltip), and with reduced
+ * motion it only fades.
  */
 const TooltipContent = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Content>,
@@ -68,11 +69,11 @@ const TooltipContent = React.forwardRef<
       data-slot="tooltip-content"
       sideOffset={sideOffset}
       className={cn(
-        "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) text-balance rounded-md bg-foreground px-3 py-1.5 text-background text-xs",
-        "data-[state=closed]:animate-out data-[state=delayed-open]:animate-in",
+        "z-50 w-fit max-w-[min(20rem,calc(100vw-2rem))] origin-(--radix-tooltip-content-transform-origin) text-balance rounded-md bg-foreground px-3 py-1.5 text-background text-xs",
+        "ease-out data-[state=closed]:animate-out data-[state=delayed-open]:animate-in data-[state=closed]:duration-100",
         "data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=delayed-open]:zoom-in-95",
-        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "motion-safe:data-[state=closed]:zoom-out-96 motion-safe:data-[state=delayed-open]:zoom-in-96",
+        "motion-safe:data-[side=bottom]:slide-in-from-top-2 motion-safe:data-[side=left]:slide-in-from-right-2 motion-safe:data-[side=right]:slide-in-from-left-2 motion-safe:data-[side=top]:slide-in-from-bottom-2",
         className
       )}
       {...props}

@@ -19,6 +19,7 @@ const frameworks: ComboboxOption[] = [
 
 function ComboboxDemo() {
   const [framework, setFramework] = React.useState("");
+  const label = frameworks.find((option) => option.value === framework)?.label;
 
   return (
     <div className="grid w-full max-w-xs gap-2">
@@ -32,7 +33,7 @@ function ComboboxDemo() {
         searchPlaceholder="Search frameworks…"
       />
       <p className="text-muted-foreground text-sm">
-        {framework ? `Scaffolding with ${framework}.` : "Search by name, or try “react”."}
+        {label ? `Scaffolding with ${label}.` : "Search by name, or try “react”."}
       </p>
     </div>
   );
@@ -147,11 +148,13 @@ function ComboboxFormDemo() {
           Reset
         </Button>
       </div>
-      {submitted ? (
-        <pre className="rounded-md bg-muted p-3 font-mono text-xs" aria-live="polite">
-          {submitted}
-        </pre>
-      ) : null}
+      <div aria-live="polite">
+        {submitted ? (
+          <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
+            {submitted}
+          </pre>
+        ) : null}
+      </div>
     </form>
   );
 }

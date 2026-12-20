@@ -45,7 +45,7 @@ export const coreEntries: RegistryEntry[] = [
     Full name
     <span aria-hidden="true" className="text-destructive">*</span>
   </Label>
-  <Input id="name" required />
+  <Input id="name" autoComplete="name" required />
 </div>`,
       },
       {
@@ -81,7 +81,8 @@ export const coreEntries: RegistryEntry[] = [
       {
         name: "aria-invalid",
         type: "boolean",
-        description: "Switches the border and focus ring to the destructive color.",
+        description:
+          "Switches the border and focus ring to the destructive color. Pair it with aria-describedby pointing at the message.",
       },
       {
         name: "...props",
@@ -124,12 +125,15 @@ export const coreEntries: RegistryEntry[] = [
         description:
           "Position an icon over the padding, or sit the input beside a button in a flex row.",
         code: `<div className="relative">
-  <SearchIcon className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground" />
-  <Input type="search" placeholder="Search components" className="pl-9" />
+  <SearchIcon
+    aria-hidden="true"
+    className="-translate-y-1/2 pointer-events-none absolute start-3 top-1/2 size-4 text-muted-foreground"
+  />
+  <Input type="search" placeholder="Search components…" aria-label="Search components" className="ps-9" />
 </div>
 
 <form className="flex gap-2">
-  <Input type="email" placeholder="you@company.com" />
+  <Input type="email" name="email" autoComplete="email" placeholder="you@company.com" aria-label="Email" />
   <Button type="submit">Subscribe</Button>
 </form>`,
       },
@@ -299,6 +303,13 @@ export const coreEntries: RegistryEntry[] = [
         description: "PopoverContent: gap between the trigger and the panel, in pixels.",
       },
       {
+        name: "collisionPadding",
+        type: "number | Partial<Record<Side, number>>",
+        default: "8",
+        description:
+          "PopoverContent: room kept from the viewport edges. The panel also never grows wider than the space left.",
+      },
+      {
         name: "asChild",
         type: "boolean",
         default: "false",
@@ -372,7 +383,8 @@ export const coreEntries: RegistryEntry[] = [
         name: "showCloseButton",
         type: "boolean",
         default: "true",
-        description: "DialogContent: render the built-in close button in the top corner.",
+        description:
+          "DialogContent: render the built-in close button in the top corner. DialogHeader keeps its text clear of it.",
       },
       {
         name: "onEscapeKeyDown / onPointerDownOutside / onInteractOutside",
@@ -429,7 +441,7 @@ export const coreEntries: RegistryEntry[] = [
       <DialogTitle>Share this page</DialogTitle>
       <DialogDescription>Anyone with the link can view it.</DialogDescription>
     </DialogHeader>
-    <Input defaultValue="https://evaui.dev/components/dialog" readOnly />
+    <Input defaultValue="https://evaui.tech/components/dialog" readOnly />
     <DialogFooter className="sm:justify-start">
       <DialogClose asChild>
         <Button variant="secondary">Done</Button>

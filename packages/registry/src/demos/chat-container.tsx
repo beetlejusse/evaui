@@ -212,7 +212,7 @@ function ChatContainerComposerDemo() {
         onStop={stop}
         className="m-3 w-auto"
       >
-        <PromptInputTextarea placeholder="Reply to Eva" maxRows={4} />
+        <PromptInputTextarea placeholder="Reply to Eva…" maxRows={4} />
         <PromptInputActions>
           <PromptInputSubmit />
         </PromptInputActions>

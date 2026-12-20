@@ -328,7 +328,7 @@ function CoverflowFlatDemo() {
         <CoverflowItem key={talk.title}>
           <a
             href={`#coverflow-demo-${talk.title.split(" ")[0]?.toLowerCase()}`}
-            className="relative flex aspect-video flex-col justify-end overflow-hidden rounded-xl border p-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+            className="relative flex aspect-video flex-col justify-end overflow-hidden rounded-xl border p-5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             style={{ backgroundColor: `color-mix(in oklab, ${talk.tone} 16%, var(--card))` }}
           >
             <svg
@@ -338,7 +338,7 @@ function CoverflowFlatDemo() {
               stroke={talk.tone}
               strokeWidth="7"
               strokeLinejoin="round"
-              className="-right-4 -top-8 absolute h-44"
+              className="-end-4 -top-8 absolute h-44"
             >
               <path d={talk.path} />
             </svg>
@@ -346,7 +346,12 @@ function CoverflowFlatDemo() {
               {talk.title}
             </span>
             <span className="relative mt-1 flex items-center gap-2 text-muted-foreground text-sm">
-              <HugeiconsIcon icon={PlayIcon} strokeWidth={2} className="size-3.5" />
+              <HugeiconsIcon
+                icon={PlayIcon}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+              />
               {talk.by}, {talk.time}
             </span>
           </a>

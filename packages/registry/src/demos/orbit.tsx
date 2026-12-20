@@ -56,7 +56,12 @@ function OrbitDemo() {
         <OrbitRing radius="min(5.75rem, 25cqi)" duration={26}>
           {inner.map((item) => (
             <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon icon={item.icon} strokeWidth={1.8} className="size-5" />
+              <HugeiconsIcon
+                icon={item.icon}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="size-5"
+              />
               <span className="sr-only">{item.label}</span>
             </OrbitItem>
           ))}
@@ -64,7 +69,12 @@ function OrbitDemo() {
         <OrbitRing radius="min(10rem, 43cqi)" duration={44} reverse angle={18}>
           {outer.map((item) => (
             <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon icon={item.icon} strokeWidth={1.8} className="size-5" />
+              <HugeiconsIcon
+                icon={item.icon}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="size-5"
+              />
               <span className="sr-only">{item.label}</span>
             </OrbitItem>
           ))}
@@ -91,7 +101,8 @@ function OrbitPausedDemo() {
               key={name}
               className="grid size-10 place-items-center rounded-full font-medium text-xs ring-4 ring-background"
               style={{
-                color: `var(--chart-${(index % 5) + 1})`,
+                // Pulled toward the text color, so the initials stay legible on every tint.
+                color: `color-mix(in oklab, var(--chart-${(index % 5) + 1}) 55%, var(--foreground))`,
                 backgroundColor: `color-mix(in oklab, var(--chart-${(index % 5) + 1}) 18%, var(--card))`,
               }}
             >
@@ -101,7 +112,7 @@ function OrbitPausedDemo() {
         </OrbitRing>
       </Orbit>
       <Button variant="outline" size="sm" onClick={() => setPaused((value) => !value)}>
-        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} aria-hidden="true" />
         {paused ? "Play" : "Pause"}
       </Button>
     </div>

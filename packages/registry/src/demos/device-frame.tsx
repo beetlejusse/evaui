@@ -31,7 +31,7 @@ const splits = [318, 311, 306, 309, 315, 303, 298];
 function RunningWeb() {
   return (
     <div className="flex h-96 text-sm">
-      <nav className="hidden w-40 shrink-0 border-e bg-muted/30 p-3 @lg:block">
+      <div className="hidden w-40 shrink-0 border-e bg-muted/30 p-3 @lg:block">
         <p className="px-2 py-1.5 font-display font-semibold text-base tracking-tight">Stride</p>
         <ul className="mt-3 space-y-0.5">
           {["Overview", "Runs", "Routes", "Shoes", "Goals"].map((item, index) => (
@@ -43,7 +43,7 @@ function RunningWeb() {
             </li>
           ))}
         </ul>
-      </nav>
+      </div>
       <div className="min-w-0 flex-1 p-5 @lg:p-6 @lg:pe-36">
         <p className="font-display font-semibold text-xl tracking-tight">This week</p>
         <dl className="mt-4 grid grid-cols-3 gap-4">
@@ -148,7 +148,7 @@ function RunningPhone() {
 function DeviceFrameDemo() {
   return (
     <div className="relative w-full max-w-3xl pb-10 @lg:pe-16">
-      <BrowserFrame url="stride.evaui.dev/overview">
+      <BrowserFrame url="stride.evaui.tech/overview">
         <RunningWeb />
       </BrowserFrame>
       <PhoneFrame className="absolute end-0 bottom-0 w-28 @lg:w-48">
@@ -160,7 +160,7 @@ function DeviceFrameDemo() {
 
 function DeviceFramePlainDemo() {
   return (
-    <BrowserFrame controls={false} url="evaui.dev/changelog" className="max-w-xl shadow-none">
+    <BrowserFrame controls={false} url="evaui.tech/changelog" className="max-w-xl shadow-none">
       <ul className="divide-y px-6 text-sm">
         {[
           ["Device frames", "Browser and phone, drawn from your tokens."],

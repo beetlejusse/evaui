@@ -34,7 +34,7 @@ const ScrollBar = React.forwardRef<
   >
     <ScrollAreaPrimitive.ScrollAreaThumb
       data-slot="scroll-area-thumb"
-      className="relative flex-1 rounded-full bg-border transition-colors hover:bg-muted-foreground/50"
+      className="relative flex-1 rounded-full bg-foreground/25 transition-colors hover:bg-foreground/40"
     />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ));
@@ -55,9 +55,10 @@ export interface ScrollAreaProps
  *
  * Scrolling stays native, so wheel, touch, and keyboard scrolling behave as
  * usual. Give the area a height (or a width for sideways content) to make it
- * scroll. The viewport shows a focus ring when it is focused from the
- * keyboard. Chrome and Firefox make an overflowing viewport focusable on
- * their own; when the content has nothing focusable inside, pass
+ * scroll. The viewport shows a focus ring, drawn inside its edge and above
+ * the content, when it is focused from the keyboard. Chrome and Firefox make
+ * an overflowing viewport focusable on their own; when the content has
+ * nothing focusable inside, pass
  * `viewportProps={{ tabIndex: 0, role: "region", "aria-label": "..." }}` so
  * it can be scrolled from the keyboard in every browser.
  */
@@ -76,7 +77,7 @@ const ScrollArea = React.forwardRef<
       disableImplicitContentElement
       {...viewportProps}
       className={cn(
-        "size-full rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "size-full rounded-[inherit] focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2",
         viewportProps?.className
       )}
     >

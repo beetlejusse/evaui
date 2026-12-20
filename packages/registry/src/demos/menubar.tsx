@@ -278,7 +278,7 @@ function MenubarScrollDemo() {
             <MenubarRadioGroup value={size} onValueChange={setSize}>
               {sizes.map((value) => (
                 <MenubarRadioItem key={value} value={value}>
-                  {value} px
+                  {value}&nbsp;px
                 </MenubarRadioItem>
               ))}
             </MenubarRadioGroup>
@@ -286,7 +286,7 @@ function MenubarScrollDemo() {
         </MenubarMenu>
       </Menubar>
       <p aria-live="polite" className="text-muted-foreground text-sm">
-        {font}, {size} px
+        {font}, {size}&nbsp;px
       </p>
     </div>
   );

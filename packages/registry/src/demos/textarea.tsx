@@ -15,7 +15,7 @@ function TextareaDemo() {
       <Textarea
         id="textarea-demo-message"
         name="message"
-        placeholder="Tell us what you are building."
+        placeholder="Tell us what you are building…"
       />
     </div>
   );
@@ -38,11 +38,12 @@ function TextareaMaxHeightDemo() {
         name="comment"
         value={comment}
         onChange={(event) => setComment(event.target.value)}
-        placeholder="Keep typing: the field grows, then scrolls."
+        required
+        placeholder="Keep typing: the field grows, then scrolls…"
         className="max-h-40"
       />
       <div className="flex justify-end">
-        <Button type="submit" size="sm" disabled={comment.trim().length === 0}>
+        <Button type="submit" size="sm">
           Comment
         </Button>
       </div>

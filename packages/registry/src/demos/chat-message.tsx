@@ -1,14 +1,12 @@
 "use client";
 
 import {
-  Copy01Icon,
   PlayIcon,
   RefreshIcon,
   SparklesIcon,
   StopIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
-  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import * as React from "react";
@@ -21,42 +19,58 @@ import {
   ChatMessageContent,
   ChatMessageMeta,
 } from "@/components/ui/chat-message";
+import { CopyButton } from "@/components/ui/copy-button";
 
 import type { DemoMap } from "./types";
 
 function Action({
   icon,
   label,
+  pressed,
   onClick,
 }: {
   icon: IconSvgElement;
   label: string;
+  pressed?: boolean;
   onClick?: () => void;
 }) {
   return (
-    <Button variant="ghost" size="icon" aria-label={label} className="size-7" onClick={onClick}>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      aria-pressed={pressed}
+      className="size-7 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+      onClick={onClick}
+    >
       <HugeiconsIcon icon={icon} strokeWidth={2} className="size-3.5" />
     </Button>
   );
 }
 
-function CopyAction({ text }: { text: string }) {
-  const [copied, setCopied] = React.useState(false);
-  React.useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
+/** A thumbs up and a thumbs down, of which at most one is pressed. */
+function Feedback() {
+  const [vote, setVote] = React.useState<"up" | "down" | null>(null);
   return (
-    <Action
-      icon={copied ? Tick02Icon : Copy01Icon}
-      label={copied ? "Copied" : "Copy"}
-      onClick={() => {
-        navigator.clipboard?.writeText(text).catch(() => undefined);
-        setCopied(true);
-      }}
-    />
+    <>
+      <Action
+        icon={ThumbsUpIcon}
+        label="Good answer"
+        pressed={vote === "up"}
+        onClick={() => setVote(vote === "up" ? null : "up")}
+      />
+      <Action
+        icon={ThumbsDownIcon}
+        label="Bad answer"
+        pressed={vote === "down"}
+        onClick={() => setVote(vote === "down" ? null : "down")}
+      />
+    </>
   );
+}
+
+function CopyAction({ text }: { text: string }) {
+  return <CopyButton value={text} label="Copy message" className="size-7 [&_svg]:size-3.5" />;
 }
 
 function AssistantAvatar() {
@@ -105,8 +119,7 @@ function ChatMessageDemo() {
         </ChatMessageContent>
         <ChatMessageActions reveal="always" className="-ms-1.5">
           <CopyAction text="Set TZ=UTC for every run, so the whole suite agrees." />
-          <Action icon={ThumbsUpIcon} label="Good answer" />
-          <Action icon={ThumbsDownIcon} label="Bad answer" />
+          <Feedback />
           <Action icon={RefreshIcon} label="Try again" />
         </ChatMessageActions>
       </ChatMessage>
@@ -184,8 +197,7 @@ function ChatMessageStreamingDemo() {
           <ChatMessageContent>{renderAnswer(count)}</ChatMessageContent>
           <ChatMessageActions reveal="always" className="-ms-1.5">
             <CopyAction text={answer.map((block) => block.text).join("\n")} />
-            <Action icon={ThumbsUpIcon} label="Good answer" />
-            <Action icon={ThumbsDownIcon} label="Bad answer" />
+            <Feedback />
           </ChatMessageActions>
         </ChatMessage>
       </div>
@@ -239,7 +251,8 @@ function ChatMessageMarkdownDemo() {
           The ferry runs every 20 minutes until 01:30, so nobody needs a taxi.
         </blockquote>
         <p>To put it in the team calendar:</p>
-        <pre>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a long line scrolls, so the keyboard needs a way in */}
+        <pre tabIndex={0} role="region" aria-label="Command">
           <code>{`evaui calendar import lisbon.ics \\
   --team platform --notify`}</code>
         </pre>

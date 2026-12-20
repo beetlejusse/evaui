@@ -47,6 +47,16 @@ function poolFor(letter: string, text: string, characters: string | undefined): 
   return Array.from(pool ?? text.replace(/[^\p{L}]/gu, ""));
 }
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/** What a reader would call letters, so an accent or an emoji stays whole. */
+function graphemes(text: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(text), (part) => part.segment) : Array.from(text);
+}
+
 /** A repeatable pseudo-random number from 0 to 1 for each pair of integers. */
 function noise(a: number, b: number): number {
   let hash = Math.imul(a + 1, 374761393) ^ Math.imul(b + 1, 668265263);
@@ -92,7 +102,8 @@ function run(host: HTMLElement, options: RunOptions, onEnd?: () => void): () => 
       left: letter.offsetLeft + letter.offsetWidth / 2,
       top: letter.offsetTop - word.offsetTop,
       start: passing ? duration * 0.45 * place : 0,
-      end: duration * (passing ? 0.35 + 0.65 * place : 0.2 + 0.8 * place),
+      // Reduced motion: every letter at once, with the color fade only.
+      end: still ? 0 : duration * (passing ? 0.35 + 0.65 * place : 0.2 + 0.8 * place),
       tick: -1,
       done: false,
     };
@@ -162,8 +173,8 @@ function useSeen(ref: React.RefObject<Element | null>, enabled: boolean) {
  * label.
  *
  * Assistive tech reads a hidden copy and never hears the glyphs. Under reduced
- * motion the letters brighten in order without scrambling, and hovering does
- * nothing.
+ * motion nothing scrambles: the muted text brightens all at once, and
+ * hovering does nothing.
  */
 const ScrambleText = React.forwardRef<HTMLElement, ScrambleTextProps>(
   (
@@ -228,7 +239,7 @@ const ScrambleText = React.forwardRef<HTMLElement, ScrambleTextProps>(
           {text.split(/(\s+)/).map((part, partIndex) => {
             if (part === "" || /^\s+$/.test(part)) return part;
             const key = `${partIndex}-${part}`;
-            const letters = Array.from(part, (letter, i) => ({ letter, key: `${key}-${i}` }));
+            const letters = graphemes(part).map((letter, i) => ({ letter, key: `${key}-${i}` }));
             return (
               <span key={key} className="relative inline-block">
                 {letters.map((item) => (

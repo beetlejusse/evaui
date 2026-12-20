@@ -141,7 +141,7 @@ export const chartEntries: RegistryEntry[] = [
         type: "{ key: string; label: string; color?: string }[]",
         required: true,
         description:
-          "What to draw. Colors default to the chart tokens in order, and a series keeps its color when others are hidden. A null value breaks the line.",
+          "What to draw. Colors default to the chart tokens in order, and a series keeps its color when others are hidden. A null value breaks the line. A color with less than 3:1 contrast against the surface gets a contrasting edge on its line and legend swatch, checked again when the theme changes.",
       },
       {
         name: "stacked",
@@ -192,6 +192,13 @@ export const chartEntries: RegistryEntry[] = [
         type: "ReactNode",
         default: '"No data to show yet"',
         description: "Shown in place of the chart when there is nothing to draw.",
+      },
+      {
+        name: "--chart-surface",
+        type: "CSS variable",
+        default: "var(--background)",
+        description:
+          'The color behind the chart: rings the dots and focus rings, and is what series colors are checked against. On a card, set `className="[--chart-surface:var(--card)]"`.',
       },
     ],
     examples: [
@@ -281,7 +288,7 @@ export const chartEntries: RegistryEntry[] = [
         type: "{ key: string; label: string; color?: string }[]",
         required: true,
         description:
-          "What to draw. Colors default to the chart tokens in order, and a series keeps its color when others are hidden.",
+          "What to draw. Colors default to the chart tokens in order, and a series keeps its color when others are hidden. A color with less than 3:1 contrast against the surface gets a contrasting outline on its bars and swatches, checked again when the theme changes.",
       },
       {
         name: "layout",
@@ -334,6 +341,13 @@ export const chartEntries: RegistryEntry[] = [
         default: '"<series> by <x>" / "No data to show yet"',
         description:
           "Name of the chart for assistive tech and caption of the hidden table, and what to show without data.",
+      },
+      {
+        name: "--chart-surface",
+        type: "CSS variable",
+        default: "var(--background)",
+        description:
+          'The color behind the chart: haloes the written values, gaps the focus rings, and is what series colors are checked against. On a card, set `className="[--chart-surface:var(--card)]"`.',
       },
     ],
     examples: [

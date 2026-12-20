@@ -46,7 +46,7 @@ function AlertVariantsDemo() {
       <Alert role="status" variant="success">
         <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} aria-hidden="true" />
         <AlertTitle>Domain verified</AlertTitle>
-        <AlertDescription>evaui.dev now points to this project.</AlertDescription>
+        <AlertDescription>evaui.tech now points to this project.</AlertDescription>
       </Alert>
       <Alert role="status" variant="warning">
         <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden="true" />

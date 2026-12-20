@@ -32,8 +32,8 @@ function AspectRatioDemo() {
 
 const covers = [
   { title: "Night Shift", gradient: "from-primary/40 to-accent", radius: 6 },
-  { title: "Tidewater", gradient: "from-emerald-500/30 to-sky-500/20", radius: 10 },
-  { title: "Golden Hour", gradient: "from-amber-500/30 to-primary/20", radius: 14 },
+  { title: "Tidewater", gradient: "from-chart-2/30 to-chart-4/20", radius: 10 },
+  { title: "Golden Hour", gradient: "from-chart-3/30 to-primary/20", radius: 14 },
 ];
 
 function AspectRatioSquareDemo() {

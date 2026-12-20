@@ -36,7 +36,7 @@ function TypewriterPromptDemo() {
         <Button
           size="sm"
           variant="ghost"
-          className="text-muted-foreground"
+          className="text-muted-foreground motion-reduce:invisible"
           onClick={() => setPaused((value) => !value)}
         >
           <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
@@ -71,8 +71,9 @@ function Terminal() {
             onPhrase={() => setTyped(true)}
           />
         </p>
+        {/* Hidden, not just transparent, so a screen reader meets it after the command. */}
         <ul
-          className={`mt-2 text-muted-foreground transition-opacity delay-300 duration-500 ${typed ? "opacity-100" : "opacity-0"}`}
+          className={`mt-2 text-muted-foreground transition-[opacity,visibility] delay-300 duration-500 ${typed ? "visible opacity-100" : "invisible opacity-0"}`}
         >
           {output.map((line) => (
             <li key={line}>

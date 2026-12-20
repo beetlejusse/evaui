@@ -31,7 +31,12 @@ function FieldDemo() {
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="field-demo-name">Display name</FieldLabel>
-            <Input id="field-demo-name" name="name" defaultValue="Ada Lovelace" />
+            <Input
+              id="field-demo-name"
+              name="name"
+              defaultValue="Ada Lovelace"
+              autoComplete="nickname"
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="field-demo-handle">Username</FieldLabel>
@@ -40,10 +45,12 @@ function FieldDemo() {
               name="handle"
               defaultValue="ada"
               autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               aria-describedby="field-demo-handle-description"
             />
             <FieldDescription id="field-demo-handle-description">
-              Your profile lives at evaui.dev/@ada. Letters, numbers, and dashes only.
+              Your profile lives at evaui.tech/@ada. Letters, numbers, and dashes only.
             </FieldDescription>
           </Field>
           <Field>
@@ -51,7 +58,7 @@ function FieldDemo() {
             <Textarea
               id="field-demo-bio"
               name="bio"
-              placeholder="A sentence or two about what you work on."
+              placeholder="A sentence or two about what you work on…"
             />
           </Field>
           <Field orientation="horizontal">
@@ -82,7 +89,7 @@ function validateSignup(data: FormData): SignupErrors {
 
   if (email.length === 0) errors.email = [{ message: "Enter your email address." }];
   else if (!email.includes("@") || !email.split("@")[1]?.includes(".")) {
-    errors.email = [{ message: "Enter a complete email address, like ada@evaui.dev." }];
+    errors.email = [{ message: "Enter a complete email address, like ada@evaui.tech." }];
   }
 
   const passwordErrors: Array<{ message: string }> = [];
@@ -148,6 +155,7 @@ function FieldValidationDemo() {
             name="email"
             type="email"
             autoComplete="email"
+            spellCheck={false}
             required
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "field-demo-signup-email-error" : undefined}
@@ -178,11 +186,9 @@ function FieldValidationDemo() {
         </Field>
         <Field>
           <Button type="submit">Create account</Button>
-          {createdFor ? (
-            <output className="text-emerald-700 text-sm dark:text-emerald-400" aria-live="polite">
-              Account created. We sent a confirmation link to {createdFor}.
-            </output>
-          ) : null}
+          <output className="text-muted-foreground text-sm" aria-live="polite">
+            {createdFor ? `Account created. Check ${createdFor} for a confirmation link.` : null}
+          </output>
         </Field>
       </FieldGroup>
     </form>
@@ -277,11 +283,18 @@ function FieldFieldsetDemo() {
           <FieldDescription>Invites are paused while your email is unverified.</FieldDescription>
           <Field>
             <FieldLabel htmlFor="field-demo-invite">Invite code</FieldLabel>
-            <Input id="field-demo-invite" name="invite" placeholder="EVA-0000" />
+            <Input
+              id="field-demo-invite"
+              name="invite"
+              placeholder="EVA-0000"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
           </Field>
         </FieldSet>
         <Field>
-          <Button type="submit">Continue</Button>
+          <Button type="submit">Create team</Button>
         </Field>
       </FieldGroup>
     </form>

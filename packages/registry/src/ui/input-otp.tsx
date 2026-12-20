@@ -72,9 +72,9 @@ const InputOTPSlot = React.forwardRef<HTMLDivElement, InputOTPSlotProps>(
         data-slot="input-otp-slot"
         data-active={isActive}
         className={cn(
-          "relative flex size-9 items-center justify-center border-input border-y border-r bg-transparent text-sm tabular-nums shadow-xs outline-none transition-[color,box-shadow] first:rounded-l-md first:border-l last:rounded-r-md dark:bg-input/30",
-          "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50",
-          "group-has-[[aria-invalid=true]]/input-otp:border-destructive group-has-[[aria-invalid=true]]/input-otp:data-[active=true]:ring-destructive/20",
+          "relative flex size-9 items-center justify-center border-input border-y border-r bg-transparent text-sm tabular-nums shadow-xs outline-hidden transition-[color,border-color,box-shadow] first:rounded-l-md first:border-l last:rounded-r-md dark:bg-input/30",
+          "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-1 data-[active=true]:ring-ring",
+          "group-has-[[aria-invalid=true]]/input-otp:border-destructive group-has-[[aria-invalid=true]]/input-otp:data-[active=true]:border-destructive group-has-[[aria-invalid=true]]/input-otp:data-[active=true]:ring-destructive",
           className
         )}
         {...props}

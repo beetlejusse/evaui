@@ -235,7 +235,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>((props, forw
             form={form}
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "w-full min-w-0 justify-between px-3 font-normal active:translate-y-0"
+              "w-full min-w-0 justify-between px-3 font-normal active:translate-y-0 dark:bg-input/30 dark:hover:bg-input/50",
+              "focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0",
+              "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive"
             )}
             {...triggerProps}
             onKeyDown={(event) => {
@@ -260,7 +262,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>((props, forw
                   {selected.length}
                 </span>
               ) : null}
-              {showClear ? <span aria-hidden="true" className="size-5" /> : null}
+              {showClear ? <span aria-hidden="true" className="size-6" /> : null}
               <HugeiconsIcon
                 icon={UnfoldMoreIcon}
                 strokeWidth={2}
@@ -319,7 +321,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>((props, forw
             type="button"
             data-slot="combobox-clear"
             onClick={handleClear}
-            className="pointer-events-auto flex size-5 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0"
+            className="pointer-events-auto flex size-6 items-center justify-center rounded-sm text-muted-foreground outline-hidden transition-[color,box-shadow] hover:text-foreground focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0"
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden="true" />
             <span className="sr-only">Clear selection</span>

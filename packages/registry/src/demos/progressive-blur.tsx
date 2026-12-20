@@ -19,14 +19,21 @@ const songs = [
   { name: "Last Tram Home", artist: "Night Bakery", length: "6:02", hue: 130 },
 ];
 
+/**
+ * The focus ring of the scroll area goes on its frame: drawn on the list
+ * itself, it would be clipped by the corners and blurred at the edges.
+ */
+const frame =
+  "relative h-[26rem] w-full max-w-sm overflow-hidden rounded-2xl border bg-card has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background";
+
 function ProgressiveBlurDemo() {
   return (
-    <div className="relative h-[26rem] w-full max-w-sm overflow-hidden rounded-2xl border bg-card">
+    <div className={frame}>
       <ul
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
         tabIndex={0}
         aria-label="Recently played"
-        className="h-full overflow-y-auto px-3 pt-20 pb-20 outline-none"
+        className="h-full overflow-y-auto px-3 pt-20 pb-20 focus-visible:outline-hidden"
       >
         {songs.map((song, index) => (
           <li key={song.name} className="flex items-center gap-3 rounded-lg px-2 py-2">
@@ -140,12 +147,12 @@ const paints = [
 
 function ProgressiveBlurSidesDemo() {
   return (
-    <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border bg-card">
+    <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border bg-card has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background">
       <ul
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
         tabIndex={0}
         aria-label="Paint samples"
-        className="flex gap-3 overflow-x-auto px-24 py-6 outline-none"
+        className="flex gap-3 overflow-x-auto overscroll-x-contain px-24 py-6 focus-visible:outline-hidden"
       >
         {paints.map((paint) => (
           <li key={paint.name} className="w-28 shrink-0">

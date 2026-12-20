@@ -16,7 +16,7 @@ function Replay({ children }: { children: React.ReactNode }) {
     <div className="flex w-full flex-col items-center gap-8">
       <React.Fragment key={run}>{children}</React.Fragment>
       <Button variant="outline" size="sm" onClick={() => setRun((value) => value + 1)}>
-        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} aria-hidden="true" />
         Replay
       </Button>
     </div>
@@ -68,9 +68,7 @@ function RevealDemo() {
             <p className="font-display font-semibold text-5xl tracking-tight">
               38<span className="ms-1 text-2xl text-muted-foreground">ms</span>
             </p>
-            <p className="mt-2 text-emerald-600 text-sm dark:text-emerald-400">
-              12 ms faster than last week
-            </p>
+            <p className="mt-2 text-muted-foreground text-sm">12 ms faster than last week</p>
           </div>
         </div>
         <div className={`${tile} gap-4`}>
@@ -83,7 +81,7 @@ function RevealDemo() {
               <span
                 // biome-ignore lint/suspicious/noArrayIndexKey: one bar per day, in order
                 key={day}
-                className={`flex-1 rounded-full ${height < 12 ? "bg-amber-500" : "bg-primary/70"}`}
+                className={`flex-1 rounded-full ${height < 12 ? "bg-chart-3" : "bg-primary/70"}`}
                 style={{ height: height * 2 }}
               />
             ))}
@@ -179,7 +177,7 @@ function RevealEveryTimeDemo() {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
       tabIndex={0}
       aria-label="Milestones"
-      className="h-80 w-full max-w-md overflow-y-auto rounded-xl border bg-card px-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="h-80 w-full max-w-md overflow-y-auto rounded-xl border bg-card px-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <p className="pt-6 text-muted-foreground text-sm">Scroll down, then back up</p>
       <ol className="space-y-12 py-12">

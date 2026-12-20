@@ -8,7 +8,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import type { DemoMap } from "./types";
 
 const linkClasses =
-  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "rounded-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function HoverCardDemo() {
   return (
@@ -61,7 +61,7 @@ function HoverCardInlineDemo() {
             <p className="text-muted-foreground text-sm">
               Keyboard support, focus management, and screen reader behavior for every component.
             </p>
-            <p className="text-muted-foreground text-xs">evaui.dev · 8 min read</p>
+            <p className="text-muted-foreground text-xs">evaui.tech · 8 min read</p>
           </div>
         </HoverCardContent>
       </HoverCard>

@@ -18,7 +18,7 @@ function CircularTextDemo() {
       </div>
       <a
         href="#circular-text-demo-case"
-        className="group w-fit rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="group w-fit rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <CircularText
           text="Read the case study ·"
@@ -28,7 +28,7 @@ function CircularTextDemo() {
           pauseOnHover
           className="font-medium"
         >
-          <span className="grid size-20 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 ease-out motion-safe:group-hover:scale-110">
+          <span className="grid size-20 place-items-center rounded-full bg-primary text-primary-foreground transition-colors duration-200 group-hover:bg-primary/85">
             <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2} className="size-8" />
           </span>
         </CircularText>
@@ -69,7 +69,7 @@ function CircularTextPlayDemo() {
     <div className="relative grid h-72 w-full max-w-2xl place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(90%_120%_at_80%_0%,oklch(0.6_0.12_250),transparent_65%),linear-gradient(200deg,oklch(0.35_0.06_260),oklch(0.18_0.03_270))] text-white">
       <button
         type="button"
-        className="rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
+        className="group rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <CircularText
           text="Watch the film · 2 min 40 ·"
@@ -79,7 +79,7 @@ function CircularTextPlayDemo() {
           pauseOnHover
           className="font-medium"
         >
-          <span className="grid size-24 place-items-center rounded-full bg-white/15 backdrop-blur-sm">
+          <span className="grid size-24 place-items-center rounded-full bg-white/15 backdrop-blur-sm transition-colors duration-200 group-hover:bg-white/25">
             <HugeiconsIcon icon={PlayIcon} strokeWidth={2} className="size-8" />
           </span>
         </CircularText>

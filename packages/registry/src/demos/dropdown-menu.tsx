@@ -74,7 +74,7 @@ function DropdownMenuDemo() {
       <DropdownMenuContent align="start" className="w-56">
         <DropdownMenuLabel className="grid gap-1 font-normal">
           <span className="font-medium leading-none">Ada Lovelace</span>
-          <span className="text-muted-foreground text-xs leading-none">ada@evaui.dev</span>
+          <span className="text-muted-foreground text-xs leading-none">ada@evaui.tech</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -178,6 +178,7 @@ function DropdownMenuActionsDemo() {
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const undoRef = React.useRef<HTMLButtonElement>(null);
   const wasDeleted = React.useRef(false);
+  const deletedMessageId = React.useId();
 
   // Undo swaps the row back in: move focus to it instead of losing it.
   React.useEffect(() => {
@@ -189,8 +190,16 @@ function DropdownMenuActionsDemo() {
     <div className="w-full max-w-sm">
       {deleted ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed p-3 ps-4">
-          <p className="text-muted-foreground text-sm">Q3-roadmap.pdf was deleted.</p>
-          <Button ref={undoRef} variant="ghost" size="sm" onClick={() => setDeleted(false)}>
+          <p id={deletedMessageId} className="text-muted-foreground text-sm">
+            Q3-roadmap.pdf was deleted.
+          </p>
+          <Button
+            ref={undoRef}
+            variant="ghost"
+            size="sm"
+            aria-describedby={deletedMessageId}
+            onClick={() => setDeleted(false)}
+          >
             Undo
           </Button>
         </div>

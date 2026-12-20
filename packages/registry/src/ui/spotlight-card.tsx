@@ -98,14 +98,23 @@ function useLight(
       lit = false;
       host.style.removeProperty("--spotlight-on");
     };
+    // Scrolling moves the cards under a pointer that stays still: keep the
+    // light where the pointer is, not where it was on the card.
+    const scroll = () => {
+      if (!lit || frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    };
 
     host.addEventListener("pointermove", move, { passive: true });
     host.addEventListener("pointerleave", leave);
+    window.addEventListener("scroll", scroll, { capture: true, passive: true });
     return () => {
       cancelAnimationFrame(frame);
       leave();
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);
+      window.removeEventListener("scroll", scroll, { capture: true });
     };
   }, [hostRef, cards, enabled, reduced]);
 }
@@ -173,7 +182,7 @@ const SpotlightCard = React.forwardRef<HTMLDivElement, SpotlightCardProps>(
         data-slot="spotlight-card"
         className={cn(
           "relative isolate rounded-xl border bg-card p-6 text-card-foreground",
-          "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "[--spotlight-fill:11%] dark:[--spotlight-fill:17%]",
           "[--spotlight-x:var(--pointer-x,50%)] [--spotlight-y:var(--pointer-y,50%)]",
           // Lit from the center: focus anywhere inside, or hover without motion.

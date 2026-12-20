@@ -29,7 +29,7 @@ import {
 import type { DemoMap } from "./types";
 
 const targetClasses =
-  "flex h-36 w-full max-w-sm select-none flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-center text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent/40";
+  "flex h-36 w-full max-w-sm select-none flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 text-center text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=open]:bg-accent/40";
 
 function ContextMenuDemo() {
   return (
@@ -134,7 +134,7 @@ function ContextMenuListDemo() {
               <ContextMenuTrigger asChild>
                 <button
                   type="button"
-                  className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm outline-none hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
+                  className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-start text-sm hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
                   onClick={() => setStatus(`Opened ${file.name}.`)}
                 >
                   <HugeiconsIcon
@@ -144,7 +144,9 @@ function ContextMenuListDemo() {
                     className="size-4 shrink-0 text-muted-foreground"
                   />
                   <span className="flex-1 truncate">{file.name}</span>
-                  <span className="text-muted-foreground text-xs">{file.size}</span>
+                  <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                    {file.size}
+                  </span>
                 </button>
               </ContextMenuTrigger>
               <ContextMenuContent className="w-48">

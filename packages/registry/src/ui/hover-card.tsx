@@ -21,7 +21,8 @@ export type HoverCardContentProps = React.ComponentPropsWithoutRef<
  * It is a convenience for sighted pointer users: the card never receives
  * focus, is not announced by screen readers, and does not open on touch.
  * Everything in it must also be reachable by following the trigger, which
- * should be a real link.
+ * should be a real link. It grows out of the trigger; with reduced motion it
+ * only fades.
  */
 const HoverCardContent = React.forwardRef<
   React.ComponentRef<typeof HoverCardPrimitive.Content>,
@@ -34,11 +35,11 @@ const HoverCardContent = React.forwardRef<
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "z-50 w-64 max-w-[calc(100vw-2rem)] origin-(--radix-hover-card-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden",
+        "ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-100",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "motion-safe:data-[state=closed]:zoom-out-96 motion-safe:data-[state=open]:zoom-in-96",
+        "motion-safe:data-[side=bottom]:slide-in-from-top-2 motion-safe:data-[side=left]:slide-in-from-right-2 motion-safe:data-[side=right]:slide-in-from-left-2 motion-safe:data-[side=top]:slide-in-from-bottom-2",
         className
       )}
       {...props}

@@ -9,6 +9,12 @@ import type { DemoMap } from "./types";
 
 const SEAT_PRICE = 12;
 
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
 function NumberInputDemo() {
   const [seats, setSeats] = React.useState<number | null>(5);
 
@@ -24,7 +30,7 @@ function NumberInputDemo() {
         aria-describedby="number-input-demo-seats-hint"
       />
       <p id="number-input-demo-seats-hint" className="text-muted-foreground text-sm">
-        {seats === null ? "Enter 1 to 50 seats." : `$${seats * SEAT_PRICE} per month`}
+        {seats === null ? "Enter 1 to 50 seats." : `${usd.format(seats * SEAT_PRICE)} per month`}
       </p>
     </div>
   );

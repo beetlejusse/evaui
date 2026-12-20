@@ -92,7 +92,9 @@ function toISODate(date: Date) {
 
 const triggerClassName = cn(
   buttonVariants({ variant: "outline" }),
-  "w-full min-w-0 justify-start px-3 font-normal active:translate-y-0"
+  "w-full min-w-0 justify-start px-3 font-normal active:translate-y-0 dark:bg-input/30 dark:hover:bg-input/50",
+  "focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0",
+  "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive"
 );
 
 type PickerTriggerProps = Omit<
@@ -136,6 +138,10 @@ export interface DatePickerProps extends PickerBaseProps {
  * today); the grid is navigated with the arrow keys, picking a day closes the
  * popover and returns focus to the trigger, and picking the selected day
  * again clears it. With `name`, the value submits as `yyyy-mm-dd`.
+ *
+ * A visible label replaces the trigger text as its accessible name, so name
+ * it with `aria-labelledby="<label id> <trigger id>"`: screen readers then
+ * announce both the label and the current date.
  */
 const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
   (

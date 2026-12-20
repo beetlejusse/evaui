@@ -42,7 +42,7 @@ function CardDemo() {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="ada@evaui.dev"
+              placeholder="ada@evaui.tech"
               required
             />
           </div>
@@ -114,9 +114,9 @@ function CardStatsDemo() {
 }
 
 const members = [
-  { name: "Ada Lovelace", email: "ada@evaui.dev", initials: "AL", role: "Owner" },
-  { name: "Grace Hopper", email: "grace@evaui.dev", initials: "GH", role: "Maintainer" },
-  { name: "Katherine Johnson", email: "katherine@evaui.dev", initials: "KJ", role: "Reviewer" },
+  { name: "Ada Lovelace", email: "ada@evaui.tech", initials: "AL", role: "Owner" },
+  { name: "Grace Hopper", email: "grace@evaui.tech", initials: "GH", role: "Maintainer" },
+  { name: "Katherine Johnson", email: "katherine@evaui.tech", initials: "KJ", role: "Reviewer" },
 ];
 
 function CardActionDemo() {

@@ -568,8 +568,9 @@ const lineStates = {
   plain: "",
   highlighted:
     "[--line-tint:color-mix(in_oklab,var(--primary)_8%,transparent)] shadow-[inset_2px_0_0_var(--primary)] before:text-foreground before:shadow-[inset_2px_0_0_var(--primary)]",
+  // The green of the chart colors, pulled toward the text like the tokens above.
   added:
-    "[--line-tint:color-mix(in_oklab,var(--color-emerald-500)_10%,transparent)] before:text-emerald-700 dark:before:text-emerald-400",
+    "[--line-tint:color-mix(in_oklab,var(--chart-2)_12%,transparent)] before:text-[color-mix(in_oklab,var(--chart-2)_55%,var(--foreground))]",
   removed:
     "[--line-tint:color-mix(in_oklab,var(--destructive)_10%,transparent)] before:text-destructive",
 };
@@ -633,7 +634,7 @@ function CodeBody({
           ? { tabIndex: 0, role: "region", "aria-label": filename ?? "Code" }
           : null)}
         className={cn(
-          "overflow-x-auto overflow-y-hidden outline-none [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+          "overflow-x-auto overflow-y-hidden focus-visible:outline-hidden [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
           foldable &&
             "transition-[max-height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           folded && "[mask-image:linear-gradient(black_calc(100%-4.5rem),transparent)]"
@@ -717,7 +718,7 @@ function CodeBody({
           aria-controls={id}
           onClick={toggle}
           data-slot="code-block-fold"
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-b-[calc(var(--radius)-1px)] border-t font-medium text-muted-foreground text-xs outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-b-[calc(var(--radius)-1px)] border-t font-medium text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           {expanded ? "Show less" : `Show all ${lines.length} lines`}
           <HugeiconsIcon
@@ -737,8 +738,9 @@ function CodeBody({
 
 const surface = cn(
   "relative min-w-0 overflow-hidden rounded-lg border bg-(--code-ground) text-card-foreground text-sm [--code-ground:var(--card)]",
-  // The scroller cannot show its own focus ring: the lines paint over it.
-  "transition-[border-color,box-shadow] has-[[data-slot=code-block-scroller]:focus-visible]:border-ring has-[[data-slot=code-block-scroller]:focus-visible]:ring-[3px] has-[[data-slot=code-block-scroller]:focus-visible]:ring-ring/50"
+  // The scroller cannot show its own focus ring: the lines paint over it. The
+  // block takes the ring of a field instead.
+  "transition-[border-color,box-shadow] has-[[data-slot=code-block-scroller]:focus-visible]:border-ring has-[[data-slot=code-block-scroller]:focus-visible]:ring-1 has-[[data-slot=code-block-scroller]:focus-visible]:ring-ring"
 );
 
 export interface CodeBlockProps
@@ -861,7 +863,8 @@ const CodeBlockTabs = React.forwardRef<HTMLDivElement, CodeBlockTabsProps>(
               <TabsTrigger
                 key={file.filename}
                 value={file.filename}
-                className="group-data-[variant=line]/tabs-list:h-10 px-2.5 font-mono font-normal text-xs"
+                // The header is flush with the clipped edge, so the ring sits inside.
+                className="group-data-[variant=line]/tabs-list:h-10 px-2.5 font-mono font-normal text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:ring-offset-0"
               >
                 {file.filename}
               </TabsTrigger>

@@ -83,7 +83,7 @@ function PromptInputDemo() {
             ))}
           </PromptInputAttachments>
         ) : null}
-        <PromptInputTextarea placeholder="Ask about your release, or paste a failing log" />
+        <PromptInputTextarea placeholder="Ask about your release, or paste a failing log…" />
         <PromptInputActions side="start">
           <Button
             variant="ghost"
@@ -153,7 +153,7 @@ function PromptInputInlineDemo() {
           <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
         </Button>
       </PromptInputActions>
-      <PromptInputTextarea placeholder="Ask a follow-up" maxRows={6} />
+      <PromptInputTextarea placeholder="Ask a follow-up…" maxRows={6} />
       <PromptInputActions side="end">
         <Button
           variant="ghost"
@@ -191,7 +191,7 @@ function PromptInputStatusDemo() {
         onStop={stop}
         clearOnSubmit={false}
       >
-        <PromptInputTextarea minRows={2} placeholder="Describe the problem" />
+        <PromptInputTextarea minRows={2} placeholder="Describe the problem…" />
         <PromptInputActions side="start">
           <span className="flex items-center gap-2 px-2 text-muted-foreground text-xs">
             <HugeiconsIcon icon={SourceCodeIcon} strokeWidth={2} className="size-4" />

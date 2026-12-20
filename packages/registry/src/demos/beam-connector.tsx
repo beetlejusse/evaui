@@ -32,7 +32,7 @@ const Node = React.forwardRef<HTMLDivElement, { icon: IconName; label: string }>
       ref={ref}
       className="relative z-10 grid size-11 place-items-center rounded-xl border bg-card shadow-sm @lg:size-12"
     >
-      <HugeiconsIcon icon={icon} strokeWidth={1.8} className="size-5" />
+      <HugeiconsIcon icon={icon} strokeWidth={1.8} aria-hidden="true" className="size-5" />
       <span className="sr-only">{label}</span>
     </div>
   )
@@ -101,7 +101,7 @@ function BeamConnectorDemo() {
         ))}
       </div>
       <Button variant="outline" size="sm" onClick={() => setPaused((value) => !value)}>
-        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} aria-hidden="true" />
         {paused ? "Play" : "Pause"}
       </Button>
     </div>

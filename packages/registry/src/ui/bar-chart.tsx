@@ -78,6 +78,98 @@ function useWidth(node: HTMLElement | null, onResize: () => void) {
   return width;
 }
 
+/** Relative luminance of 8-bit sRGB channels, as WCAG measures contrast. */
+function luminance(red: number, green: number, blue: number) {
+  const linear = (channel: number) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+/**
+ * The series colors that stand out from the surface by less than 3:1, the
+ * least a mark needs to be seen. Colors are resolved through the page, so
+ * tokens and any CSS color work, and they are checked again when the theme
+ * changes. Nothing is reported until the check has run, and nothing at all
+ * where the browser cannot paint a color to read it back.
+ */
+function useFaintColors(root: React.RefObject<HTMLElement | null>, colors: string[]) {
+  const [faint, setFaint] = React.useState<ReadonlySet<string>>(() => new Set());
+  const key = colors.join("|");
+
+  React.useEffect(() => {
+    const node = root.current;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!node || !context) return;
+
+    const list = key.split("|").filter(Boolean);
+    const probe = document.createElement("span");
+    probe.hidden = true;
+    /** A color as 8-bit RGBA, or null when the canvas does not understand it. */
+    const read = (color: string) => {
+      probe.style.color = "";
+      probe.style.color = color;
+      const computed = getComputedStyle(probe).color;
+      const unset = "#010203";
+      context.fillStyle = unset;
+      context.fillStyle = computed;
+      if (context.fillStyle === unset) return null;
+      context.clearRect(0, 0, 1, 1);
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data);
+    };
+
+    const check = () => {
+      node.appendChild(probe);
+      const surface = read("var(--chart-surface, var(--background))");
+      const next = new Set<string>();
+      if (surface && surface[3] === 255) {
+        const [sr = 0, sg = 0, sb = 0] = surface;
+        const ground = luminance(sr, sg, sb);
+        for (const color of list) {
+          const mark = read(color);
+          if (!mark) continue;
+          const [r = 0, g = 0, b = 0, a = 255] = mark;
+          // A translucent color is seen over the surface.
+          const over = (channel: number, base: number) => (channel * a + base * (255 - a)) / 255;
+          const shade = luminance(over(r, sr), over(g, sg), over(b, sb));
+          const ratio = (Math.max(shade, ground) + 0.05) / (Math.min(shade, ground) + 0.05);
+          if (ratio < 3) next.add(color);
+        }
+      }
+      probe.remove();
+      setFaint((previous) =>
+        previous.size === next.size && [...next].every((color) => previous.has(color))
+          ? previous
+          : next
+      );
+    };
+
+    check();
+    // Themes switch with a class or attribute on the root element, or with the system setting.
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    scheme.addEventListener("change", check);
+    return () => {
+      observer.disconnect();
+      scheme.removeEventListener("change", check);
+    };
+  }, [root, key]);
+
+  return faint;
+}
+
+/** A darker shade of a color on a light surface, a lighter one on a dark surface. */
+const edgeOf = (color: string) => `color-mix(in oklab, ${color} 60%, var(--foreground))`;
+
 const fullNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const shortNumber = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -147,6 +239,8 @@ const waiting =
 
 interface Layer extends BarChartSeries {
   color: string;
+  /** An outline color, when the series color alone is too faint against the surface. */
+  edge: string | undefined;
   visible: boolean;
   values: (number | null)[];
   /** Where the bar starts and ends in each category, or `null` without one. */
@@ -288,7 +382,7 @@ function Readout({
         aria-valuetext={
           isReading ? `${names[current]}: ${sentence}` : "Use the arrow keys to read the values"
         }
-        className="-inset-x-1 -top-2 absolute bottom-0 touch-pan-y rounded-sm outline-none transition-[box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="-inset-x-1 -top-2 absolute bottom-0 touch-pan-y rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--chart-surface,var(--background))]"
         onPointerDown={readAt}
         onPointerMove={readAt}
         onPointerLeave={(event) => {
@@ -319,8 +413,8 @@ function Readout({
             {(stacked && vertical ? [...readings].reverse() : readings).map((item) => (
               <li key={item.key} className="flex items-center gap-2">
                 <span
-                  className="h-0.5 w-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
+                  className="size-2.5 shrink-0 rounded-[3px] border-[1.5px]"
+                  style={{ backgroundColor: item.color, borderColor: item.edge ?? item.color }}
                 />
                 <span className="min-w-0 flex-1 truncate pe-3 text-muted-foreground">
                   {item.label}
@@ -388,7 +482,9 @@ export interface BarChartProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  * chart scrolls into view; under reduced motion they only fade in.
  *
  * Written values are ringed in the background color. On another surface, set
- * `--chart-surface`, e.g. `[--chart-surface:var(--card)]`.
+ * `--chart-surface`, e.g. `[--chart-surface:var(--card)]`. A series color
+ * with less than 3:1 contrast against that surface gets a contrasting outline
+ * on its bars and its swatches.
  */
 const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
   (
@@ -426,6 +522,11 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     const stopGliding = React.useCallback(() => setGliding(false), []);
     const width = useWidth(plot, stopGliding);
 
+    const colors = series.map(
+      (item, index) => item.color ?? PALETTE[index % PALETTE.length] ?? "currentColor"
+    );
+    const faint = useFaintColors(rootRef, colors);
+
     const vertical = layout === "vertical";
     const rows = data as readonly Record<string, unknown>[];
     const names = rows.map((row) => formatX(toText(row[x])));
@@ -452,8 +553,9 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         pile[i] = to;
         return { from, to };
       });
-      const color = item.color ?? PALETTE[index % PALETTE.length] ?? "currentColor";
-      return { ...item, color, visible, values, spans };
+      const color = colors[index] ?? "currentColor";
+      const edge = faint.has(color) ? edgeOf(color) : undefined;
+      return { ...item, color, edge, visible, values, spans };
     });
 
     const shown = layers.filter((layer) => layer.visible);
@@ -530,6 +632,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
         return {
           key: layer.key,
           color: layer.color,
+          edge: layer.edge,
           isDrawn,
           path: barPath(
             {
@@ -581,12 +684,17 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 key={layer.key}
                 type="button"
                 aria-pressed={layer.visible}
-                className="flex h-6 items-center gap-1.5 rounded-sm px-1.5 text-foreground outline-none transition-[color,background-color,box-shadow] hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[pressed=false]:text-muted-foreground"
+                className="flex h-6 items-center gap-1.5 rounded-sm px-1.5 text-foreground transition-[color,background-color] hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--chart-surface,var(--background))] aria-[pressed=false]:text-muted-foreground"
                 onClick={() => toggle(layer.key)}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== "touch") setHighlighted(layer.key);
                 }}
                 onPointerLeave={() => setHighlighted(null)}
+                // The keyboard gets the same spotlight as the pointer.
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) setHighlighted(layer.key);
+                }}
+                onBlur={() => setHighlighted(null)}
               >
                 <span
                   aria-hidden="true"
@@ -594,7 +702,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                     "size-2.5 rounded-[3px] border-[1.5px] transition-colors",
                     !layer.visible && "bg-transparent!"
                   )}
-                  style={{ borderColor: layer.color, backgroundColor: layer.color }}
+                  style={{ borderColor: layer.edge ?? layer.color, backgroundColor: layer.color }}
                 />
                 {layer.label}
               </button>
@@ -692,6 +800,9 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                           key={bar.key}
                           d={bar.path}
                           fill={bar.color}
+                          // A faint color gets a contrasting edge, so the bar still stands out.
+                          stroke={bar.edge}
+                          strokeWidth={bar.edge ? 1 : undefined}
                           className={cn(
                             "duration-300 ease-out motion-reduce:transition-opacity",
                             gliding ? "transition-[d,opacity]" : "transition-opacity",

@@ -23,17 +23,17 @@ const palettes = [
   {
     name: "Tidewater",
     note: "Cold-pressed, six weeks",
-    colors: ["oklch(0.66 0.13 235)", "oklch(0.7 0.13 185)", "oklch(0.68 0.14 160)"],
+    colors: ["oklch(0.6 0.13 235)", "oklch(0.62 0.12 185)", "oklch(0.6 0.14 160)"],
   },
   {
     name: "Ember",
     note: "Smoked over beech",
-    colors: ["oklch(0.63 0.22 25)", "oklch(0.7 0.18 50)", "oklch(0.66 0.2 10)"],
+    colors: ["oklch(0.6 0.22 25)", "oklch(0.64 0.18 50)", "oklch(0.62 0.2 10)"],
   },
   {
     name: "Orchard",
     note: "Windfall apples, no sugar",
-    colors: ["oklch(0.62 0.16 145)", "oklch(0.7 0.16 115)"],
+    colors: ["oklch(0.58 0.16 145)", "oklch(0.63 0.16 115)"],
   },
 ];
 
@@ -56,7 +56,12 @@ function GradientTextColorsDemo() {
           </li>
         ))}
       </ul>
-      <Button variant="outline" size="sm" onClick={() => setPaused((value) => !value)}>
+      <Button
+        variant="outline"
+        size="sm"
+        className="motion-reduce:hidden"
+        onClick={() => setPaused((value) => !value)}
+      >
         <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
         {paused ? "Resume drift" : "Pause drift"}
       </Button>

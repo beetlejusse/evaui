@@ -66,7 +66,10 @@ function AnimatedListDemo() {
               key={id}
               className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+              >
                 <HugeiconsIcon icon={event.icon} strokeWidth={1.75} className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -161,13 +164,16 @@ function AnimatedListLiveDemo() {
       >
         {invited.map((name) => (
           <div key={name} className="flex h-13 items-center gap-3 border-b px-1 text-sm">
-            <span className="grid size-8 place-items-center rounded-full bg-secondary font-medium text-xs">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-medium text-xs"
+            >
               {name
                 .split(" ")
                 .map((part) => part[0])
                 .join("")}
             </span>
-            {name}
+            <span className="min-w-0 truncate">{name}</span>
             <span className="ms-auto text-muted-foreground text-xs">Invited</span>
           </div>
         ))}

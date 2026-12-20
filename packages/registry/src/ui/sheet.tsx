@@ -60,7 +60,8 @@ export interface SheetContentProps
  * cap at `sm:max-w-sm`; top and bottom panels never exceed 85% of the
  * viewport height. Content that does not fit scrolls inside the panel, or
  * give the body `flex-1 overflow-y-auto` to keep the header and footer in
- * view. With reduced motion the panel fades instead of sliding.
+ * view. Scrolling never chains to the page behind. With reduced motion the
+ * panel fades instead of sliding.
  */
 const SheetContent = React.forwardRef<
   React.ComponentRef<typeof SheetPrimitive.Content>,
@@ -72,10 +73,11 @@ const SheetContent = React.forwardRef<
       ref={ref}
       data-slot="sheet-content"
       data-side={side}
+      data-close-button={showCloseButton ? "" : undefined}
       className={cn(
-        "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-background shadow-lg outline-hidden ease-in-out",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
-        "data-[state=closed]:duration-300 data-[state=open]:duration-500",
+        "group/sheet-content fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain bg-background shadow-lg outline-hidden",
+        "ease-[cubic-bezier(0.2,0,0,1)] data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "data-[state=closed]:duration-250 data-[state=open]:duration-400",
         "motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0",
         sheetSides[side],
         className
@@ -86,7 +88,7 @@ const SheetContent = React.forwardRef<
       {showCloseButton ? (
         <SheetPrimitive.Close
           data-slot="sheet-close"
-          className="absolute top-4 right-4 rounded-sm opacity-70 outline-none transition-opacity hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+          className="absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"
         >
           <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden="true" />
           <span className="sr-only">Close</span>
@@ -97,12 +99,19 @@ const SheetContent = React.forwardRef<
 ));
 SheetContent.displayName = "SheetContent";
 
+/**
+ * The title and description block. While the built-in close button is shown,
+ * it keeps clear of it so a long title never runs underneath.
+ */
 const SheetHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
+      className={cn(
+        "flex flex-col gap-1.5 p-4 group-data-[close-button]/sheet-content:pe-12",
+        className
+      )}
       {...props}
     />
   )
@@ -128,7 +137,7 @@ const SheetTitle = React.forwardRef<
   <SheetPrimitive.Title
     ref={ref}
     data-slot="sheet-title"
-    className={cn("font-semibold text-foreground", className)}
+    className={cn("text-balance font-semibold text-foreground", className)}
     {...props}
   />
 ));

@@ -31,14 +31,14 @@ function SheetDemo() {
             <SheetTitle>Workspace settings</SheetTitle>
             <SheetDescription>Changes apply to everyone in the workspace.</SheetDescription>
           </SheetHeader>
-          <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 py-1">
+          <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto overscroll-contain px-4 py-1">
             <div className="grid gap-2">
               <Label htmlFor="sheet-demo-name">Name</Label>
               <Input id="sheet-demo-name" name="name" defaultValue="Analytical Engines" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="sheet-demo-url">URL</Label>
-              <Input id="sheet-demo-url" name="url" defaultValue="evaui.dev/analytical-engines" />
+              <Input id="sheet-demo-url" name="url" defaultValue="evaui.tech/analytical-engines" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="sheet-demo-email">Billing email</Label>
@@ -46,7 +46,7 @@ function SheetDemo() {
                 id="sheet-demo-email"
                 name="email"
                 type="email"
-                defaultValue="ada@evaui.dev"
+                defaultValue="ada@evaui.tech"
                 aria-describedby="sheet-demo-email-hint"
               />
               <p id="sheet-demo-email-hint" className="text-muted-foreground text-xs">
@@ -149,7 +149,7 @@ function SheetScrollDemo() {
           <SheetTitle>Activity</SheetTitle>
           <SheetDescription>What happened in this project over the last week.</SheetDescription>
         </SheetHeader>
-        <ul className="flex-1 divide-y overflow-y-auto border-y">
+        <ul className="flex-1 divide-y overflow-y-auto overscroll-contain border-y">
           {activity.map((event) => (
             <li key={event.id} className="flex items-baseline justify-between gap-4 px-4 py-3">
               <p className="text-sm">
@@ -157,7 +157,7 @@ function SheetScrollDemo() {
                 <span className="text-muted-foreground">{event.what}</span>{" "}
                 <a
                   href={`#activity-${event.id}`}
-                  className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="rounded-sm underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {event.target}
                 </a>

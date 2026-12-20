@@ -90,8 +90,10 @@ function isTextEntry(target: EventTarget) {
  * described as a "slide" and labelled "N of M". While focus is inside, the
  * arrow keys move between slides: Left/Right when horizontal, Up/Down when
  * vertical, mirrored in RTL. Tabbing to a control in an off-screen slide
- * scrolls that slide into view. Scrolling triggered by the controls skips the
- * glide animation when the user prefers reduced motion.
+ * scrolls that slide into view. After the buttons, dots, or arrow keys move
+ * it, a polite status region reads out the new position ("Slide 2 of 5").
+ * Scrolling triggered by the controls skips the glide animation when the user
+ * prefers reduced motion.
  *
  * For right-to-left layouts set `dir="rtl"` on the carousel (or pass
  * `opts={{ direction: "rtl" }}`); the two are kept in sync.
@@ -123,6 +125,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     const [selectedIndex, setSelectedIndex] = React.useState(0);
     const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([]);
     const [slides, setSlides] = React.useState<HTMLElement[]>([]);
+    // What the status region says after the controls or the keys move the carousel.
+    const [announcement, setAnnouncement] = React.useState("");
+    const announceNext = React.useRef(false);
 
     React.useEffect(() => {
       if (!api) return;
@@ -131,6 +136,12 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         setSelectedIndex(api.selectedScrollSnap());
         setCanScrollPrev(api.canScrollPrev());
         setCanScrollNext(api.canScrollNext());
+        // Only moves the user asked for are read out, never autoplay or a swipe in progress.
+        if (!announceNext.current) return;
+        announceNext.current = false;
+        const snaps = api.scrollSnapList().length;
+        const unit = snaps === api.slideNodes().length ? "Slide" : "Page";
+        setAnnouncement(`${unit} ${api.selectedScrollSnap() + 1} of ${snaps}`);
       };
       const onInit = () => {
         setScrollSnaps(api.scrollSnapList());
@@ -152,16 +163,22 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     }, [api, setApi]);
 
     const scrollPrev = React.useCallback(() => {
-      api?.scrollPrev(prefersReducedMotion());
+      if (!api?.canScrollPrev()) return;
+      announceNext.current = true;
+      api.scrollPrev(prefersReducedMotion());
     }, [api]);
 
     const scrollNext = React.useCallback(() => {
-      api?.scrollNext(prefersReducedMotion());
+      if (!api?.canScrollNext()) return;
+      announceNext.current = true;
+      api.scrollNext(prefersReducedMotion());
     }, [api]);
 
     const scrollTo = React.useCallback(
       (index: number) => {
-        api?.scrollTo(index, prefersReducedMotion());
+        if (!api || index === api.selectedScrollSnap()) return;
+        announceNext.current = true;
+        api.scrollTo(index, prefersReducedMotion());
       },
       [api]
     );
@@ -229,6 +246,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
           {...props}
         >
           {children}
+          <div role="status" data-slot="carousel-status" className="sr-only">
+            {announcement}
+          </div>
         </div>
       </CarouselContext.Provider>
     );
@@ -395,14 +415,15 @@ CarouselNext.displayName = "CarouselNext";
 
 /**
  * One button per snap point, to jump straight to a slide. Each is labelled
- * "Go to slide N" and the current one carries `aria-current`. The buttons are
- * 24px targets around a smaller dot. Renders nothing until there are at least
- * two snap points.
+ * "Go to slide N" ("Go to page N" when several slides share a snap point) and
+ * the current one carries `aria-current`. The buttons are 24px targets around
+ * a smaller dot. Renders nothing until there are at least two snap points.
  */
 const CarouselDots = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {
-    const { scrollSnaps, selectedIndex, scrollTo } = useCarousel();
+    const { scrollSnaps, slides, selectedIndex, scrollTo } = useCarousel();
     const slideNumbers = scrollSnaps.map((_, index) => index + 1);
+    const unit = slides.length > 0 && slides.length !== scrollSnaps.length ? "page" : "slide";
     return (
       <div
         ref={ref}
@@ -420,17 +441,17 @@ const CarouselDots = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
                   key={slide}
                   type="button"
                   data-slot="carousel-dot"
-                  aria-label={`Go to slide ${slide}`}
+                  aria-label={`Go to ${unit} ${slide}`}
                   aria-current={selected ? "true" : undefined}
-                  className="group/dot flex size-6 items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="group/dot flex size-6 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   onClick={() => scrollTo(slide - 1)}
                 >
                   <span
                     className={cn(
-                      "h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none",
+                      "h-2 rounded-full transition-[width,background-color] duration-200 ease-out motion-reduce:transition-none forced-colors:forced-color-adjust-none",
                       selected
-                        ? "w-4 bg-primary"
-                        : "w-2 bg-muted-foreground/40 group-hover/dot:bg-muted-foreground/70"
+                        ? "w-4 bg-primary forced-colors:bg-[Highlight]"
+                        : "w-2 bg-muted-foreground/75 group-hover/dot:bg-foreground forced-colors:bg-[CanvasText]"
                     )}
                   />
                 </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { type HTMLMotionProps, motion, useReducedMotion } from "motion/react";
 import * as React from "react";
 
@@ -13,6 +14,13 @@ export interface ShimmerButtonProps
   shimmerColor?: string;
   /** Seconds for one shimmer sweep. */
   shimmerDuration?: number;
+  /** Stop the sweep, e.g. from a motion toggle. Reduced motion stops it too. */
+  paused?: boolean;
+  /**
+   * Render your own element (a link, for example) with the button's styling
+   * and sweep, like `Button`'s `asChild`. Motion-only props do not apply then.
+   */
+  asChild?: boolean;
   children?: React.ReactNode;
 }
 
@@ -24,7 +32,11 @@ const SHIMMER_REST = 0.4;
  *
  * Composes the base `Button`'s variants (its registry dependency), so installing
  * `@evaui/shimmer-button` also pulls in `@evaui/button` and, transitively,
- * `@evaui/utils`.
+ * `@evaui/utils`. Like `Button`, it renders `type="button"` unless you pass
+ * another `type`, and it shares the same press and focus styles.
+ *
+ * The sweep stops while `paused` is set or the user prefers reduced motion;
+ * the button itself is unchanged. Pass `asChild` to give the styling to a link.
  */
 const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
   (
@@ -34,6 +46,9 @@ const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
       size = "default",
       shimmerColor,
       shimmerDuration = 2.5,
+      paused = false,
+      asChild = false,
+      type = "button",
       children,
       style,
       ...props
@@ -52,37 +67,61 @@ const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
     // A native transform track bypasses MotionConfig's reducedMotion (which
     // only covers x, y, scale and friends), so the loop is gated here.
     const reduceMotion = useReducedMotion();
+    const sweeping = !paused && !reduceMotion;
+
+    // `isolate` makes the button a stacking context, so the sweep can sit at a
+    // negative z-index: above the fill, below the label, with or without asChild.
+    const classes = cn(
+      buttonVariants({ variant, size }),
+      "relative isolate overflow-hidden",
+      className
+    );
+
+    const sweep = sweeping ? (
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "linear-gradient(115deg, transparent 20%, var(--shimmer-color, color-mix(in oklab, var(--primary-foreground) 55%, transparent)) 50%, transparent 80%)",
+        }}
+        initial={{ transform: "translateX(-130%)" }}
+        animate={{ transform: ["translateX(-130%)", "translateX(130%)", "translateX(130%)"] }}
+        transition={{
+          duration: cycle,
+          times: [0, shimmerDuration / cycle, 1],
+          repeat: Number.POSITIVE_INFINITY,
+          ease: "linear",
+        }}
+      />
+    ) : null;
+
+    if (asChild) {
+      return (
+        <Slot
+          ref={ref}
+          data-slot="shimmer-button"
+          className={classes}
+          style={cssVars as React.CSSProperties}
+          {...(props as React.HTMLAttributes<HTMLElement>)}
+        >
+          {sweep}
+          <Slottable>{children}</Slottable>
+        </Slot>
+      );
+    }
 
     return (
       <motion.button
         ref={ref}
+        type={type}
         data-slot="shimmer-button"
-        whileTap={{ scale: 0.97 }}
-        className={cn(buttonVariants({ variant, size }), "relative overflow-hidden", className)}
+        className={classes}
         style={cssVars}
         {...props}
       >
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(115deg, transparent 20%, var(--shimmer-color, oklch(1 0 0 / 55%)) 50%, transparent 80%)",
-          }}
-          initial={{ transform: "translateX(-130%)" }}
-          animate={
-            reduceMotion
-              ? undefined
-              : { transform: ["translateX(-130%)", "translateX(130%)", "translateX(130%)"] }
-          }
-          transition={{
-            duration: cycle,
-            times: [0, shimmerDuration / cycle, 1],
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "linear",
-          }}
-        />
-        <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
+        {sweep}
+        <span className="inline-flex items-center gap-2">{children}</span>
       </motion.button>
     );
   }

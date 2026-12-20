@@ -10,7 +10,7 @@ function MeshGradientDemo() {
       <MeshGradient />
       <div
         aria-hidden="true"
-        className="-z-10 absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/20"
+        className="-z-10 absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/50"
       />
       <div className="flex justify-between font-medium text-sm">
         <span>Field Notes</span>

@@ -56,7 +56,12 @@ function AreaChartDemo() {
             className="size-7 text-muted-foreground"
             onClick={() => setRun((value) => value + 1)}
           >
-            <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} className="size-3.5" />
+            <HugeiconsIcon
+              icon={RefreshIcon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="size-3.5"
+            />
           </Button>
         </CardAction>
       </CardHeader>

@@ -24,11 +24,16 @@ function MagneticDemo() {
       <Magnetic range={90} strength={0.4} className="shrink-0">
         <button
           type="button"
-          className="grid size-40 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          className="grid size-40 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {/* The label goes a little further than the disc, which gives it depth. */}
           <span className="flex translate-x-[calc(var(--magnetic-x,0px)*0.35)] translate-y-[calc(var(--magnetic-y,0px)*0.35)] flex-col items-center gap-2 font-medium">
-            <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={1.8} className="size-7" />
+            <HugeiconsIcon
+              icon={ArrowUpRight01Icon}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="size-7 rtl:-scale-x-100"
+            />
             Say hello
           </span>
         </button>
@@ -56,7 +61,12 @@ function MagneticToolbarDemo() {
             aria-label={action.label}
             className="size-11 rounded-full"
           >
-            <HugeiconsIcon icon={action.icon} strokeWidth={1.8} className="size-5" />
+            <HugeiconsIcon
+              icon={action.icon}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="size-5"
+            />
           </Button>
         </Magnetic>
       ))}
@@ -74,7 +84,7 @@ function MagneticAsChildDemo() {
         <Magnetic key={page} asChild strength={0.3} range={40}>
           <a
             href={`#magnetic-demo-${page.toLowerCase()}`}
-            className="rounded-md px-2 py-1 font-display font-medium text-2xl tracking-tight outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="rounded-md px-2 py-1 font-display font-medium text-2xl tracking-tight transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {page}
           </a>

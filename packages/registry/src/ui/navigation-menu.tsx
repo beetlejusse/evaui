@@ -26,11 +26,11 @@ const NavigationMenuViewport = React.forwardRef<
       ref={ref}
       data-slot="navigation-menu-viewport"
       className={cn(
-        "relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full origin-top overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md transition-[width,height] duration-200 md:w-(--radix-navigation-menu-viewport-width)",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full origin-top overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md transition-[width,height] duration-200 ease-out md:w-(--radix-navigation-menu-viewport-width)",
+        "data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-150",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "motion-reduce:transition-none motion-reduce:data-[state]:animate-none",
+        "motion-safe:data-[state=closed]:zoom-out-96 motion-safe:data-[state=open]:zoom-in-96",
+        "motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -117,8 +117,9 @@ NavigationMenuItem.displayName = "NavigationMenuItem";
  * them to a `NavigationMenuLink` to make a plain link match the triggers.
  */
 const navigationMenuTriggerStyle = cva([
-  "group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 font-medium text-sm outline-none transition-[color,background-color,box-shadow]",
-  "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+  "group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 font-medium text-sm transition-[color,background-color,box-shadow]",
+  "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "disabled:pointer-events-none disabled:opacity-50",
   "data-[active]:bg-accent/50 data-[state=open]:bg-accent/50 data-[active]:text-accent-foreground data-[state=open]:text-accent-foreground",
   "data-[state=open]:focus:bg-accent data-[state=open]:hover:bg-accent",
@@ -147,7 +148,7 @@ const NavigationMenuTrigger = React.forwardRef<
       icon={ArrowDown01Icon}
       strokeWidth={2}
       aria-hidden="true"
-      className="relative top-px ms-1 size-3 shrink-0 transition-transform duration-300 group-data-[state=open]/navigation-menu-trigger:rotate-180 motion-reduce:transition-none"
+      className="relative top-px ms-1 size-3 shrink-0 transition-transform duration-200 ease-out group-data-[state=open]/navigation-menu-trigger:rotate-180 motion-reduce:transition-none"
     />
   </NavigationMenuPrimitive.Trigger>
 ));
@@ -159,8 +160,10 @@ export type NavigationMenuContentProps = React.ComponentPropsWithoutRef<
 
 /**
  * The panel of an item. Inside the shared viewport it slides in from the side
- * of the previously open panel (the `data-motion` attribute); with
- * `viewport={false}` it is a popover under its own trigger.
+ * of the previously open panel (the `data-motion` attribute), mirrored in
+ * right-to-left layouts; with `viewport={false}` it is a popover under its
+ * own trigger. With reduced motion panels cross-fade without sliding or
+ * scaling.
  */
 const NavigationMenuContent = React.forwardRef<
   React.ComponentRef<typeof NavigationMenuPrimitive.Content>,
@@ -171,15 +174,15 @@ const NavigationMenuContent = React.forwardRef<
     data-slot="navigation-menu-content"
     className={cn(
       "start-0 top-0 w-full p-2 md:absolute md:w-auto",
-      "data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out",
+      "ease-out data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out",
       "data-[motion^=from-]:fade-in-0 data-[motion^=to-]:fade-out-0",
-      "data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52",
-      "motion-reduce:data-[motion]:animate-none",
+      "motion-safe:data-[motion=from-end]:slide-in-from-end-8 motion-safe:data-[motion=from-start]:slide-in-from-start-8 motion-safe:data-[motion=to-end]:slide-out-to-end-8 motion-safe:data-[motion=to-start]:slide-out-to-start-8",
       // Without the shared viewport each panel is its own floating surface.
       "group-data-[viewport=false]/navigation-menu:absolute group-data-[viewport=false]/navigation-menu:top-full group-data-[viewport=false]/navigation-menu:z-50 group-data-[viewport=false]/navigation-menu:mt-1.5 group-data-[viewport=false]/navigation-menu:w-auto group-data-[viewport=false]/navigation-menu:overflow-hidden group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:border group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow-md",
       "group-data-[viewport=false]/navigation-menu:data-[state=closed]:animate-out group-data-[viewport=false]/navigation-menu:data-[state=open]:animate-in",
       "group-data-[viewport=false]/navigation-menu:data-[state=closed]:fade-out-0 group-data-[viewport=false]/navigation-menu:data-[state=open]:fade-in-0",
-      "group-data-[viewport=false]/navigation-menu:data-[state=closed]:zoom-out-95 group-data-[viewport=false]/navigation-menu:data-[state=open]:zoom-in-95",
+      "motion-safe:group-data-[viewport=false]/navigation-menu:data-[state=closed]:zoom-out-96 motion-safe:group-data-[viewport=false]/navigation-menu:data-[state=open]:zoom-in-96",
+      "group-data-[viewport=false]/navigation-menu:origin-top",
       className
     )}
     {...props}
@@ -204,8 +207,9 @@ const NavigationMenuLink = React.forwardRef<
     ref={ref}
     data-slot="navigation-menu-link"
     className={cn(
-      "flex flex-col gap-1 rounded-sm p-2 text-sm outline-none transition-[color,background-color,box-shadow]",
-      "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "flex flex-col gap-1 rounded-sm p-2 text-sm transition-[color,background-color,box-shadow]",
+      "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
       "data-[active]:bg-accent/50 data-[active]:text-accent-foreground data-[active]:focus:bg-accent data-[active]:hover:bg-accent",
       "[&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
       className
@@ -235,7 +239,7 @@ const NavigationMenuIndicator = React.forwardRef<
       "top-full z-1 flex h-1.5 items-end justify-center overflow-hidden transition-[width,transform] duration-200",
       "data-[state=hidden]:animate-out data-[state=visible]:animate-in",
       "data-[state=hidden]:fade-out-0 data-[state=visible]:fade-in-0",
-      "motion-reduce:transition-none motion-reduce:data-[state]:animate-none",
+      "motion-reduce:transition-none",
       className
     )}
     {...props}

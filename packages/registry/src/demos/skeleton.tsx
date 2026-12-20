@@ -91,7 +91,7 @@ function SkeletonLoadedDemo() {
             </span>
             <div className="grid min-w-0 flex-1 gap-1">
               <p className="truncate font-medium text-sm leading-none">Ada Lovelace</p>
-              <p className="truncate text-muted-foreground text-sm">ada@evaui.dev</p>
+              <p className="truncate text-muted-foreground text-sm">ada@evaui.tech</p>
             </div>
             <Badge variant="secondary">Admin</Badge>
           </>

@@ -83,7 +83,7 @@ function formatNumber(value: number | null, precision: number) {
 }
 
 const numberInputVariants = cva(
-  "flex w-full min-w-0 overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,box-shadow] has-[input:focus-visible]:border-ring has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:bg-input/30",
+  "flex w-full min-w-0 overflow-hidden rounded-md border border-input bg-transparent shadow-xs transition-[color,border-color,box-shadow] has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring has-[[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]:focus-visible]:ring-destructive data-[disabled]:pointer-events-none data-[disabled]:opacity-50 dark:bg-input/30",
   {
     variants: {
       size: {
@@ -99,7 +99,7 @@ const numberInputVariants = cva(
 );
 
 const stepButtonClassName =
-  "flex aspect-square h-full shrink-0 touch-manipulation select-none items-center justify-center border-input text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex aspect-square h-full shrink-0 touch-manipulation select-none items-center justify-center border-input text-muted-foreground outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
 
 export interface NumberInputProps
   extends Omit<
@@ -304,7 +304,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           data-slot="number-input-field"
           disabled={disabled}
           readOnly={readOnly}
-          className="h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center text-base tabular-nums outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
+          className="h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center text-base tabular-nums outline-hidden selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
           {...props}
           value={draft ?? formatNumber(value, precision)}
           onChange={(event) => setDraft(event.target.value)}

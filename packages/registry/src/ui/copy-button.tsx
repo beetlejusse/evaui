@@ -5,7 +5,7 @@ import * as React from "react";
 import { type ButtonProps, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Seconds the confirmation stays up. */
+/** Seconds the confirmation stays up. A failure stays twice as long. */
 const HOLD = 2;
 
 type CopyState = "idle" | "copied" | "failed";
@@ -19,7 +19,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, "asChild" | "value" |
   label?: string;
   /** Replaces the visible text for a moment, and is announced. */
   copiedLabel?: string;
-  /** Announced when the browser refuses to copy. */
+  /** Shown and announced when the browser refuses to copy. */
   failedLabel?: string;
   /** Called with the text once it is on the clipboard. */
   onCopy?: (text: string) => void;
@@ -100,8 +100,8 @@ function CopyGlyph({ state }: { state: CopyState }) {
  * which turns into `copiedLabel` for a moment without changing the width.
  * The result is announced politely, and the name of the button never changes.
  * Where the Clipboard API is not available it copies through a hidden text
- * field; if that fails too, the icon turns into a cross and says so. Under
- * reduced motion the icons cross-fade in place.
+ * field; if that fails too, the icon turns into a cross and the text into
+ * `failedLabel`. Under reduced motion the icons cross-fade in place.
  */
 const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
   (
@@ -128,7 +128,7 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     // Every copy is a new object, so copying again starts the wait over.
     React.useEffect(() => {
       if (!result) return;
-      const timer = setTimeout(() => setResult(null), HOLD * 1000);
+      const timer = setTimeout(() => setResult(null), (result.ok ? HOLD : HOLD * 2) * 1000);
       return () => clearTimeout(timer);
     }, [result]);
 
@@ -166,11 +166,15 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
         >
           <CopyGlyph state={state} />
           {iconOnly ? null : (
-            // Both texts share one cell, so the button is as wide as the longer.
+            // The texts share one cell, so the button is as wide as the longer.
+            // The rare failure text takes room only while it shows.
             <span className="grid text-start *:col-start-1 *:row-start-1 *:transition-opacity *:duration-200">
-              <span className={cn(state === "copied" && "opacity-0")}>{children}</span>
+              <span className={cn(state !== "idle" && "opacity-0")}>{children}</span>
               <span aria-hidden="true" className={cn(state !== "copied" && "opacity-0")}>
                 {copiedLabel}
+              </span>
+              <span aria-hidden="true" className={cn(state !== "failed" && "hidden")}>
+                {failedLabel}
               </span>
             </span>
           )}

@@ -75,9 +75,14 @@ const GridBeams = React.forwardRef<HTMLDivElement, GridBeamsProps>(
     >
       {Array.from({ length: beams }, (_, i) => {
         const vertical = i % 3 !== 2;
-        const line = 1 + Math.floor(pick(i, seed) * (vertical ? 26 : 12));
+        const spot = pick(i, seed);
+        const line = 1 + Math.floor(spot * (vertical ? 26 : 12));
         const pace = duration * (0.75 + pick(i + 40, seed) * 0.7);
-        const place: React.CSSProperties = vertical ? { left: line * gap } : { top: line * gap };
+        // Spread the lights over the container at any size, snapped down to a
+        // grid line. Browsers without CSS round() drop the inline value and
+        // fall back to a fixed line through --beam-at.
+        const along = `round(down, ${(6 + spot * 88).toFixed(2)}%, ${gap}px)`;
+        const place: React.CSSProperties = vertical ? { left: along } : { top: along };
         return (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: the beams are a fixed, derived list
@@ -85,14 +90,15 @@ const GridBeams = React.forwardRef<HTMLDivElement, GridBeamsProps>(
             className={cn(
               "absolute block drop-shadow-[0_0_5px_var(--grid-beam)] motion-reduce:hidden",
               vertical
-                ? "top-0 h-full w-px animate-[grid-beams-down_var(--pace)_linear_infinite] bg-[linear-gradient(to_bottom,transparent_55%,var(--grid-beam)_90%,var(--grid-head)_99%,transparent)]"
-                : "left-0 h-px w-full animate-[grid-beams-across_var(--pace)_linear_infinite] bg-[linear-gradient(to_right,transparent_70%,var(--grid-beam)_94%,var(--grid-head)_99%,transparent)]",
+                ? "top-0 left-(--beam-at) h-full w-px animate-[grid-beams-down_var(--pace)_linear_infinite] bg-[linear-gradient(to_bottom,transparent_55%,var(--grid-beam)_90%,var(--grid-head)_99%,transparent)]"
+                : "top-(--beam-at) left-0 h-px w-full animate-[grid-beams-across_var(--pace)_linear_infinite] bg-[linear-gradient(to_right,transparent_70%,var(--grid-beam)_94%,var(--grid-head)_99%,transparent)]",
               pick(i + 80, seed) > 0.6 && "rotate-180",
               paused && "[animation-play-state:paused]"
             )}
             style={
               {
                 ...place,
+                "--beam-at": `${line * gap}px`,
                 "--pace": `${pace.toFixed(2)}s`,
                 animationDelay: `${(-pace * pick(i + 120, seed)).toFixed(2)}s`,
               } as React.CSSProperties

@@ -490,9 +490,9 @@ return (
       },
       {
         name: "calendarProps",
-        type: "Partial<CalendarProps>",
+        type: "DatePickerCalendarProps · DateRangePickerCalendarProps",
         description:
-          "Forwarded to the Calendar: disabled days, captionLayout, startMonth, locale, min/max, numberOfMonths, …",
+          "Forwarded to the Calendar, except the selection props the picker owns (mode, selected, onSelect, required): disabled days, captionLayout, startMonth, locale, min/max, numberOfMonths, …",
       },
       {
         name: "name",
@@ -516,7 +516,7 @@ return (
         name: "...props",
         type: "React.ButtonHTMLAttributes<HTMLButtonElement>",
         description:
-          "Other props, className, and the ref go to the trigger button, which is full width by default.",
+          "Other props, className, and the ref go to the trigger button, which is full width by default. With a visible label, set aria-labelledby to the label id and the trigger id so the label and the value are both announced.",
       },
     ],
     examples: [

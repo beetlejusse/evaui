@@ -79,17 +79,23 @@ const ranges = [
   { value: "month", label: "Month" },
 ];
 
+const sizes = [
+  { size: "sm", name: "small" },
+  { size: "default", name: "default" },
+  { size: "lg", name: "large" },
+] as const;
+
 function ToggleGroupSizesDemo() {
   return (
     <div className="flex flex-col items-center gap-4">
-      {(["sm", "default", "lg"] as const).map((size) => (
+      {sizes.map(({ size, name }) => (
         <ToggleGroup
           key={size}
           type="single"
           variant="outline"
           size={size}
           defaultValue="week"
-          aria-label={`Date range, ${size} size`}
+          aria-label={`Date range (${name})`}
         >
           {ranges.map((range) => (
             <ToggleGroupItem key={range.value} value={range.value} className="px-3">

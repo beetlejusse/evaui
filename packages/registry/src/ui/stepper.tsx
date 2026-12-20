@@ -336,8 +336,8 @@ const StepperTrigger = React.forwardRef<HTMLButtonElement, StepperTriggerProps>(
         data-step={step}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "inline-flex min-w-0 items-center gap-2 rounded-md text-start outline-none transition-[color,box-shadow]",
-          "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "inline-flex min-w-0 items-center gap-2 rounded-md text-start transition-[color,box-shadow]",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
           "data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-3",
           className
