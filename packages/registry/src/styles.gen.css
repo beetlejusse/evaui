@@ -276,12 +276,12 @@
     40% {
       transform: perspective(calc(var(--coverflow-width) * 3.5)) translateX(calc(var(--coverflow-width) * -0.3)) translateZ(calc(var(--coverflow-width) * -0.42)) rotateY(calc(var(--coverflow-rotate) * -1));
       filter: brightness(calc(1 - var(--coverflow-shade)));
-      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
     }
     50% {
       transform: perspective(calc(var(--coverflow-width) * 3.5)) translateX(calc(var(--coverflow-width) * 0)) translateZ(calc(var(--coverflow-width) * 0)) rotateY(0deg);
       filter: brightness(1);
-      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+      animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
     }
     60% {
       transform: perspective(calc(var(--coverflow-width) * 3.5)) translateX(calc(var(--coverflow-width) * 0.3)) translateZ(calc(var(--coverflow-width) * -0.42)) rotateY(var(--coverflow-rotate));

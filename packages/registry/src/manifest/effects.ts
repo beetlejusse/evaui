@@ -609,11 +609,11 @@ export const effectEntries: RegistryEntry[] = [
           "0%": turned(-2.7, -0.9, toLeft, far),
           "40%": {
             ...turned(-0.3, -0.42, toLeft, near),
-            "animation-timing-function": "cubic-bezier(0.45, 0, 0.55, 1)",
+            "animation-timing-function": "cubic-bezier(0.37, 0, 0.63, 1)",
           },
           "50%": {
             ...turned(0, 0, "0deg", "1"),
-            "animation-timing-function": "cubic-bezier(0.45, 0, 0.55, 1)",
+            "animation-timing-function": "cubic-bezier(0.37, 0, 0.63, 1)",
           },
           "60%": turned(0.3, -0.42, toRight, near),
           "100%": turned(2.7, -0.9, toRight, far),

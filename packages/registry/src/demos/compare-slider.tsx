@@ -4,131 +4,44 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { CompareSlider } from "@/components/ui/compare-slider";
+import { cn } from "@/lib/utils";
 
 import type { DemoMap } from "./types";
 
-const day = {
-  skyTop: "oklch(0.72 0.1 235)",
-  skyLow: "oklch(0.93 0.04 85)",
-  orb: "oklch(0.97 0.08 95)",
-  far: "oklch(0.74 0.05 245)",
-  near: "oklch(0.58 0.06 230)",
-  trees: "oklch(0.42 0.07 165)",
-  bank: "oklch(0.5 0.09 145)",
-  lakeTop: "oklch(0.78 0.06 215)",
-  lakeLow: "oklch(0.55 0.08 235)",
-  glint: "oklch(0.96 0.04 90)",
-  wall: "oklch(0.62 0.08 45)",
-  shade: "oklch(0.5 0.07 42)",
-  roof: "oklch(0.36 0.03 260)",
-  glass: "oklch(0.82 0.04 225)",
-  dock: "oklch(0.66 0.06 65)",
-};
+/** Yosemite Valley at dusk. Photo by Bailey Zindel on Unsplash. */
+const valley =
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600&q=80&auto=format&fit=crop";
 
-const night: typeof day = {
-  skyTop: "oklch(0.2 0.05 275)",
-  skyLow: "oklch(0.38 0.08 290)",
-  orb: "oklch(0.95 0.02 95)",
-  far: "oklch(0.31 0.06 282)",
-  near: "oklch(0.25 0.05 278)",
-  trees: "oklch(0.18 0.03 265)",
-  bank: "oklch(0.21 0.03 250)",
-  lakeTop: "oklch(0.32 0.07 285)",
-  lakeLow: "oklch(0.17 0.04 275)",
-  glint: "oklch(0.86 0.04 95)",
-  wall: "oklch(0.27 0.03 40)",
-  shade: "oklch(0.22 0.03 35)",
-  roof: "oklch(0.15 0.02 265)",
-  glass: "oklch(0.86 0.13 80)",
-  dock: "oklch(0.29 0.03 50)",
-};
-
-/** A row of firs: x, height. */
-const firs = Array.from({ length: 34 }, (_, i) => [i * 25 - 10, 34 + ((i * 37) % 29)] as const);
-/** Scattered evenly without lining up: x, y, size. */
-const stars = Array.from(
-  { length: 48 },
-  (_, i) =>
-    [
-      Math.round(((i * 0.754878) % 1) * 800),
-      Math.round(((i * 0.56984) % 1) * 190),
-      0.6 + (i % 3) * 0.45,
-    ] as const
-);
-
-function LakeHouse({ at }: { at: "day" | "night" }) {
-  const c = at === "day" ? day : night;
-  const id = `compare-slider-demo-${at}`;
+function Photo({ graded }: { graded: boolean }) {
   return (
-    <svg
-      viewBox="0 0 800 450"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label={`A wooden house on a lake shore, by ${at}`}
-      className="aspect-video w-full"
-    >
-      <defs>
-        <linearGradient id={`${id}-sky`} x2="0" y2="1">
-          <stop stopColor={c.skyTop} />
-          <stop offset="1" stopColor={c.skyLow} />
-        </linearGradient>
-        <linearGradient id={`${id}-lake`} x2="0" y2="1">
-          <stop stopColor={c.lakeTop} />
-          <stop offset="1" stopColor={c.lakeLow} />
-        </linearGradient>
-      </defs>
-      <rect width="800" height="300" fill={`url(#${id}-sky)`} />
-      {at === "night"
-        ? stars.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill={c.glint} />)
-        : null}
-      {at === "day" ? (
-        <circle cx="590" cy="104" r="38" fill={c.orb} />
-      ) : (
-        <path d="M595.5 66.4A38 38 0 1 1 558.6 125.4 35 35 0 0 0 595.5 66.4Z" fill={c.orb} />
+    <img
+      src={valley}
+      alt={
+        graded
+          ? "A river running through a valley of pines under a pink sky, in color"
+          : "The same valley in black and white"
+      }
+      width={1600}
+      height={900}
+      loading="lazy"
+      decoding="async"
+      className={cn(
+        "aspect-video w-full object-cover",
+        !graded && "brightness-105 contrast-[1.1] grayscale"
       )}
-      <path d="M0 232 92 148l70 52 104-104 118 112 82-60 96 82 92-70 146 116v60H0Z" fill={c.far} />
-      <path d="M0 262 120 196l110 60 126-70 150 72 118-52 176 78v30H0Z" fill={c.near} />
-      <path
-        d={firs.map(([x, h]) => `M${x - 13} 300 ${x} ${300 - h} ${x + 13} 300Z`).join("")}
-        fill={c.trees}
-      />
-      <rect y="298" width="800" height="152" fill={`url(#${id}-lake)`} />
-      <g stroke={c.glint} strokeWidth="3" strokeLinecap="round" opacity="0.75">
-        <path d="M552 318h76M566 334h58M544 350h40M604 350h36M572 368h44M556 388h30M600 388h18M580 410h22" />
-      </g>
-      {/* The near bank, the house, and its dock. */}
-      <path
-        d="M0 450V316c70-20 150-22 236-14 66 6 118 22 148 46-40 14-92 18-128 40-34 22-40 44-44 62Z"
-        fill={c.bank}
-      />
-      <path
-        d="M292 352h180v9H292ZM318 361h7v34h-7ZM380 361h7v30h-7ZM446 361h7v26h-7Z"
-        fill={c.dock}
-      />
-      <path d="M96 222h172v104H96Z" fill={c.wall} />
-      <path d="M96 222h60v104H96Z" fill={c.shade} />
-      <path d="M78 226 172 160l114 66Z" fill={c.roof} />
-      <path d="M232 170h18v36l-18-11Z" fill={c.roof} />
-      <path d="M172 244h34v42h-34ZM216 244h34v42h-34ZM112 244h28v34h-28Z" fill={c.glass} />
-      <path d="M187 244v42M233 244v42M172 264h78M126 244v34" stroke={c.roof} strokeWidth="2.5" />
-      {at === "night" ? (
-        <g stroke={c.glass} strokeWidth="3" strokeLinecap="round" opacity="0.5">
-          <path d="M398 378h44M412 392h22M404 406h16" />
-        </g>
-      ) : null}
-    </svg>
+    />
   );
 }
 
 function CompareSliderDemo() {
   return (
     <CompareSlider
-      aria-label="Time of day"
+      aria-label="Black and white, and color"
       defaultValue={46}
-      before={<LakeHouse at="day" />}
-      after={<LakeHouse at="night" />}
-      beforeLabel="14:00"
-      afterLabel="23:00"
+      before={<Photo graded={false} />}
+      after={<Photo graded />}
+      beforeLabel="Mono"
+      afterLabel="Color"
       className="w-full max-w-3xl"
     />
   );
