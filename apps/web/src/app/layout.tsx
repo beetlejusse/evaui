@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: ["/landing.png"],
+    images: siteConfig.ogImage,
     site: siteConfig.twitterHandle,
     creator: siteConfig.twitterHandle,
   },
