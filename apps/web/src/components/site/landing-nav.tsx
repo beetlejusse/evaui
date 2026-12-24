@@ -42,7 +42,7 @@ const panelLink =
  * morphing surface. Built with the library's own Navigation Menu.
  *
  * - Components: the catalog at a glance, with every category and its count,
- *   plus the sections that open next.
+ *   plus the blocks and templates built from them.
  * - Docs: the five getting-started pages.
  * - Themes: accent swatches that retint the whole site right from the menu.
  */
@@ -59,7 +59,7 @@ export function LandingMenu({
     compact && "px-2.5 text-[0.85rem] 2xl:px-3.5 2xl:text-[0.9rem] [&>svg]:hidden xl:[&>svg]:block"
   );
 
-  const { components } = useSiteSearch();
+  const { components, blocks, templates } = useSiteSearch();
   const { presets, accentId, setAccent } = useAccent();
 
   const categories = useMemo(() => {
@@ -141,11 +141,13 @@ export function LandingMenu({
                     title: "Templates",
                     hint: "Whole pages to start from",
                     href: "/templates",
+                    count: templates.length,
                   },
                   {
                     title: "Blocks",
                     hint: "Page sections, ready to paste",
                     href: "/blocks",
+                    count: blocks.length,
                   },
                 ].map((item) => (
                   <li key={item.href}>
@@ -158,7 +160,9 @@ export function LandingMenu({
                           <span className="block font-medium">{item.title}</span>
                           <span className="block text-muted-foreground text-xs">{item.hint}</span>
                         </span>
-                        <span className="text-muted-foreground text-xs">Soon</span>
+                        <span className="text-muted-foreground text-xs tabular-nums">
+                          {item.count}
+                        </span>
                       </Link>
                     </NavigationMenuLink>
                   </li>

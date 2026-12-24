@@ -25,8 +25,8 @@ interface SearchPaletteProps {
 const pages = [
   { title: "Home", hint: "Landing page", href: "/" },
   { title: "Components", hint: "Browse the catalog", href: "/components" },
-  { title: "Blocks", hint: "Coming soon", href: "/blocks" },
-  { title: "Templates", hint: "Coming soon", href: "/templates" },
+  { title: "Blocks", hint: "Page sections, ready to paste", href: "/blocks" },
+  { title: "Templates", hint: "Whole pages to start from", href: "/templates" },
   { title: "Themes", hint: "Pick an accent and radius", href: "/themes" },
 ];
 
@@ -119,11 +119,11 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
       open={open}
       onOpenChange={onOpenChange}
       title="Search"
-      description="Search components, documentation, and pages."
+      description="Search components, blocks, templates, documentation, and pages."
       contentClassName="sm:max-w-xl rounded-xl"
       filter={rank}
     >
-      <CommandInput placeholder="Search components, docs, pages…" />
+      <CommandInput placeholder="Search components, templates, docs…" />
       <CommandList className="max-h-[min(60dvh,26rem)]">
         <CommandEmpty>No results. Try a component name, like “dialog”.</CommandEmpty>
 
