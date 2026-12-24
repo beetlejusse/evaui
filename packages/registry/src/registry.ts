@@ -16,6 +16,7 @@ import { navigationEntries } from "./manifest/navigation";
 import { overlayEntries } from "./manifest/overlays";
 import { pickerEntries } from "./manifest/pickers";
 import { referenceEntries } from "./manifest/reference";
+import { telemetryEntries } from "./manifest/telemetry";
 import { templateEntries } from "./manifest/templates";
 import { textEntries } from "./manifest/text";
 
@@ -578,6 +579,7 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
   ...backgroundEntries,
   ...aiEntries,
   ...chartEntries,
+  ...telemetryEntries,
   ...blockEntries,
   ...templateEntries,
 ];

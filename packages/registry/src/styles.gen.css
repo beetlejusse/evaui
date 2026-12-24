@@ -543,3 +543,87 @@
     }
   }
 }
+
+/* bar-list */
+@theme inline {
+  @keyframes bar-list-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* podium */
+@theme inline {
+  @keyframes podium-rise {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+}
+
+/* activity-feed */
+@theme inline {
+  @keyframes activity-feed-open {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+}
+
+/* live-indicator */
+@theme inline {
+  @keyframes live-indicator-ring {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+}
+
+/* halo-button */
+@theme inline {
+  @keyframes halo-button-orbit {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+}
+
+/* split-flap */
+@theme inline {
+  @keyframes split-flap-fall {
+    from {
+      transform: rotateX(0deg);
+    }
+    to {
+      transform: rotateX(-90deg);
+    }
+  }
+}
+@theme inline {
+  @keyframes split-flap-land {
+    from {
+      transform: rotateX(90deg);
+    }
+    to {
+      transform: rotateX(0deg);
+    }
+  }
+}
+@theme inline {
+  @keyframes split-flap-hide {
+    to {
+      visibility: hidden;
+    }
+  }
+}
