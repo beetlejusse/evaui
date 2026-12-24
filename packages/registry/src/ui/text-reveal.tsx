@@ -25,24 +25,52 @@ export interface TextRevealProps extends React.HTMLAttributes<HTMLElement> {
   delay?: number;
 }
 
-/** True from the first time the element scrolls into view. */
+/**
+ * True from the first time a quarter of the element is in view, or a quarter
+ * of the screen when the element is taller than that allows.
+ */
 function useSeen(ref: React.RefObject<Element | null>, enabled: boolean) {
   const [seen, setSeen] = React.useState(!enabled);
   React.useEffect(() => {
     const node = ref.current;
-    if (!node || !enabled) return;
+    if (!node || !enabled || seen) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
+        const entry = entries[entries.length - 1];
+        if (!entry?.isIntersecting) return;
+        const screen = entry.rootBounds?.height ?? window.innerHeight;
+        if (entry.intersectionRatio < 0.25 && entry.intersectionRect.height < screen * 0.25) return;
         setSeen(true);
         observer.disconnect();
       },
-      { threshold: 0.25 }
+      { threshold: [0, 0.1, 0.25] }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [ref, enabled]);
+  }, [ref, enabled, seen]);
   return seen;
+}
+
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/** What a reader would call letters, so an accent or an emoji enters whole. */
+function graphemes(text: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(text), (part) => part.segment) : Array.from(text);
+}
+
+/** True while one of the entrance animations inside the host is still to finish. */
+function entering(host: HTMLElement): boolean {
+  return host
+    .getAnimations({ subtree: true })
+    .some(
+      (animation) =>
+        "animationName" in animation &&
+        String(animation.animationName).startsWith("text-reveal-") &&
+        animation.playState !== "finished"
+    );
 }
 
 const timing =
@@ -83,6 +111,10 @@ function plainText(node: React.ReactNode): string {
  * The entrance is CSS, so `trigger="mount"` plays from the first paint with
  * no JavaScript, and the text is simply visible when scripting is off. Under
  * reduced motion the pieces fade in place.
+ *
+ * It plays once. When it is done the pieces drop their animation, so text
+ * that is hidden and shown again (a tab, a collapsed panel, a suspended or
+ * offscreen route) is simply there. Give it a new `key` to play it again.
  */
 const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
   (
@@ -97,6 +129,7 @@ const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
       duration = 0.8,
       stagger = by === "letter" ? 0.025 : 0.06,
       delay = 0,
+      onAnimationEnd,
       ...props
     },
     ref
@@ -104,13 +137,17 @@ const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
     const hostRef = React.useRef<HTMLElement>(null);
     React.useImperativeHandle(ref, () => hostRef.current as HTMLElement);
     const seen = useSeen(hostRef, trigger === "view");
+    const [done, setDone] = React.useState(false);
 
     let index = 0;
     const piece = (text: string, key: string) => {
       const inner = (
         <span
           key={key}
-          className={cn("inline-block whitespace-pre", timing, effectClasses[effect], reduced)}
+          className={cn(
+            "inline-block whitespace-pre",
+            !done && [timing, effectClasses[effect], reduced]
+          )}
           style={{ "--reveal-index": index++ } as React.CSSProperties}
         >
           {text}
@@ -138,7 +175,7 @@ const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
               if (by === "word") return piece(part, key);
               return (
                 <span key={key} className="inline-block whitespace-nowrap">
-                  {Array.from(part).map((letter, i) => piece(letter, `${key}-${i}`))}
+                  {graphemes(part).map((letter, i) => piece(letter, `${key}-${i}`))}
                 </span>
               );
             });
@@ -157,6 +194,10 @@ const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
         data-slot="text-reveal"
         data-state={seen ? "revealed" : "waiting"}
         className={cn("group/text-reveal", className)}
+        onAnimationEnd={(event) => {
+          onAnimationEnd?.(event);
+          if (!done && seen && hostRef.current && !entering(hostRef.current)) setDone(true);
+        }}
         style={
           {
             "--reveal-duration": `${duration}s`,
@@ -169,7 +210,8 @@ const TextReveal = React.forwardRef<HTMLElement, TextRevealProps>(
       >
         {by === "letter" ? (
           <>
-            <span className="sr-only">{plainText(children)}</span>
+            {/* Not selectable: a copy takes the letters on screen, once. */}
+            <span className="select-none sr-only">{plainText(children)}</span>
             <span aria-hidden="true">{pieces}</span>
           </>
         ) : (

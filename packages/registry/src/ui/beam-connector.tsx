@@ -144,8 +144,9 @@ function planRoute(
  *
  * The route is measured in the browser and follows size changes of all three
  * elements. It is decoration, hidden from assistive tech: say in the text how
- * the things relate. The light runs in CSS, stops with `paused`, and is left
- * out under reduced motion, where the line stays.
+ * the things relate. The light runs in CSS, stops with `paused` and while the
+ * connector is off screen, and is left out under reduced motion, where the
+ * line stays.
  */
 const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
   (
@@ -170,6 +171,20 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
     ref
   ) => {
     const [route, setRoute] = React.useState<Route | null>(null);
+    const hostRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => hostRef.current as HTMLDivElement);
+
+    // The light is painted on every frame: hold it while the connector is off screen.
+    const [onScreen, setOnScreen] = React.useState(true);
+    React.useEffect(() => {
+      const node = hostRef.current;
+      if (!node) return;
+      const observer = new IntersectionObserver((entries) => {
+        setOnScreen(entries.at(-1)?.isIntersecting ?? true);
+      });
+      observer.observe(node);
+      return () => observer.disconnect();
+    }, []);
 
     // After every render, because the refs of elements around or after this one
     // are still empty in a layout effect, and because a render may have moved
@@ -214,7 +229,7 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
           // The light fades with distance from its head, so it follows bends without a visible end.
           "absolute top-0 left-0 block size-(--beam-length) bg-[radial-gradient(farthest-side_at_100%_50%,var(--beam-head),var(--beam-color)_14%,transparent)] opacity-0 [offset-anchor:100%_50%]",
           "animate-[beam-connector_var(--beam-duration)_linear_var(--beam-delay)_infinite] motion-reduce:hidden",
-          paused && "[animation-play-state:paused]"
+          (paused || !onScreen) && "[animation-play-state:paused]"
         )}
         style={{ offsetPath: `path("${route.track}")` }}
       />
@@ -222,7 +237,7 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
 
     return (
       <div
-        ref={ref}
+        ref={hostRef}
         aria-hidden="true"
         data-slot="beam-connector"
         className={cn("pointer-events-none absolute inset-0", className)}

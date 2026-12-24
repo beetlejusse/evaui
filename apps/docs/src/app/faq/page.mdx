@@ -1,13 +1,13 @@
 export const metadata = {
   title: "FAQ",
-  description: "Frequently asked questions about the evaui registry.",
+  description: "Frequently asked questions about the EvaUI registry.",
 };
 
 # FAQ
 
-## Is evaui an npm package?
+## Is EvaUI an npm package?
 
-No. evaui is a registry, not a runtime library. There is nothing to add to your `dependencies`.
+No. EvaUI is a registry, not a runtime library. There is nothing to add to your `dependencies`.
 Components are copied into your project as source via the `shadcn` CLI, and from that point they are
 your code.
 
@@ -21,7 +21,8 @@ two never collide.
 ## Do I need shadcn installed first?
 
 You need a shadcn-initialized project: Tailwind v4, a `components.json`, and a `cn` utility. Run
-`bunx shadcn@latest init` if you're starting fresh. See [Installation](/installation).
+`shadcn@latest init` with your package manager's runner if you're starting fresh. See
+[Installation](/installation).
 
 ## How do updates work?
 
@@ -31,14 +32,14 @@ changes.
 
 ## Does it support Tailwind v3?
 
-evaui targets Tailwind v4 with CSS-first configuration and `oklch` color tokens. Tailwind v3 is not
+EvaUI targets Tailwind v4 with CSS-first configuration and `oklch` color tokens. Tailwind v3 is not
 supported.
 
 ## Which package manager should I use?
 
-evaui is developed with [Bun](https://bun.sh) end to end, and the docs use `bunx`. The registry
-itself is package-manager agnostic on the consuming side — the CLI writes files, it doesn't dictate
-your toolchain.
+Any of them. EvaUI is developed with [Bun](https://bun.sh), so the docs default to `bunx`, and every
+command block has npm, pnpm, and yarn tabs too. The CLI only writes files; it doesn't dictate your
+toolchain.
 
 ## Is it accessible?
 

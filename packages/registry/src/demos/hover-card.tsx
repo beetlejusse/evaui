@@ -5,27 +5,29 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 const linkClasses =
-  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "rounded-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function HoverCardDemo() {
   return (
     <HoverCard>
-      <HoverCardTrigger href="#ada-lovelace" className={linkClasses}>
-        @ada
+      <HoverCardTrigger href="#maya-chen" className={linkClasses}>
+        @maya
       </HoverCardTrigger>
       <HoverCardContent className="w-80">
         <div className="flex gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground text-sm"
-          >
-            AL
-          </span>
+          <img
+            src={people.maya.avatar}
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-full bg-muted object-cover"
+          />
           <div className="grid gap-1">
-            <p className="font-semibold text-sm leading-none">Ada Lovelace</p>
+            <p className="font-semibold text-sm leading-none">{people.maya.name}</p>
             <p className="text-muted-foreground text-sm">
               Maintainer of evaui. Writes about accessible components and design tokens.
             </p>
@@ -61,7 +63,7 @@ function HoverCardInlineDemo() {
             <p className="text-muted-foreground text-sm">
               Keyboard support, focus management, and screen reader behavior for every component.
             </p>
-            <p className="text-muted-foreground text-xs">evaui.dev · 8 min read</p>
+            <p className="text-muted-foreground text-xs">evaui.tech · 8 min read</p>
           </div>
         </HoverCardContent>
       </HoverCard>

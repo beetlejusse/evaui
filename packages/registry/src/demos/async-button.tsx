@@ -20,11 +20,11 @@ function AsyncButtonDemo() {
       <p className="mt-1 text-muted-foreground text-sm">Receipts and renewal notices go here.</p>
       <div className="mt-5 grid gap-2">
         <Label htmlFor="async-button-demo-email">Email</Label>
-        <Input id="async-button-demo-email" type="email" defaultValue="ada@evaui.dev" />
+        <Input id="async-button-demo-email" type="email" defaultValue="ada@evaui.tech" />
       </div>
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-muted-foreground text-xs">Edited by Grace Hopper</p>
-        <AsyncButton onClick={() => wait(1.6)} pendingLabel="Saving" successLabel="Saved">
+        <AsyncButton onClick={() => wait(1.6)} pendingLabel="Saving…" successLabel="Saved">
           Save changes
         </AsyncButton>
       </div>
@@ -34,11 +34,17 @@ function AsyncButtonDemo() {
 
 function AsyncButtonErrorDemo() {
   const attempts = React.useRef(0);
+  const [problem, setProblem] = React.useState("");
 
+  // The button shows that it failed; the action says why, next to it.
   const send = async () => {
+    setProblem("");
     attempts.current += 1;
     await wait(1.4);
-    if (attempts.current % 2 === 1) throw new Error("The mail server did not answer");
+    if (attempts.current % 2 === 1) {
+      setProblem("The mail server did not answer. Nothing was sent, so try again.");
+      throw new Error("The mail server did not answer");
+    }
   };
 
   return (
@@ -48,11 +54,14 @@ function AsyncButtonErrorDemo() {
         <p className="mt-0.5 truncate text-muted-foreground text-sm tabular-nums">
           $2,400.00 to Hedy Lamarr
         </p>
+        <p aria-live="polite" className="text-pretty text-destructive text-xs not-empty:mt-1">
+          {problem}
+        </p>
       </div>
       <AsyncButton
         variant="outline"
         onClick={send}
-        pendingLabel="Sending"
+        pendingLabel="Sending…"
         successLabel="Sent"
         errorLabel="Try again"
         resetAfter={4}
@@ -68,14 +77,14 @@ const states: AsyncButtonState[] = ["idle", "pending", "success", "error"];
 
 function AsyncButtonStatesDemo() {
   return (
-    <div className="grid w-full max-w-lg gap-x-8 gap-y-5 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-center">
+    <div className="grid w-full max-w-lg gap-x-8 gap-y-5 @lg:grid-cols-[auto_1fr_1fr_auto] @lg:items-center">
       {states.map((state) => (
         <React.Fragment key={state}>
-          <p className="font-mono text-muted-foreground text-xs max-sm:mt-2">{state}</p>
+          <p className="font-mono text-muted-foreground text-xs @max-lg:mt-2">{state}</p>
           <div>
             <AsyncButton
               state={state}
-              pendingLabel="Publishing"
+              pendingLabel="Publishing…"
               successLabel="Published"
               errorLabel="Not published"
             >

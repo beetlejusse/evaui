@@ -51,9 +51,10 @@ export type DrawerContentProps = React.ComponentPropsWithoutRef<typeof DrawerPri
  * has an accessible name. Put long content in a child with
  * `overflow-y-auto`: the panel itself must not scroll, and dragging only
  * takes over once that child is scrolled to its edge. Mark regions that
- * should never start a drag with `data-vaul-no-drag`. Vaul animates the
- * slide and the overlay fade itself; with reduced motion the panel appears
- * without sliding.
+ * should never start a drag with `data-vaul-no-drag`, and give scrolling
+ * children `overscroll-contain` so they never scroll the page behind. Vaul
+ * animates the slide and the overlay fade itself; with reduced motion the
+ * panel fades in and out instead of sliding.
  */
 const DrawerContent = React.forwardRef<
   React.ComponentRef<typeof DrawerPrimitive.Content>,
@@ -65,7 +66,8 @@ const DrawerContent = React.forwardRef<
       ref={ref}
       data-slot="drawer-content"
       className={cn(
-        "group/drawer-content fixed z-50 flex h-auto flex-col bg-background outline-hidden motion-reduce:animate-none!",
+        "group/drawer-content fixed z-50 flex h-auto flex-col bg-background outline-hidden",
+        "motion-reduce:data-[state=closed]:animate-out! motion-reduce:data-[state=open]:animate-in! motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0",
         "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:max-h-[80dvh] data-[vaul-drawer-direction=bottom]:rounded-t-lg data-[vaul-drawer-direction=bottom]:border-t",
         "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:max-h-[80dvh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b",
         "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-lg data-[vaul-drawer-direction=right]:border-l sm:data-[vaul-drawer-direction=right]:max-w-sm",
@@ -124,7 +126,7 @@ const DrawerTitle = React.forwardRef<
   <DrawerPrimitive.Title
     ref={ref}
     data-slot="drawer-title"
-    className={cn("font-semibold text-foreground", className)}
+    className={cn("text-balance font-semibold text-foreground", className)}
     {...props}
   />
 ));

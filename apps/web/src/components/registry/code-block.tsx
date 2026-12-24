@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
-import { ArrowUpRight } from "@/components/icons";
+import { ChevronDown } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
@@ -16,7 +16,7 @@ interface CodeBlockProps {
   filename?: string;
   className?: string;
   /**
-   * Collapse long snippets to a short preview with an "Expand Snippet" button.
+   * Collapse long snippets to a short preview with an "Expand snippet" button.
    * No-op when the code is already short.
    */
   collapsible?: boolean;
@@ -41,24 +41,37 @@ export function CodeBlock({
   const canCollapse = collapsible && isLong;
   const [expanded, setExpanded] = useState(false);
   const collapsed = canCollapse && !expanded;
+  const name = filename ?? language;
+  const regionId = useId();
 
   return (
     <figure
       className={cn(
-        "code-surface group relative my-4 overflow-hidden rounded-xl border border-border bg-[#16161c] text-[oklch(0.92_0_0)]",
+        "code-surface group relative my-4 overflow-hidden rounded-xl border border-border bg-code text-code-foreground",
         className
       )}
     >
       <figcaption className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-        <span className="font-mono text-xs text-white/50">{filename ?? language}</span>
+        <span className="font-mono text-xs text-white/60">{name}</span>
         <CopyButton
           value={code}
+          label={`Copy ${name} code`}
           className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
         />
       </figcaption>
 
       <div className="relative">
-        <div className={cn("overflow-x-auto", collapsed && "max-h-80 overflow-hidden")}>
+        {/* Focusable so the keyboard can scroll long lines; out of the tab order while collapsed. */}
+        <div
+          id={regionId}
+          role="region"
+          aria-label={`${name} source`}
+          tabIndex={collapsed ? -1 : 0}
+          className={cn(
+            "overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            collapsed && "max-h-80 overflow-hidden"
+          )}
+        >
           {html ? (
             <div
               className="py-4 text-[0.8125rem] leading-relaxed"
@@ -77,18 +90,23 @@ export function CodeBlock({
             className={cn(
               "flex justify-center",
               collapsed
-                ? "-mt-20 pointer-events-none relative bg-linear-to-t from-[#16161c] via-[#16161c]/90 to-transparent pt-14 pb-5"
+                ? "-mt-20 pointer-events-none relative bg-linear-to-t from-code via-code/90 to-transparent pt-14 pb-5"
                 : "border-white/10 border-t py-3"
             )}
           >
             <button
               type="button"
+              aria-expanded={!collapsed}
+              aria-controls={regionId}
               onClick={() => setExpanded((v) => !v)}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-1.5 font-medium text-sm text-white/80 backdrop-blur transition-colors hover:bg-white/10 hover:text-white"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-1.5 font-medium text-sm text-white/80 backdrop-blur transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {collapsed ? "Expand Snippet" : "Collapse"}
-              <ArrowUpRight
-                className={cn("size-3.5 transition-transform", collapsed ? "rotate-90" : "-rotate-90")}
+              {collapsed ? "Expand snippet" : "Collapse snippet"}
+              <ChevronDown
+                className={cn(
+                  "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
+                  !collapsed && "rotate-180"
+                )}
               />
             </button>
           </div>

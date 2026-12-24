@@ -19,6 +19,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Orbit, OrbitItem, OrbitRing } from "@/components/ui/orbit";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 const inner = [
@@ -40,7 +41,7 @@ const tile = "grid place-items-center rounded-xl border bg-card text-foreground 
 
 function OrbitDemo() {
   return (
-    <div className="grid w-full max-w-3xl items-center gap-10 md:grid-cols-2">
+    <div className="grid w-full max-w-3xl items-center gap-10 @2xl:grid-cols-2">
       <div>
         <h3 className="max-w-sm text-balance font-display font-semibold text-4xl leading-[1.05] tracking-tight">
           Everything you already use, in one place
@@ -56,7 +57,12 @@ function OrbitDemo() {
         <OrbitRing radius="min(5.75rem, 25cqi)" duration={26}>
           {inner.map((item) => (
             <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon icon={item.icon} strokeWidth={1.8} className="size-5" />
+              <HugeiconsIcon
+                icon={item.icon}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="size-5"
+              />
               <span className="sr-only">{item.label}</span>
             </OrbitItem>
           ))}
@@ -64,7 +70,12 @@ function OrbitDemo() {
         <OrbitRing radius="min(10rem, 43cqi)" duration={44} reverse angle={18}>
           {outer.map((item) => (
             <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon icon={item.icon} strokeWidth={1.8} className="size-5" />
+              <HugeiconsIcon
+                icon={item.icon}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="size-5"
+              />
               <span className="sr-only">{item.label}</span>
             </OrbitItem>
           ))}
@@ -74,7 +85,15 @@ function OrbitDemo() {
   );
 }
 
-const reviewers = ["AL", "GH", "HL", "KJ", "DV", "MH", "MJ"];
+const reviewers = [
+  people.maya,
+  people.daniel,
+  people.priya,
+  people.amara,
+  people.lucas,
+  people.elena,
+  people.jonas,
+];
 
 function OrbitPausedDemo() {
   const [paused, setPaused] = React.useState(false);
@@ -86,22 +105,24 @@ function OrbitPausedDemo() {
           <span className="text-muted-foreground text-sm">reading now</span>
         </p>
         <OrbitRing radius={104} duration={36} path={false}>
-          {reviewers.map((name, index) => (
+          {reviewers.map((person) => (
             <OrbitItem
-              key={name}
-              className="grid size-10 place-items-center rounded-full font-medium text-xs ring-4 ring-background"
-              style={{
-                color: `var(--chart-${(index % 5) + 1})`,
-                backgroundColor: `color-mix(in oklab, var(--chart-${(index % 5) + 1}) 18%, var(--card))`,
-              }}
+              key={person.name}
+              className="size-10 overflow-hidden rounded-full bg-muted ring-4 ring-background"
             >
-              {name}
+              <img
+                src={person.avatar}
+                alt=""
+                width={40}
+                height={40}
+                className="size-full object-cover"
+              />
             </OrbitItem>
           ))}
         </OrbitRing>
       </Orbit>
       <Button variant="outline" size="sm" onClick={() => setPaused((value) => !value)}>
-        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} aria-hidden="true" />
         {paused ? "Play" : "Pause"}
       </Button>
     </div>

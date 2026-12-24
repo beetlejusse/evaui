@@ -66,7 +66,14 @@ function PopoverCloseDemo() {
         <form className="grid gap-3" onSubmit={(event) => event.preventDefault()}>
           <div className="grid gap-2">
             <Label htmlFor="popover-demo-invite">Email</Label>
-            <Input id="popover-demo-invite" type="email" placeholder="grace@evaui.dev" />
+            <Input
+              id="popover-demo-invite"
+              type="email"
+              name="email"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="grace@evaui.tech"
+            />
           </div>
           <div className="flex justify-end gap-2">
             <PopoverClose asChild>

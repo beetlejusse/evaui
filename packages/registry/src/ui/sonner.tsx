@@ -17,7 +17,9 @@ export type ToasterProps = React.ComponentPropsWithoutRef<typeof Sonner>;
 
 type ToastClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
 
-const focusRing = "focus-visible:ring-[3px]! focus-visible:ring-ring/50";
+/** A solid ring with a gap in the color of the surface it sits on. */
+const focusRing =
+  "focus-visible:outline-hidden focus-visible:ring-2! focus-visible:ring-ring focus-visible:ring-offset-2";
 
 /**
  * Token classes for the parts Sonner colors without a CSS variable: the
@@ -29,13 +31,29 @@ const focusRing = "focus-visible:ring-[3px]! focus-visible:ring-ring/50";
 function themedClassNames(overrides: ToastClassNames = {}): ToastClassNames {
   return {
     ...overrides,
-    toast: cn("data-[styled=true]:shadow-lg!", focusRing, overrides.toast),
+    toast: cn(
+      "data-[styled=true]:shadow-lg!",
+      focusRing,
+      "focus-visible:ring-offset-background",
+      overrides.toast
+    ),
     description: cn("text-muted-foreground!", overrides.description),
-    actionButton: cn("bg-primary! text-primary-foreground!", focusRing, overrides.actionButton),
-    cancelButton: cn("bg-secondary! text-secondary-foreground!", focusRing, overrides.cancelButton),
+    actionButton: cn(
+      "bg-primary! text-primary-foreground!",
+      focusRing,
+      "focus-visible:ring-offset-popover",
+      overrides.actionButton
+    ),
+    cancelButton: cn(
+      "bg-secondary! text-secondary-foreground!",
+      focusRing,
+      "focus-visible:ring-offset-popover",
+      overrides.cancelButton
+    ),
     closeButton: cn(
       "hover:border-border! hover:bg-accent! hover:text-accent-foreground!",
       focusRing,
+      "focus-visible:ring-offset-popover",
       overrides.closeButton
     ),
   };

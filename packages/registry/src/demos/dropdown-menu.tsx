@@ -49,6 +49,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 function DropdownMenuDemo() {
@@ -56,13 +57,14 @@ function DropdownMenuDemo() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <span
-            aria-hidden="true"
-            className="flex size-6 items-center justify-center rounded-full bg-primary font-medium text-[0.625rem] text-primary-foreground"
-          >
-            AL
-          </span>
-          Ada Lovelace
+          <img
+            src={people.maya.avatar}
+            alt=""
+            width={24}
+            height={24}
+            className="size-6 rounded-full bg-muted object-cover"
+          />
+          {people.maya.name}
           <HugeiconsIcon
             icon={ArrowDown01Icon}
             strokeWidth={2}
@@ -73,8 +75,8 @@ function DropdownMenuDemo() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
         <DropdownMenuLabel className="grid gap-1 font-normal">
-          <span className="font-medium leading-none">Ada Lovelace</span>
-          <span className="text-muted-foreground text-xs leading-none">ada@evaui.dev</span>
+          <span className="font-medium leading-none">{people.maya.name}</span>
+          <span className="text-muted-foreground text-xs leading-none">{people.maya.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -178,6 +180,7 @@ function DropdownMenuActionsDemo() {
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const undoRef = React.useRef<HTMLButtonElement>(null);
   const wasDeleted = React.useRef(false);
+  const deletedMessageId = React.useId();
 
   // Undo swaps the row back in: move focus to it instead of losing it.
   React.useEffect(() => {
@@ -189,8 +192,16 @@ function DropdownMenuActionsDemo() {
     <div className="w-full max-w-sm">
       {deleted ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed p-3 ps-4">
-          <p className="text-muted-foreground text-sm">Q3-roadmap.pdf was deleted.</p>
-          <Button ref={undoRef} variant="ghost" size="sm" onClick={() => setDeleted(false)}>
+          <p id={deletedMessageId} className="text-muted-foreground text-sm">
+            Q3-roadmap.pdf was deleted.
+          </p>
+          <Button
+            ref={undoRef}
+            variant="ghost"
+            size="sm"
+            aria-describedby={deletedMessageId}
+            onClick={() => setDeleted(false)}
+          >
             Undo
           </Button>
         </div>

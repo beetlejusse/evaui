@@ -33,11 +33,22 @@ function DialogDemo() {
           <div className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="dialog-demo-name">Name</Label>
-              <Input id="dialog-demo-name" name="name" defaultValue="Ada Lovelace" />
+              <Input
+                id="dialog-demo-name"
+                name="name"
+                autoComplete="name"
+                defaultValue="Ada Lovelace"
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="dialog-demo-username">Username</Label>
-              <Input id="dialog-demo-username" name="username" defaultValue="@ada" />
+              <Input
+                id="dialog-demo-username"
+                name="username"
+                autoComplete="username"
+                spellCheck={false}
+                defaultValue="@ada"
+              />
             </div>
           </div>
           <DialogFooter>
@@ -106,7 +117,7 @@ function DialogNoCloseDemo() {
           </Label>
           <Input
             id="dialog-demo-link"
-            defaultValue="https://evaui.dev/components/dialog"
+            defaultValue="https://evaui.tech/components/dialog"
             readOnly
           />
         </div>

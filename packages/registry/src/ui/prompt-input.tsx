@@ -133,7 +133,7 @@ const PromptInput = React.forwardRef<HTMLFormElement, PromptInputProps>(
           data-disabled={disabled ? "" : undefined}
           className={cn(
             "w-full min-w-0 cursor-text rounded-2xl border border-input bg-card p-2 text-card-foreground shadow-sm transition-[border-color,box-shadow]",
-            "has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-[3px] has-[textarea:focus-visible]:ring-ring/50",
+            "has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-ring",
             "data-[disabled]:cursor-not-allowed data-[disabled]:bg-muted/50 data-[disabled]:shadow-none",
             className
           )}
@@ -234,7 +234,7 @@ const PromptInputTextarea = React.forwardRef<HTMLTextAreaElement, PromptInputTex
         aria-label={props.id || props["aria-labelledby"] ? undefined : "Message"}
         enterKeyHint={submitOnEnter ? "send" : "enter"}
         className={cn(
-          "field-sizing-content block w-full min-w-0 resize-none scroll-py-1.5 overflow-y-auto overscroll-contain bg-transparent px-2 py-1.5 text-base leading-6 outline-none md:text-sm md:leading-6",
+          "field-sizing-content block w-full min-w-0 resize-none scroll-py-1.5 overflow-y-auto overscroll-contain bg-transparent px-2 py-1.5 text-base leading-6 outline-hidden md:text-sm md:leading-6",
           "min-h-[calc(var(--prompt-min-rows)*1lh+0.75rem)] max-h-[calc(var(--prompt-max-rows)*1lh+0.75rem)]",
           // Lines that scroll past the edges fade inside the padding.
           "[mask-image:linear-gradient(transparent,black_0.5rem,black_calc(100%-0.5rem),transparent)]",
@@ -328,8 +328,11 @@ const PromptInputSubmit = React.forwardRef<HTMLButtonElement, PromptInputSubmitP
     const { status, canSubmit, onStop } = usePromptInput();
     const busy = status !== "idle";
     const inert = busy ? !onStop : !canSubmit;
+    // The two glyphs cross-fade. Under reduced motion they only fade.
     const glyph =
-      "absolute inset-0 grid place-items-center transition-[opacity,scale] duration-200 ease-out motion-reduce:transition-opacity";
+      "absolute inset-0 grid place-items-center transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
+    const hidden =
+      "scale-[0.25] opacity-0 blur-[4px] motion-reduce:scale-100 motion-reduce:blur-none";
 
     return (
       <Button
@@ -356,10 +359,10 @@ const PromptInputSubmit = React.forwardRef<HTMLButtonElement, PromptInputSubmitP
         }}
         {...props}
       >
-        <span aria-hidden="true" className={cn(glyph, busy && "scale-50 opacity-0")}>
+        <span aria-hidden="true" className={cn(glyph, busy && hidden)}>
           {children ?? <HugeiconsIcon icon={ArrowUp02Icon} strokeWidth={2.5} />}
         </span>
-        <span aria-hidden="true" className={cn(glyph, !busy && "scale-50 opacity-0")}>
+        <span aria-hidden="true" className={cn(glyph, !busy && hidden)}>
           <span className="size-2.5 rounded-[3px] bg-current" />
         </span>
         <span
@@ -422,14 +425,16 @@ const PromptInputAttachment = React.forwardRef<HTMLLIElement, PromptInputAttachm
           {media ?? <HugeiconsIcon icon={File01Icon} strokeWidth={2} />}
         </span>
         <span className={cn("grid min-w-0 flex-1 leading-tight", !onRemove && "pe-1.5")}>
-          <span className="truncate font-medium text-sm">{name}</span>
+          <span title={name} className="truncate font-medium text-sm">
+            {name}
+          </span>
           {meta ? <span className="truncate text-muted-foreground text-xs">{meta}</span> : null}
         </span>
         {onRemove ? (
           <button
             type="button"
             aria-label={`Remove ${name}`}
-            className="grid size-6 shrink-0 place-items-center self-start rounded-full text-muted-foreground outline-none transition-[color,background-color,box-shadow] hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+            className="grid size-6 shrink-0 place-items-center self-start rounded-full text-muted-foreground transition-[color,background-color] hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
             onClick={() => {
               onRemove();
               textareaRef.current?.focus();

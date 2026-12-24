@@ -31,7 +31,7 @@ const steps: {
   },
   {
     title: "Add a component",
-    body: "The CLI fetches the source, installs the packages it imports, and pulls in any evaui components it builds on.",
+    body: "The CLI fetches the source, installs the packages it imports, and pulls in any EvaUI components it builds on.",
     filename: "terminal",
     language: "bash",
     code: installCommand("dialog", "bun"),
@@ -73,13 +73,13 @@ export async function HowItWorksSection() {
 
   return (
     <section id="how-it-works" className="relative w-full px-2 sm:px-3">
-      <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card px-5 py-20 sm:px-8 md:px-12 md:py-28">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-20 sm:px-8 md:px-12 md:py-28">
         <div className="pointer-events-none absolute inset-0 bg-grid mask-fade-radial opacity-70" />
         <div className="pointer-events-none absolute -right-32 bottom-0 size-[26rem] rounded-full bg-primary/10 blur-[130px]" />
 
         <div className="relative z-10 mx-auto max-w-7xl">
           <div className="mb-6 max-w-2xl">
-            <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand text-xs uppercase tracking-[0.3em]">
+            <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
               <span className="h-px w-8 bg-brand" />
               How it works / 02
             </span>
@@ -101,7 +101,7 @@ export async function HowItWorksSection() {
                   <div className="flex gap-6">
                     <span
                       aria-hidden
-                      className="pt-1.5 font-mono text-brand text-xs tabular-nums tracking-[0.14em]"
+                      className="pt-1.5 font-mono text-brand-text text-xs tabular-nums tracking-[0.14em]"
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -109,7 +109,7 @@ export async function HowItWorksSection() {
                       <h3 className="font-display font-semibold text-2xl tracking-tight sm:text-3xl">
                         {step.title}
                       </h3>
-                      <p className="mt-3 max-w-md text-base text-muted-foreground leading-relaxed">
+                      <p className="mt-3 max-w-md text-pretty text-base text-muted-foreground leading-relaxed">
                         {step.body}
                       </p>
                     </div>
@@ -127,13 +127,18 @@ export async function HowItWorksSection() {
           </ol>
 
           <div className="mt-4 flex flex-col items-stretch gap-3 border-border/70 border-t pt-10 sm:flex-row sm:items-center">
-            <Button size="lg" asChild>
-              <Link href={docsHref("/installation")} className="inline-flex items-center gap-2">
-                Read the installation guide
-                <ArrowUpRight size={16} />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Link
+              href={docsHref("/installation")}
+              className="group/cta relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 font-medium text-background text-sm transition-colors duration-300 hover:text-brand-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-0 origin-bottom scale-y-0 rounded-full bg-brand transition-transform duration-300 ease-out group-hover/cta:scale-y-100"
+              />
+              <span className="relative">Read the installation guide</span>
+              <ArrowUpRight className="relative size-4 transition-transform duration-300 ease-out group-hover/cta:rotate-45" />
+            </Link>
+            <Button size="lg" variant="outline" className="h-11 rounded-full" asChild>
               <Link href={docsHref("/theming")}>Theming</Link>
             </Button>
           </div>

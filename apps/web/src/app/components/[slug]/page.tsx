@@ -12,7 +12,6 @@ import { PropsTable } from "@/components/registry/props-table";
 import { RegistryDemo } from "@/components/registry/registry-demo";
 import { docsHref } from "@/config/site";
 import { highlight } from "@/lib/highlight";
-import { installCommand } from "@/lib/install";
 import { getPrimarySource, toJavaScript } from "@/lib/registry";
 
 interface PageProps {
@@ -114,10 +113,11 @@ export default async function ComponentPage({ params }: PageProps) {
         <SectionHeading>Installation</SectionHeading>
         {(deps.length > 0 || registryDeps.length > 0) && (
           <div className="mb-5 flex flex-wrap items-center gap-2 text-xs">
+            <span className="me-1 text-muted-foreground text-sm">The CLI also adds:</span>
             {registryDeps.map((dep) => (
               <span
                 key={dep}
-                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-primary"
+                className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-brand-text"
               >
                 {dep}
               </span>
@@ -140,7 +140,7 @@ export default async function ComponentPage({ params }: PageProps) {
             href={docsHref("/installation")}
             className="text-foreground underline underline-offset-4"
           >
-            Setup guide
+            Installation guide
           </Link>
         </p>
       </section>
@@ -167,19 +167,16 @@ export default async function ComponentPage({ params }: PageProps) {
     <>
       <header className="border-border/60 border-b pb-8">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-primary capitalize">
+          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-brand-text capitalize">
             {entry.category}
-          </span>
-          <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-muted-foreground">
-            {item.type}
           </span>
         </div>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="max-w-3xl">
-            <h1 className="font-bold font-display text-4xl tracking-[-0.03em] sm:text-[2.75rem]">
+            <h1 className="text-balance font-bold font-display text-4xl tracking-[-0.03em] sm:text-[2.75rem]">
               {item.title}
             </h1>
-            <p className="mt-3 text-base text-muted-foreground leading-relaxed sm:text-lg">
+            <p className="mt-3 text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
               {item.description}
             </p>
           </div>
@@ -187,11 +184,7 @@ export default async function ComponentPage({ params }: PageProps) {
       </header>
 
       <div className="mt-8">
-        <ComponentView
-          preview={previewPane}
-          code={codePane}
-          copyValue={installCommand(item.name, "bun")}
-        />
+        <ComponentView preview={previewPane} code={codePane} installName={item.name} />
       </div>
     </>
   );

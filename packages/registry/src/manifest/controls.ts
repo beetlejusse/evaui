@@ -72,6 +72,13 @@ export const controlEntries: RegistryEntry[] = [
         description: "DockItem: mark it as open or current with a dot, and for assistive tech.",
       },
       {
+        name: "disabled",
+        type: "boolean",
+        default: "false",
+        description:
+          "DockItem: dim a button and leave it out of the arrow-key order. Links cannot be disabled.",
+      },
+      {
         name: "asChild",
         type: "boolean",
         default: "false",
@@ -274,12 +281,17 @@ export const controlEntries: RegistryEntry[] = [
         name: "scroll-progress-ring",
         title: "Around a back-to-top button",
         description: "Children sit in the middle of the ring and stay interactive.",
-        code: `const list = React.useRef<HTMLDivElement>(null);
+        code: `const list = React.useRef<HTMLElement>(null);
 
 <div className="relative">
-  <div ref={list} tabIndex={0} className="h-80 overflow-y-auto motion-safe:scroll-smooth">
+  <section
+    ref={list}
+    tabIndex={0}
+    aria-label="Changelog"
+    className="h-80 overflow-y-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-safe:scroll-smooth"
+  >
     {releases}
-  </div>
+  </section>
   <ScrollProgress variant="ring" target={list} className="absolute end-4 bottom-4 bg-background">
     <Button
       variant="ghost"
@@ -368,7 +380,7 @@ export const controlEntries: RegistryEntry[] = [
         name: "theme-toggle-next-themes",
         title: "With next-themes",
         description:
-          "Pass the resolved theme and the setter. No mounted check is needed: until the theme is known, the icon follows the class that next-themes puts on the page.",
+          "Pass the resolved theme and the setter. No mounted check is needed: until the theme is known, the icon follows the class that next-themes puts on the page. Give the ThemeProvider disableTransitionOnChange so every color switches at once; on its own the toggle does that itself.",
         code: `"use client";
 
 import { useTheme } from "next-themes";
@@ -429,7 +441,8 @@ export function HeaderThemeToggle() {
         name: "successLabel / errorLabel",
         type: "ReactNode",
         default: '"Done" / "Failed"',
-        description: "Label once the promise resolves or rejects. Also what is announced.",
+        description:
+          "Label once the promise resolves or rejects, and what the status region beside the button announces. The accessible name stays the button's own label.",
       },
       {
         name: "resetAfter",
@@ -457,16 +470,23 @@ export function HeaderThemeToggle() {
         name: "async-button-error",
         title: "When it fails",
         description:
-          "Throw inside the action to reach the error state. Here the first try fails and the second one works.",
-        code: `async function send() {
+          "Throw inside the action to reach the error state, and say what went wrong next to the button, since its label has room for a word or two. Here the first try fails and the second one works.",
+        code: `const [problem, setProblem] = React.useState("");
+
+async function send() {
+  setProblem("");
   const response = await fetch("/api/invoices/1042/send", { method: "POST" });
-  if (!response.ok) throw new Error("The mail server did not answer");
+  if (!response.ok) {
+    setProblem("The mail server did not answer. Nothing was sent, so try again.");
+    throw new Error("The mail server did not answer");
+  }
 }
 
+<p aria-live="polite" className="text-destructive text-xs">{problem}</p>
 <AsyncButton
   variant="outline"
   onClick={send}
-  pendingLabel="Sending"
+  pendingLabel="Sending…"
   successLabel="Sent"
   errorLabel="Try again"
   resetAfter={4}
@@ -485,7 +505,7 @@ export function HeaderThemeToggle() {
 <AsyncButton
   state={publish.status}
   onClick={() => publish.mutate()}
-  pendingLabel="Publishing"
+  pendingLabel="Publishing…"
   successLabel="Published"
   errorLabel="Not published"
 >
@@ -529,7 +549,7 @@ export function HeaderThemeToggle() {
         type: "string",
         default: '"Copied" / "Could not copy"',
         description:
-          "What is announced after a click. The first also replaces the visible text for two seconds.",
+          "What is announced after a click. With visible text, each also replaces it for a moment: two seconds after a copy, four after a failure.",
       },
       {
         name: "onCopy",
@@ -643,6 +663,13 @@ export function HeaderThemeToggle() {
         type: "string",
         default: 'the first file / "Files"',
         description: "CodeBlockTabs: the file shown first, and the name of the list of tabs.",
+      },
+      {
+        name: "--code-ground",
+        type: "CSS color",
+        default: "var(--card)",
+        description:
+          "The background of the code, its gutter, and the floating copy button, set through className: [--code-ground:var(--muted)].",
       },
     ],
     examples: [
@@ -772,7 +799,7 @@ const html = await codeToHtml(page, { lang: "html", theme: "vitesse-dark" });
         name: "terminal-prompt",
         title: "Prompt and rich output",
         description: "Set any prompt. Output takes elements, such as a table or a link.",
-        code: `<Terminal title="ssh ada@evaui.dev" prompt="ada@evaui ~">
+        code: `<Terminal title="ssh ada@evaui.tech" prompt="ada@evaui ~">
   <TerminalCommand>deploy status</TerminalCommand>
   <TerminalOutput delay={0.5}>
     <table>{rows}</table>
@@ -872,7 +899,7 @@ const html = await codeToHtml(page, { lang: "html", theme: "vitesse-dark" });
       name: "animated-list",
       title: "Animated List",
       description:
-        "A live feed whose new items slide in and push the rest along, while the oldest fade out at the other end. Pure CSS: add an item to the children and it animates.",
+        "A live feed whose new items slide in and push the rest along, while the oldest fade out at the other end. Pure CSS: add an item to the children and it animates. Under reduced motion items fade in place.",
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes animated-list-ready": {

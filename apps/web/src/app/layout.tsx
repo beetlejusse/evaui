@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { Analytics } from "@vercel/analytics/next";
 
 import { Providers } from "@/components/providers";
 import { SiteChrome } from "@/components/site/site-chrome";
@@ -35,6 +34,13 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  icons: {
+    icon: [
+      { url: "/icon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icon-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
+    ],
+    apple: "/icon-light.png",
+  },
   keywords: [
     "shadcn",
     "registry",
@@ -45,8 +51,8 @@ export const metadata: Metadata = {
     "copy paste components",
     "radix",
   ],
-  authors: [{ name: "evaui" }],
-  creator: "evaui",
+  authors: [{ name: "EvaUI" }],
+  creator: "EvaUI",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -54,12 +60,22 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     siteName: siteConfig.name,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    creator: "@evaui",
+    images: [siteConfig.ogImage],
+    site: siteConfig.twitterHandle,
+    creator: siteConfig.twitterHandle,
   },
   robots: { index: true, follow: true },
 };
@@ -93,7 +109,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </SiteChrome>
         </Providers>
-        <Analytics />
       </body>
     </html>
   );

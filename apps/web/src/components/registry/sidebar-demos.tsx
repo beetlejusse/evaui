@@ -12,20 +12,24 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
-  defaultNavItems,
-  findNavItem,
   Sidebar,
   SidebarProvider,
   SidebarTrigger,
+  defaultNavItems,
+  findNavItem,
 } from "@evaui/registry/ui/sidebar";
 import {
-  defaultSidebarFooterItems,
-  defaultSidebarItems,
   Sidebar as RailSidebar,
   type SidebarRailItem,
+  defaultSidebarFooterItems,
+  defaultSidebarItems,
 } from "@evaui/registry/ui/sidebar-v2";
 
 import { ArrowUpRight, X } from "@/components/icons";
+
+/** A portrait from Unsplash, for the signed-in user. */
+const MAYA_AVATAR =
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces&q=80&auto=format";
 
 /*
  * Sidebar demos. Each sidebar is shown exactly as its original standalone app
@@ -63,14 +67,19 @@ function FullscreenFrame({ title, children }: { title: string; children: ReactNo
     <>
       {/* inline preview: the real demo, blurred, with a single call to action */}
       <div className="relative h-[26rem] w-full overflow-hidden rounded-2xl border border-border sm:h-[30rem]">
-        <div aria-hidden className="pointer-events-none h-full w-full scale-[1.03] select-none blur-[2px]">
+        {/* inert as well as aria-hidden: the blurred copy holds real buttons that must stay out of the tab order. */}
+        <div
+          aria-hidden
+          inert
+          className="pointer-events-none h-full w-full scale-[1.03] select-none blur-[2px]"
+        >
           {children}
         </div>
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/25">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-5 py-2.5 font-medium text-sm shadow-lg backdrop-blur transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-5 py-2.5 font-medium text-sm shadow-lg backdrop-blur transition-colors hover:bg-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Open fullscreen preview
             <ArrowUpRight className="size-4" />
@@ -81,7 +90,12 @@ function FullscreenFrame({ title, children }: { title: string; children: ReactNo
       {/* floating fullscreen modal — detached from every edge */}
       {open && mounted
         ? createPortal(
-            <div role="dialog" aria-modal="true" aria-label={`${title} fullscreen preview`} className="fixed inset-0 z-[100]">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${title} fullscreen preview`}
+              className="fixed inset-0 z-[100]"
+            >
               <button
                 type="button"
                 aria-label="Close preview"
@@ -93,7 +107,7 @@ function FullscreenFrame({ title, children }: { title: string; children: ReactNo
                   type="button"
                   aria-label="Close preview"
                   onClick={close}
-                  className="absolute top-4 right-4 z-50 grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition-colors hover:bg-black/65 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="absolute end-4 top-4 z-50 grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition-colors hover:bg-black/65 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <X className="size-4" />
                 </button>
@@ -129,7 +143,7 @@ function SectionCard({ title }: { title: string }) {
 
 function Sparkline() {
   return (
-    <svg viewBox="0 0 190 76" className="h-[72px] w-[180px] overflow-visible" aria-hidden>
+    <svg viewBox="0 0 190 76" className="h-[72px] w-[180px] overflow-visible" aria-hidden="true">
       <motion.path
         d="M2 60 C 20 60 28 66 42 65 C 56 64 60 42 74 31 C 83 24 90 23 100 21 C 113 18 119 9 132 11 C 145 13 149 30 161 37 C 170 42 180 39 188 35"
         fill="none"
@@ -166,7 +180,7 @@ function OverviewCard() {
               icon={HelpCircleIcon}
               size={16}
               strokeWidth={1.5}
-              className="text-stone-400 dark:text-stone-500"
+              className="text-stone-500 dark:text-stone-400"
             />
           </div>
           <p className="mt-1 font-semibold text-[56px] text-stone-900 leading-none tracking-tight lg:text-[64px] dark:text-stone-50">
@@ -177,7 +191,7 @@ function OverviewCard() {
               <HugeiconsIcon icon={ArrowUp02Icon} size={14} strokeWidth={2.25} />
               36.8%
             </span>
-            <span className="font-medium text-stone-400 dark:text-stone-500">vs last year</span>
+            <span className="font-medium text-stone-500 dark:text-stone-400">vs last year</span>
           </div>
         </div>
         <Sparkline />
@@ -187,17 +201,41 @@ function OverviewCard() {
 }
 
 const activityItems = [
-  { title: "Radiant UI Kit", detail: "New sale", meta: "+$59", time: "2m ago", dot: "bg-emerald-500" },
-  { title: "Mobile Templates", detail: "Draft updated", meta: "", time: "26m ago", dot: "bg-orange-400" },
-  { title: "Analytics Pro", detail: "New comment", meta: "", time: "1h ago", dot: "bg-stone-300 dark:bg-stone-600" },
-  { title: "Icons Pack v2", detail: "Scheduled release", meta: "", time: "3h ago", dot: "bg-stone-300 dark:bg-stone-600" },
+  {
+    title: "Radiant UI Kit",
+    detail: "New sale",
+    meta: "+$59",
+    time: "2m ago",
+    dot: "bg-emerald-500",
+  },
+  {
+    title: "Mobile Templates",
+    detail: "Draft updated",
+    meta: "",
+    time: "26m ago",
+    dot: "bg-orange-400",
+  },
+  {
+    title: "Analytics Pro",
+    detail: "New comment",
+    meta: "",
+    time: "1h ago",
+    dot: "bg-stone-300 dark:bg-stone-600",
+  },
+  {
+    title: "Icons Pack v2",
+    detail: "Scheduled release",
+    meta: "",
+    time: "3h ago",
+    dot: "bg-stone-300 dark:bg-stone-600",
+  },
 ];
 
 function ActivityCard() {
   return (
     <section className={`mt-6 p-6 lg:p-8 ${cardClasses}`}>
       <h2 className="font-semibold text-stone-900 text-xl tracking-tight lg:text-2xl dark:text-stone-100">
-        Product <span className="text-stone-400 dark:text-stone-500">activity</span>
+        Product <span className="text-stone-500 dark:text-stone-400">activity</span>
       </h2>
       <ul className="mt-5 divide-y divide-stone-100 dark:divide-stone-800">
         {activityItems.map((item) => (
@@ -217,7 +255,7 @@ function ActivityCard() {
                 {item.meta}
               </span>
             )}
-            <span className="font-medium text-sm text-stone-400 dark:text-stone-500">
+            <span className="font-medium text-sm text-stone-500 dark:text-stone-400">
               {item.time}
             </span>
           </li>
@@ -240,7 +278,7 @@ export function SidebarAppShell() {
         <Sidebar
           activeId={activeId}
           onSelect={setActiveId}
-          user={{ name: "Ada Lovelace", email: "ada@evaui.dev" }}
+          user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: MAYA_AVATAR }}
         />
         <main className="flex h-full min-w-0 flex-1 flex-col">
           <header className="flex shrink-0 items-center gap-2 px-5 pt-6 lg:px-10 lg:pt-5">
@@ -252,7 +290,7 @@ export function SidebarAppShell() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="truncate font-semibold text-[28px] text-stone-900 tracking-tight lg:text-4xl dark:text-stone-100"
             >
-              {dark} <span className="text-stone-400 dark:text-stone-500">{gray}</span>
+              {dark} <span className="text-stone-500 dark:text-stone-400">{gray}</span>
             </motion.h1>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-16 lg:px-10">
@@ -363,7 +401,13 @@ export function SidebarV2AppShell() {
               </span>
             </>
           )}
-          <span className="ml-auto size-7 rounded-full bg-linear-to-br from-neutral-300 to-neutral-400 dark:from-neutral-600 dark:to-neutral-700" />
+          <img
+            src={MAYA_AVATAR}
+            alt=""
+            width={28}
+            height={28}
+            className="ml-auto size-7 rounded-full bg-neutral-200 object-cover dark:bg-neutral-700"
+          />
         </header>
         <motion.div
           key={`${selection.railId}-${selection.itemId}`}

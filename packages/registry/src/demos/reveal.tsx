@@ -7,6 +7,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealGroup } from "@/components/ui/reveal";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 /** Remounts its children, so an entrance can be watched again. */
@@ -16,7 +17,7 @@ function Replay({ children }: { children: React.ReactNode }) {
     <div className="flex w-full flex-col items-center gap-8">
       <React.Fragment key={run}>{children}</React.Fragment>
       <Button variant="outline" size="sm" onClick={() => setRun((value) => value + 1)}>
-        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} aria-hidden="true" />
         Replay
       </Button>
     </div>
@@ -30,12 +31,12 @@ function RevealDemo() {
   return (
     <Replay>
       <RevealGroup
-        className="grid w-full max-w-3xl gap-3 sm:grid-cols-3"
+        className="grid w-full max-w-3xl gap-3 @lg:grid-cols-3"
         distance={36}
         blur={6}
         stagger={0.09}
       >
-        <div className={`${tile} relative min-h-56 justify-between overflow-hidden sm:col-span-2`}>
+        <div className={`${tile} relative min-h-56 justify-between overflow-hidden @lg:col-span-2`}>
           <div className="relative">
             <p className="text-muted-foreground text-sm">Launch week, day five</p>
             <h3 className="mt-1 max-w-xs font-display font-semibold text-3xl leading-tight tracking-tight">
@@ -68,9 +69,7 @@ function RevealDemo() {
             <p className="font-display font-semibold text-5xl tracking-tight">
               38<span className="ms-1 text-2xl text-muted-foreground">ms</span>
             </p>
-            <p className="mt-2 text-emerald-600 text-sm dark:text-emerald-400">
-              12 ms faster than last week
-            </p>
+            <p className="mt-2 text-muted-foreground text-sm">12 ms faster than last week</p>
           </div>
         </div>
         <div className={`${tile} gap-4`}>
@@ -83,7 +82,7 @@ function RevealDemo() {
               <span
                 // biome-ignore lint/suspicious/noArrayIndexKey: one bar per day, in order
                 key={day}
-                className={`flex-1 rounded-full ${height < 12 ? "bg-amber-500" : "bg-primary/70"}`}
+                className={`flex-1 rounded-full ${height < 12 ? "bg-chart-3" : "bg-primary/70"}`}
                 style={{ height: height * 2 }}
               />
             ))}
@@ -96,14 +95,15 @@ function RevealDemo() {
         <div className={`${tile} justify-between gap-4`}>
           <p className="text-muted-foreground text-sm">On call</p>
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium text-primary text-xs"
-            >
-              GH
-            </span>
+            <img
+              src={people.daniel.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-full bg-muted object-cover"
+            />
             <p className="font-medium text-sm leading-tight">
-              Grace Hopper
+              {people.daniel.name}
               <span className="block font-normal text-muted-foreground">Slept through it</span>
             </p>
           </div>
@@ -116,7 +116,7 @@ function RevealDemo() {
 function RevealSidesDemo() {
   return (
     <Replay>
-      <div className="grid w-full max-w-2xl items-center gap-8 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl items-center gap-8 @lg:grid-cols-2">
         <Reveal from="start" distance={48}>
           <h3 className="font-display font-semibold text-3xl leading-tight tracking-tight">
             Plans that change when the weather does
@@ -179,7 +179,7 @@ function RevealEveryTimeDemo() {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
       tabIndex={0}
       aria-label="Milestones"
-      className="h-80 w-full max-w-md overflow-y-auto rounded-xl border bg-card px-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="h-80 w-full max-w-md overflow-y-auto rounded-xl border bg-card px-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <p className="pt-6 text-muted-foreground text-sm">Scroll down, then back up</p>
       <ol className="space-y-12 py-12">

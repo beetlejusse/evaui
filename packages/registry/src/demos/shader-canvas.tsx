@@ -40,7 +40,7 @@ function ShaderCanvasDemo() {
         offset={14}
         interactive
       />
-      <h3 className="text-balance font-display font-semibold text-3xl tracking-tight sm:text-4xl">
+      <h3 className="text-balance font-display font-semibold text-3xl tracking-tight @lg:text-4xl">
         Thirty threads, forty lines of GLSL
       </h3>
     </div>
@@ -60,6 +60,7 @@ vec4 shade(vec2 uv) {
 function ShaderCanvasUniformsDemo() {
   const [count, setCount] = React.useState(14);
   const [wobble, setWobble] = React.useState(0.4);
+  const id = React.useId();
   return (
     <div className="w-full max-w-lg overflow-hidden rounded-xl border bg-card">
       <div className="relative isolate h-60">
@@ -69,11 +70,14 @@ function ShaderCanvasUniformsDemo() {
           uniforms={{ u_count: count, u_wobble: wobble }}
         />
       </div>
-      <div className="grid gap-5 border-t p-5 sm:grid-cols-2">
+      <div className="grid gap-5 border-t p-5 @lg:grid-cols-2">
         <div className="grid gap-3">
-          <Label>Rings</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label id={`${id}-rings`}>Rings</Label>
+            <span className="text-muted-foreground text-sm tabular-nums">{count}</span>
+          </div>
           <Slider
-            aria-label="Rings"
+            aria-labelledby={`${id}-rings`}
             min={4}
             max={32}
             value={[count]}
@@ -81,9 +85,12 @@ function ShaderCanvasUniformsDemo() {
           />
         </div>
         <div className="grid gap-3">
-          <Label>Wobble</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label id={`${id}-wobble`}>Wobble</Label>
+            <span className="text-muted-foreground text-sm tabular-nums">{wobble.toFixed(2)}</span>
+          </div>
           <Slider
-            aria-label="Wobble"
+            aria-labelledby={`${id}-wobble`}
             min={0}
             max={1}
             step={0.05}

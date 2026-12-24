@@ -12,7 +12,7 @@ import { getPrimarySource } from "@/lib/registry";
 export const metadata: Metadata = {
   title: "Blocks",
   description:
-    "Page sections built from evaui components: heroes, features, pricing, testimonials, sign-in, and more. Copy one command and edit the source.",
+    "Page sections built from EvaUI components: heroes, features, pricing, testimonials, sign-in, and more. Copy one command and edit the source.",
 };
 
 export default async function BlocksPage() {
@@ -46,7 +46,7 @@ export default async function BlocksPage() {
       <PageIntro
         label="Blocks"
         title={`${blocks.length} sections, ready to paste`}
-        description="Finished page sections assembled from evaui components. Every preview is the live section in a frame: resize it, switch the theme, then copy the command."
+        description="Finished page sections assembled from EvaUI components. Every preview is the live section in a frame: resize it, switch the theme, then copy the command."
       >
         <ul className="flex flex-wrap gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em]">
           {[...categories].map(([category, { href, count }]) => (

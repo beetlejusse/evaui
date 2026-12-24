@@ -4,6 +4,7 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { gsap } from "gsap";
 import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 export type NavbarLink = {
@@ -15,6 +16,8 @@ export type NavbarLink = {
   ariaLabel?: string;
   /** renders the row as a link target */
   href?: string;
+  /** marks the link as the page being viewed (`aria-current="page"`) */
+  current?: boolean;
   /** called on click — use for in-page scrolling, client routing, analytics */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 };
@@ -23,9 +26,9 @@ export type NavbarGroup = {
   /** unique id — also the React key */
   id: string;
   label: string;
-  /** card background (any CSS color) */
+  /** card background (any CSS color, e.g. `var(--primary)`) */
   bgColor: string;
-  /** card foreground (any CSS color) */
+  /** card foreground (any CSS color, e.g. `var(--primary-foreground)`) */
   textColor: string;
   links: NavbarLink[];
 };
@@ -38,9 +41,9 @@ export interface NavbarProps extends React.HTMLAttributes<HTMLDivElement> {
   groups?: NavbarGroup[];
   /** Trailing call-to-action slot, e.g. a `<Button>` or `<ShimmerButton>`. */
   cta?: React.ReactNode;
-  /** Collapsed bar background. */
+  /** Collapsed bar background (any CSS color). */
   baseColor?: string;
-  /** Hamburger + logo color. */
+  /** Hamburger + logo color (any CSS color). */
   menuColor?: string;
   /** Height of the collapsed bar, in pixels. */
   barHeight?: number;
@@ -48,6 +51,8 @@ export interface NavbarProps extends React.HTMLAttributes<HTMLDivElement> {
   expandedHeight?: number;
   /** gsap ease for the expand/collapse timeline. */
   ease?: string;
+  /** Accessible name of the `<nav>` landmark. */
+  label?: string;
   /** Notified whenever the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }
@@ -58,8 +63,8 @@ export const defaultNavbarGroups: NavbarGroup[] = [
   {
     id: "explore",
     label: "Explore",
-    bgColor: "#132347",
-    textColor: "#ffffff",
+    bgColor: "var(--foreground)",
+    textColor: "var(--background)",
     links: [
       { id: "features", label: "Features", href: "#features" },
       { id: "how-it-works", label: "How it works", href: "#how-it-works" },
@@ -69,8 +74,8 @@ export const defaultNavbarGroups: NavbarGroup[] = [
   {
     id: "product",
     label: "Product",
-    bgColor: "#1f4fb4",
-    textColor: "#ffffff",
+    bgColor: "var(--primary)",
+    textColor: "var(--primary-foreground)",
     links: [
       { id: "docs", label: "Docs", href: "/docs" },
       { id: "changelog", label: "Changelog", href: "/changelog" },
@@ -80,8 +85,8 @@ export const defaultNavbarGroups: NavbarGroup[] = [
   {
     id: "company",
     label: "Company",
-    bgColor: "#5b6ef2",
-    textColor: "#ffffff",
+    bgColor: "var(--accent)",
+    textColor: "var(--accent-foreground)",
     links: [
       { id: "about", label: "About", href: "/about" },
       { id: "careers", label: "Careers", href: "/careers" },
@@ -92,8 +97,9 @@ export const defaultNavbarGroups: NavbarGroup[] = [
 
 /* ──────────────────────────────── internals ─────────────────────────────── */
 
-const MOBILE_QUERY = "(max-width: 768px)";
-/** Bottom padding kept below the cards when measuring mobile height. */
+/** Tailwind's `md` breakpoint: at and above it the cards sit in a row. */
+const DESKTOP_QUERY = "(min-width: 48rem)";
+/** Space kept below the cards, and below the menu at the viewport bottom. */
 const CONTENT_GUTTER = 16;
 
 function prefersReducedMotion() {
@@ -110,31 +116,47 @@ function prefersReducedMotion() {
  * The wrapper reserves exactly `barHeight` in the layout and the bar itself is
  * absolutely positioned inside it, so expanding overlays the page rather than
  * pushing content down. Position it yourself (`sticky`, or a `fixed` wrapper)
- * — the component stays layout-agnostic.
+ * — the component stays layout-agnostic. On small screens the menu never
+ * grows past the bottom of the viewport; the cards scroll instead.
  *
- * Animated with gsap; collapses to zero-duration when the user prefers reduced
- * motion. Closes on Escape and on outside click.
+ * Animated with gsap and interruptible; it changes instantly when the user
+ * prefers reduced motion. Closes on Escape (returning focus to the menu
+ * button), on an outside click, when focus leaves it, and when a link is
+ * followed.
  */
-export function Navbar({
-  logo,
-  logoHref = "/",
-  groups = defaultNavbarGroups,
-  cta,
-  baseColor = "#ffffff",
-  menuColor = "#132347",
-  barHeight = 60,
-  expandedHeight = 244,
-  ease = "power3.out",
-  onOpenChange,
-  className,
-  ...props
-}: NavbarProps) {
+const Navbar = React.forwardRef<HTMLDivElement, NavbarProps>(function Navbar(
+  {
+    logo,
+    logoHref = "/",
+    groups = defaultNavbarGroups,
+    cta,
+    baseColor = "var(--card)",
+    menuColor = "var(--card-foreground)",
+    barHeight = 60,
+    expandedHeight = 244,
+    ease = "power3.out",
+    label = "Main",
+    onOpenChange,
+    className,
+    style,
+    ...props
+  },
+  ref
+) {
+  // `expanded` is where the menu is heading; `isOpen` stays true until a
+  // close animation finishes, so the cards remain visible while they leave.
+  const [expanded, setExpanded] = React.useState(false);
   const [isOpen, setIsOpen] = React.useState(false);
   // Unique per instance — several navbars can coexist on one page (e.g. docs).
   const contentId = `${React.useId()}-navbar-content`;
   const navRef = React.useRef<HTMLElement | null>(null);
+  const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const toggleRef = React.useRef<HTMLButtonElement | null>(null);
   const cardsRef = React.useRef<(HTMLDivElement | null)[]>([]);
   const tlRef = React.useRef<gsap.core.Timeline | null>(null);
+  // The same two states, readable from gsap callbacks and listeners.
+  const isOpenRef = React.useRef(false);
+  const shownRef = React.useRef(false);
   const onOpenChangeRef = React.useRef(onOpenChange);
 
   // Keep the latest callback reachable from the gsap event callbacks without
@@ -145,40 +167,47 @@ export function Navbar({
 
   /**
    * Desktop uses a fixed expanded height; mobile stacks its cards, so measure
-   * the real content by briefly making it laid-out-but-hidden.
+   * the real content by briefly putting it in flow. Offsets ignore the cards'
+   * entrance transform, which would otherwise inflate the height. The result
+   * is capped at the room left below the bar, so every link stays reachable.
    */
   const calculateHeight = React.useCallback(() => {
     const navEl = navRef.current;
-    if (!navEl) return expandedHeight;
-    if (!window.matchMedia(MOBILE_QUERY).matches) return expandedHeight;
+    const contentEl = contentRef.current;
+    if (!navEl || !contentEl) return expandedHeight;
+    if (window.matchMedia(DESKTOP_QUERY).matches) return expandedHeight;
 
-    const contentEl = navEl.querySelector<HTMLElement>("[data-navbar-content]");
-    if (!contentEl) return expandedHeight;
-
-    const prev = {
-      visibility: contentEl.style.visibility,
-      pointerEvents: contentEl.style.pointerEvents,
-      position: contentEl.style.position,
-      height: contentEl.style.height,
-    };
-    contentEl.style.visibility = "visible";
-    contentEl.style.pointerEvents = "auto";
+    const prev = { position: contentEl.style.position, height: contentEl.style.height };
     contentEl.style.position = "static";
     contentEl.style.height = "auto";
-    void contentEl.offsetHeight; // force reflow before reading
-    const total = barHeight + contentEl.scrollHeight + CONTENT_GUTTER;
+    const last = contentEl.lastElementChild as HTMLElement | null;
+    const contentHeight = last
+      ? last.offsetTop +
+        last.offsetHeight +
+        Number.parseFloat(getComputedStyle(contentEl).paddingBottom)
+      : 0;
     Object.assign(contentEl.style, prev);
-    return total;
+
+    const total = barHeight + contentHeight + CONTENT_GUTTER;
+    const top = Math.max(navEl.getBoundingClientRect().top, 0);
+    const room = window.innerHeight - top - CONTENT_GUTTER;
+    return Math.min(total, Math.max(room, barHeight * 2));
   }, [barHeight, expandedHeight]);
 
+  // Rebuild the timeline when the cards themselves change.
+  const groupsKey = groups.map((group) => `${group.id}:${group.links.length}`).join("|");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: groupsKey changes when the cards are replaced.
   const buildTimeline = React.useCallback(() => {
     const navEl = navRef.current;
-    if (!navEl) return null;
+    const contentEl = contentRef.current;
+    if (!navEl || !contentEl) return null;
 
     const cards = cardsRef.current.filter((el): el is HTMLDivElement => el !== null);
     const duration = prefersReducedMotion() ? 0 : 0.4;
 
     gsap.set(navEl, { height: barHeight, overflow: "hidden" });
+    gsap.set(contentEl, { overflowY: "hidden" });
     gsap.set(cards, { y: 46, opacity: 0 });
 
     const tl = gsap.timeline({ paused: true });
@@ -188,57 +217,79 @@ export function Navbar({
       { y: 0, opacity: 1, duration, ease, stagger: duration ? 0.08 : 0 },
       duration ? "-=0.1" : 0
     );
+    // Scroll only once fully open, so no scrollbar flashes mid-animation;
+    // reversing restores `hidden`.
+    tl.set(contentEl, { overflowY: "auto" });
     return tl;
-  }, [barHeight, calculateHeight, ease]);
+  }, [barHeight, calculateHeight, ease, groupsKey]);
 
+  /** Called once the menu has fully collapsed. */
+  const finishClose = React.useCallback(() => {
+    shownRef.current = false;
+    setIsOpen(false);
+    onOpenChangeRef.current?.(false);
+  }, []);
+
+  /**
+   * (Re)build on mount, when the inputs change, and on resize, so the
+   * measured mobile height and the desktop height stay correct across
+   * breakpoints. An open menu stays open; one mid-close finishes closing.
+   */
   React.useEffect(() => {
-    tlRef.current = buildTimeline();
+    const rebuild = () => {
+      tlRef.current?.kill();
+      const next = buildTimeline();
+      if (next && isOpenRef.current) next.progress(1);
+      else if (shownRef.current) finishClose();
+      tlRef.current = next;
+    };
+    rebuild();
+    window.addEventListener("resize", rebuild);
     return () => {
+      window.removeEventListener("resize", rebuild);
       tlRef.current?.kill();
       tlRef.current = null;
     };
-  }, [buildTimeline]);
+  }, [buildTimeline, finishClose]);
 
   const open = React.useCallback(() => {
     const tl = tlRef.current;
-    if (!tl) return;
-    setIsOpen(true);
-    onOpenChangeRef.current?.(true);
+    if (!tl || isOpenRef.current) return;
+    isOpenRef.current = true;
+    setExpanded(true);
     tl.eventCallback("onReverseComplete", null);
-    tl.play(0);
+    if (!shownRef.current) {
+      shownRef.current = true;
+      setIsOpen(true);
+      onOpenChangeRef.current?.(true);
+    }
+    // From fully closed, measure afresh; mid-close, turn around from where it is.
+    if (tl.progress() === 0) tl.invalidate();
+    tl.play();
   }, []);
 
   const close = React.useCallback(() => {
     const tl = tlRef.current;
-    if (!tl || tl.reversed() || tl.progress() === 0) return;
-    tl.eventCallback("onReverseComplete", () => {
-      setIsOpen(false);
-      onOpenChangeRef.current?.(false);
-    });
+    if (!tl || !isOpenRef.current) return;
+    isOpenRef.current = false;
+    setExpanded(false);
+    if (tl.progress() === 0) {
+      tl.pause(0);
+      finishClose();
+      return;
+    }
+    tl.eventCallback("onReverseComplete", finishClose);
     tl.reverse();
-  }, []);
-
-  /**
-   * Rebuild on resize so the measured mobile height and the desktop height stay
-   * correct across breakpoint changes, preserving the current open state.
-   */
-  React.useEffect(() => {
-    const handleResize = () => {
-      tlRef.current?.kill();
-      const next = buildTimeline();
-      if (!next) return;
-      if (isOpen) next.progress(1);
-      tlRef.current = next;
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [isOpen, buildTimeline]);
+  }, [finishClose]);
 
   /** Escape and outside clicks dismiss the menu, as with any nav popover. */
   React.useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape" || !isOpenRef.current) return;
+      // Focus inside the cards would be lost as they hide; hand it back.
+      if (contentRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+      close();
     };
     const onPointerDown = (event: PointerEvent) => {
       if (!navRef.current?.contains(event.target as Node)) close();
@@ -251,6 +302,12 @@ export function Navbar({
     };
   }, [isOpen, close]);
 
+  /** Tabbing out of the menu closes it, so it never covers the focused element. */
+  const handleBlur = (event: React.FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !event.currentTarget.contains(next)) close();
+  };
+
   const setCardRef = (index: number) => (el: HTMLDivElement | null) => {
     cardsRef.current[index] = el;
   };
@@ -259,7 +316,7 @@ export function Navbar({
     <>
       <span className="flex gap-2" aria-hidden="true">
         <span className="size-2 rounded-full bg-current" />
-        <span className="size-2 rounded-full bg-orange-500" />
+        <span className="size-2 rounded-full bg-primary" />
       </span>
       <span className="font-bold text-sm tracking-[0.2em]">BRAND</span>
     </>
@@ -267,17 +324,25 @@ export function Navbar({
 
   return (
     <div
+      ref={ref}
       data-slot="navbar"
-      data-state={isOpen ? "open" : "closed"}
+      data-state={expanded ? "open" : "closed"}
       className={cn("relative z-50 w-full max-w-208", className)}
-      style={{ height: barHeight }}
+      style={{ ...style, height: barHeight }}
       {...props}
     >
       <nav
         ref={navRef}
-        aria-label="Main"
-        className="absolute inset-x-0 top-0 block overflow-hidden rounded-2xl border border-black/10 shadow-lg shadow-black/5 backdrop-blur-xl will-change-[height]"
-        style={{ height: barHeight, backgroundColor: baseColor }}
+        aria-label={label}
+        onBlur={handleBlur}
+        className="absolute inset-x-0 top-0 block overflow-hidden rounded-2xl border border-border shadow-black/5 shadow-lg backdrop-blur-xl"
+        style={
+          {
+            height: barHeight,
+            backgroundColor: baseColor,
+            "--navbar-base": baseColor,
+          } as React.CSSProperties
+        }
       >
         {/* collapsed bar — always visible, sits above the cards */}
         <div
@@ -285,33 +350,34 @@ export function Navbar({
           style={{ height: barHeight }}
         >
           <button
+            ref={toggleRef}
             type="button"
-            onClick={() => (isOpen ? close() : open())}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
+            onClick={() => (isOpenRef.current ? close() : open())}
+            aria-label="Menu"
+            aria-expanded={expanded}
             aria-controls={contentId}
-            className="group order-2 flex h-full cursor-pointer flex-col items-center justify-center gap-1.5 px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-2 md:order-0"
+            className="group order-2 flex size-10 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg transition-colors hover:bg-current/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-(color:--navbar-base) focus-visible:ring-offset-2 md:order-0"
             style={{ color: menuColor }}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "h-0.5 w-6.5 bg-current transition-[transform,opacity] duration-300 ease-out group-hover:opacity-70",
-                isOpen && "translate-y-1 rotate-45"
+                "h-0.5 w-6.5 bg-current transition-transform duration-300 ease-out motion-reduce:transition-none",
+                expanded && "translate-y-1 rotate-45"
               )}
             />
             <span
               aria-hidden="true"
               className={cn(
-                "h-0.5 w-6.5 bg-current transition-[transform,opacity] duration-300 ease-out group-hover:opacity-70",
-                isOpen && "-translate-y-1 -rotate-45"
+                "h-0.5 w-6.5 bg-current transition-transform duration-300 ease-out motion-reduce:transition-none",
+                expanded && "-translate-y-1 -rotate-45"
               )}
             />
           </button>
 
           <a
             href={logoHref}
-            className="order-1 flex items-center gap-3 md:-translate-x-1/2 md:-translate-y-1/2 md:absolute md:top-1/2 md:left-1/2 md:order-0"
+            className="order-1 flex items-center gap-3 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-(color:--navbar-base) focus-visible:ring-offset-2 md:absolute md:top-1/2 md:left-1/2 md:order-0 md:-translate-x-1/2 md:-translate-y-1/2"
             style={{ color: menuColor }}
           >
             {brand}
@@ -322,49 +388,70 @@ export function Navbar({
 
         {/* expandable cards — `invisible` also takes them out of the tab order */}
         <div
+          ref={contentRef}
           id={contentId}
-          data-navbar-content
           className={cn(
-            "absolute inset-x-0 bottom-0 z-1 flex flex-col items-stretch gap-2 p-2 md:flex-row md:items-end",
-            isOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"
+            "absolute inset-x-0 bottom-0 z-1 flex flex-col items-stretch gap-2 overscroll-contain p-2 md:flex-row md:items-end",
+            isOpen ? "visible" : "invisible pointer-events-none"
           )}
           style={{ top: barHeight }}
         >
-          {groups.map((group, index) => (
-            <div
-              key={group.id}
-              ref={setCardRef(index)}
-              className="flex min-h-17 min-w-0 flex-[1_1_auto] select-none flex-col gap-2 rounded-xl p-4 md:h-full md:min-h-0 md:flex-[1_1_0%]"
-              style={{ backgroundColor: group.bgColor, color: group.textColor }}
-            >
-              <div className="font-medium text-[18px] tracking-[-0.5px] md:text-[20px]">
-                {group.label}
+          {groups.map((group, index) => {
+            const headingId = `${contentId}-${group.id}`;
+            return (
+              <div
+                key={group.id}
+                ref={setCardRef(index)}
+                className="flex min-h-17 min-w-0 flex-none flex-col gap-2 rounded-xl p-4 md:h-full md:min-h-0 md:flex-[1_1_0%]"
+                style={
+                  {
+                    backgroundColor: group.bgColor,
+                    color: group.textColor,
+                    "--navbar-card": group.bgColor,
+                  } as React.CSSProperties
+                }
+              >
+                <p
+                  id={headingId}
+                  className="font-medium text-[18px] tracking-[-0.5px] md:text-[20px]"
+                >
+                  {group.label}
+                </p>
+                <ul aria-labelledby={headingId} className="mt-auto flex flex-col gap-0.5">
+                  {group.links.map((link) => (
+                    <li key={link.id}>
+                      <a
+                        href={link.href ?? "#"}
+                        aria-label={link.ariaLabel}
+                        aria-current={link.current ? "page" : undefined}
+                        onClick={(event) => {
+                          link.onClick?.(event);
+                          // Following a link (in-page, client-routed or not)
+                          // is done with the menu.
+                          close();
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-sm text-[15px] underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-(color:--navbar-card) focus-visible:ring-offset-2 aria-[current=page]:font-semibold aria-[current=page]:underline"
+                      >
+                        <HugeiconsIcon
+                          icon={link.icon ?? ArrowUpRight01Icon}
+                          size={16}
+                          strokeWidth={2}
+                          className="shrink-0"
+                          aria-hidden="true"
+                        />
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-auto flex flex-col gap-0.5">
-                {group.links.map((link) => (
-                  <li key={link.id}>
-                    <a
-                      href={link.href ?? "#"}
-                      aria-label={link.ariaLabel}
-                      onClick={link.onClick}
-                      className="inline-flex items-center gap-1.5 text-[15px] transition-opacity duration-300 hover:opacity-75 focus-visible:outline-none focus-visible:underline"
-                    >
-                      <HugeiconsIcon
-                        icon={link.icon ?? ArrowUpRight01Icon}
-                        size={16}
-                        strokeWidth={2}
-                        className="shrink-0"
-                        aria-hidden="true"
-                      />
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </nav>
     </div>
   );
-}
+});
+Navbar.displayName = "Navbar";
+
+export { Navbar };

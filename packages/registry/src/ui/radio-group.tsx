@@ -37,7 +37,8 @@ export type RadioGroupItemProps = React.ComponentPropsWithoutRef<typeof RadioGro
  * One option of a `RadioGroup`: a `role="radio"` button with a dot indicator.
  *
  * Pair it with a `Label` through `id` / `htmlFor`, or wrap both in a label
- * for a larger click target. Set `aria-invalid` to show the error state.
+ * for a larger click target. Its own hit area reaches 4px past the 16px
+ * circle, a 24px target. Set `aria-invalid` to show the error state.
  */
 const RadioGroupItem = React.forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Item>,
@@ -47,10 +48,10 @@ const RadioGroupItem = React.forwardRef<
     ref={ref}
     data-slot="radio-group-item"
     className={cn(
-      "peer aspect-square size-4 shrink-0 rounded-full border border-input bg-transparent text-primary shadow-xs outline-none transition-[color,box-shadow,border-color] dark:bg-input/30",
-      "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "peer relative aspect-square size-4 shrink-0 rounded-full border border-input bg-transparent text-primary shadow-xs outline-hidden transition-[color,box-shadow,border-color] after:absolute after:-inset-1 dark:bg-input/30",
+      "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-      "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+      "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
       "data-[state=checked]:border-primary",
       className
     )}

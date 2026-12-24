@@ -54,10 +54,11 @@ export type CollapsibleContentProps = React.ComponentPropsWithoutRef<
 >;
 
 /**
- * The region that is shown and hidden. Animates its height open and closed,
- * and is removed from the DOM while closed unless `forceMount` is set. Put
- * padding on a child element, not on the content, to keep the animation
- * smooth.
+ * The region that is shown and hidden. Animates its height open and closed
+ * (with reduced motion it fades instead), and is removed from the DOM while
+ * closed unless `forceMount` is set. Put padding on a child element, not on
+ * the content, to keep the animation smooth; the region clips while it
+ * animates, so keep focusable content clear of its edges.
  */
 const CollapsibleContent = React.forwardRef<
   React.ComponentRef<typeof CollapsiblePrimitive.Content>,
@@ -67,7 +68,9 @@ const CollapsibleContent = React.forwardRef<
     ref={ref}
     data-slot="collapsible-content"
     className={cn(
-      "overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduce:data-[state]:animate-none",
+      "overflow-hidden",
+      "motion-safe:data-[state=closed]:animate-collapsible-up motion-safe:data-[state=open]:animate-collapsible-down",
+      "motion-reduce:data-[state=closed]:animate-out motion-reduce:data-[state=open]:animate-in motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0",
       className
     )}
     {...props}

@@ -1,5 +1,7 @@
 "use client";
 
+import { Delete02Icon, Loading03Icon, UserRemove01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
 import {
@@ -56,7 +58,10 @@ function AlertDialogDestructiveDemo() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete project</AlertDialogAction>
+          <AlertDialogAction variant="destructive">
+            <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} aria-hidden="true" />
+            Delete project
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -113,6 +118,12 @@ function AlertDialogAsyncDemo() {
               className="aria-disabled:opacity-60"
               onClick={handleConfirm}
             >
+              <HugeiconsIcon
+                icon={pending ? Loading03Icon : UserRemove01Icon}
+                strokeWidth={2}
+                aria-hidden="true"
+                className={pending ? "animate-spin" : undefined}
+              />
               {pending ? "Removing…" : "Remove member"}
             </AlertDialogAction>
           </AlertDialogFooter>

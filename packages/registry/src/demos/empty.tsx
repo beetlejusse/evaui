@@ -93,10 +93,12 @@ function EmptySearchDemo() {
         <Input
           ref={inputRef}
           id="empty-demo-search"
+          name="q"
           type="search"
+          autoComplete="off"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search components"
+          placeholder="Search components…"
           aria-label="Search components"
           className="ps-9"
         />

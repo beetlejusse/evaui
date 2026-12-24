@@ -2,11 +2,35 @@
 
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import * as React from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+
+/**
+ * A polite live region that reads out the `CommandEmpty` text when a search
+ * stops matching anything. The highlighted item already speaks for itself
+ * while there are matches; without this, an empty result would be silent.
+ */
+function CommandEmptyAnnouncer() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const isEmpty = useCommandState(
+    (state) => state.search.trim() !== "" && state.filtered.count === 0
+  );
+  const [message, setMessage] = React.useState("");
+
+  React.useEffect(() => {
+    const empty = isEmpty ? ref.current?.parentElement?.querySelector("[cmdk-empty]") : null;
+    setMessage(empty?.textContent?.trim() ?? "");
+  }, [isEmpty]);
+
+  return (
+    <div ref={ref} role="status" aria-atomic="true" className="sr-only">
+      {message}
+    </div>
+  );
+}
 
 export type CommandProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive>;
 
@@ -16,11 +40,13 @@ export type CommandProps = React.ComponentPropsWithoutRef<typeof CommandPrimitiv
  *
  * Focus stays in the input while Arrow keys, Home/End and Ctrl+N/P move the
  * highlighted item (exposed through `aria-activedescendant`); Enter runs it.
- * Items are fuzzy-filtered and ranked against the query: pass
- * `shouldFilter={false}` to filter them yourself, e.g. for server results.
+ * When a search matches nothing, the `CommandEmpty` text is announced through
+ * a polite live region. Items are fuzzy-filtered and ranked against the
+ * query: pass `shouldFilter={false}` to filter them yourself, e.g. for server
+ * results.
  */
 const Command = React.forwardRef<React.ComponentRef<typeof CommandPrimitive>, CommandProps>(
-  ({ className, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <CommandPrimitive
       ref={ref}
       data-slot="command"
@@ -29,7 +55,10 @@ const Command = React.forwardRef<React.ComponentRef<typeof CommandPrimitive>, Co
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      <CommandEmptyAnnouncer />
+    </CommandPrimitive>
   )
 );
 Command.displayName = "Command";
@@ -108,8 +137,8 @@ export type CommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPri
 
 /**
  * The search field. It keeps focus while the list is navigated, and its
- * bottom border takes the ring color as the visible focus indicator.
- * Control the query with `value` and `onValueChange`.
+ * bottom edge turns into a 2px line in the ring color as the visible focus
+ * indicator. Control the query with `value` and `onValueChange`.
  */
 const CommandInput = React.forwardRef<
   React.ComponentRef<typeof CommandPrimitive.Input>,
@@ -117,7 +146,7 @@ const CommandInput = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     data-slot="command-input-wrapper"
-    className="flex h-10 shrink-0 items-center gap-2 border-b px-3 transition-colors has-[input:focus-visible]:border-ring"
+    className="flex h-10 shrink-0 items-center gap-2 border-b px-3 transition-[border-color,box-shadow] has-[input:focus-visible]:border-ring has-[input:focus-visible]:shadow-[inset_0_-1px_0_0_var(--ring)]"
   >
     <HugeiconsIcon
       icon={Search01Icon}
@@ -149,7 +178,7 @@ const CommandList = React.forwardRef<
     ref={ref}
     data-slot="command-list"
     className={cn(
-      "max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden outline-none",
+      "max-h-[300px] scroll-py-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-hidden",
       className
     )}
     {...props}

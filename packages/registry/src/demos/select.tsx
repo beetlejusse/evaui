@@ -132,6 +132,7 @@ const topics = [
 function SelectFormDemo() {
   const [topic, setTopic] = React.useState("");
   const [message, setMessage] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
 
   return (
     <form
@@ -141,11 +142,12 @@ function SelectFormDemo() {
         event.preventDefault();
         const value = new FormData(event.currentTarget).get("topic");
         const selected = topics.find((option) => option.value === value);
-        setMessage(
-          selected
-            ? { ok: true, text: `Thanks. Your request was filed under "${selected.label}".` }
-            : { ok: false, text: "Choose a topic so we can route your request." }
-        );
+        if (!selected) {
+          setMessage({ ok: false, text: "Choose a topic so we can route your request." });
+          triggerRef.current?.focus();
+          return;
+        }
+        setMessage({ ok: true, text: `Thanks. Your request was filed under “${selected.label}”.` });
       }}
     >
       <div className="grid gap-2">
@@ -160,6 +162,7 @@ function SelectFormDemo() {
           }}
         >
           <SelectTrigger
+            ref={triggerRef}
             id="select-demo-topic"
             className="w-full"
             aria-invalid={message && !message.ok ? true : undefined}
@@ -177,7 +180,7 @@ function SelectFormDemo() {
         </Select>
         <p
           id="select-demo-topic-message"
-          role={message && !message.ok ? "alert" : "status"}
+          aria-live="polite"
           className={
             message && !message.ok ? "text-destructive text-sm" : "text-muted-foreground text-sm"
           }

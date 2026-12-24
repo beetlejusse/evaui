@@ -16,7 +16,7 @@ function Replay({ children }: { children: React.ReactNode }) {
     <div className="flex w-full flex-col items-center gap-6">
       <React.Fragment key={run}>{children}</React.Fragment>
       <Button variant="outline" size="sm" onClick={() => setRun((value) => value + 1)}>
-        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} />
+        <HugeiconsIcon icon={RefreshIcon} strokeWidth={2} aria-hidden="true" />
         Replay
       </Button>
     </div>
@@ -121,7 +121,7 @@ const tiles = [
 
 function SparklineVariantsDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+    <div className="grid w-full max-w-3xl gap-4 @lg:grid-cols-3">
       {tiles.map((tile) => (
         <div key={tile.title} className="rounded-xl border bg-card p-5 shadow-sm">
           <p className="text-muted-foreground text-sm">{tile.title}</p>

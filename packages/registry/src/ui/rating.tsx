@@ -55,7 +55,10 @@ export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   readOnly?: boolean;
   /** Prevent interaction and exclude the value from form submission. */
   disabled?: boolean;
-  /** Size of the icons. */
+  /**
+   * Size of the icons. An interactive `sm` rating pads each icon a little more,
+   * so every option stays at least 24px wide.
+   */
   size?: "sm" | "default" | "lg";
   /** Field name. Renders a hidden input so the value submits with a native form. */
   name?: string;
@@ -182,7 +185,7 @@ const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
         tabIndex={tabbableValue === itemValue ? 0 : -1}
         disabled={disabled}
         className={cn(
-          "absolute inset-y-0 cursor-pointer outline-none disabled:pointer-events-none",
+          "absolute inset-y-0 cursor-pointer outline-hidden disabled:pointer-events-none",
           half === "start" && "start-0 w-1/2",
           half === "end" && "end-0 w-1/2",
           half === undefined && "inset-x-0"
@@ -232,10 +235,13 @@ const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
               key={star}
               data-slot="rating-item"
               data-state={fill >= 1 ? "full" : fill > 0 ? "partial" : "empty"}
-              className="relative flex shrink-0 rounded-sm p-0.5 transition-shadow has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+              className={cn(
+                "relative flex shrink-0 rounded-sm p-0.5 transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                size === "sm" && !readOnly && "p-1"
+              )}
             >
               <span aria-hidden="true" className="relative block size-(--rating-size)">
-                <span className="block size-full text-muted-foreground/40 [&_svg]:pointer-events-none [&_svg]:size-full">
+                <span className="block size-full text-muted-foreground/75 [&_svg]:pointer-events-none [&_svg]:size-full">
                   {iconNode}
                 </span>
                 {fill > 0 ? (

@@ -34,8 +34,10 @@ export interface RevealGroupProps extends React.HTMLAttributes<HTMLDivElement>, 
 /** Whether the surrounding group has been seen, or null outside a group. */
 const RevealGroupContext = React.createContext<boolean | null>(null);
 
-/** Content enters once it is clear of the bottom 12% of the viewport. */
-const LINE = "0px 0px -12% 0px";
+/** Share of the element in view before it enters, or of the viewport for tall elements. */
+const AMOUNT = 0.15;
+/** Checkpoints up to `AMOUNT`, so an element taller than the viewport reports as it fills it. */
+const CHECKPOINTS = [0, 0.025, 0.05, 0.075, 0.1, 0.125, AMOUNT];
 
 function useInView(ref: React.RefObject<HTMLElement | null>, once: boolean, enabled: boolean) {
   const [inView, setInView] = React.useState(false);
@@ -44,43 +46,35 @@ function useInView(ref: React.RefObject<HTMLElement | null>, once: boolean, enab
     const node = ref.current;
     if (!node || !enabled) return;
 
-    let resting: ReturnType<typeof setTimeout> | undefined;
     const enter = () => {
-      clearTimeout(resting);
       setInView(true);
       if (once) stop();
     };
 
-    // `scrollMargin` applies the same line inside nested scroll areas.
-    const line = new IntersectionObserver(
-      (entries) => {
-        if (entries.at(-1)?.isIntersecting) enter();
-      },
-      { rootMargin: LINE, scrollMargin: LINE } as IntersectionObserverInit
-    );
-    // The last thing on a page may never get past the line: it enters after
-    // resting in full view. Leaving the viewport is what arms it again.
-    const edge = new IntersectionObserver(
+    // A threshold instead of a shrunken root: something at the very end of a
+    // page still reaches it, and the clipping of nested scroll areas counts.
+    const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1);
-        clearTimeout(resting);
-        if (!entry?.isIntersecting) {
+        if (!entry) return;
+        // Leaving the view is what arms it again.
+        if (!entry.isIntersecting) {
           if (!once) setInView(false);
-        } else if (entry.intersectionRatio > 0.99) {
-          resting = setTimeout(enter, 350);
+          return;
+        }
+        const view = entry.rootBounds?.height ?? window.innerHeight;
+        if (entry.intersectionRatio >= AMOUNT || entry.intersectionRect.height >= view * AMOUNT) {
+          enter();
         }
       },
-      { threshold: [0, 1] }
+      { threshold: CHECKPOINTS }
     );
     const stop = () => {
-      clearTimeout(resting);
-      line.disconnect();
-      edge.disconnect();
+      observer.disconnect();
       node.removeEventListener("focusin", enter);
     };
 
-    line.observe(node);
-    edge.observe(node);
+    observer.observe(node);
     // Keyboard focus must never land on something invisible.
     node.addEventListener("focusin", enter);
     return stop;

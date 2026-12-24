@@ -45,7 +45,7 @@ export function SaveButton({ onSave }: { onSave: () => Promise<void> }) {
     <button disabled={saving} onClick={save} className="btn btn-primary">
       {saving ? "Saving..." : "Save"}
     </button>
-    <AsyncButton onClick={onSave} pendingLabel="Saving" successLabel="Saved">
+    <AsyncButton onClick={onSave} pendingLabel="Saving…" successLabel="Saved">
       Save
     </AsyncButton>
   );
@@ -90,13 +90,13 @@ export default function Page() {
 
 /* One accent. Everything else follows it. */
 :root {
-  --primary: oklch(0.55 0.24 292);
+  --primary: oklch(0.56 0.22 15);
   --ring: var(--primary);
   --radius: 0.75rem;
 }
 
 .dark {
-  --primary: oklch(0.68 0.2 292);
+  --primary: oklch(0.7 0.19 15);
 }
 
 main > a:hover {
@@ -111,7 +111,7 @@ main > a:hover {
   "rsc": true,
   "tailwind": { "css": "app/globals.css", "cssVariables": true },
   "registries": {
-    "@evaui": "https://evaui.dev/r/{name}.json"
+    "@evaui": "https://evaui.tech/r/{name}.json"
   }
 }`,
   },
@@ -122,7 +122,7 @@ main > a:hover {
 npx shadcn@latest init --yes
 npx shadcn@latest add @evaui/dock && bun run dev
 
-export EVAUI_REGISTRY="https://evaui.dev/r"
+export EVAUI_REGISTRY="https://evaui.tech/r"
 curl -s "$EVAUI_REGISTRY/dock.json" | head -n 20`,
   },
 ];

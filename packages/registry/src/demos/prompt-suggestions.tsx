@@ -145,7 +145,7 @@ function PromptSuggestionsScrollDemo() {
         ))}
       </PromptSuggestions>
       <PromptInput layout="inline" value={draft} onValueChange={setDraft}>
-        <PromptInputTextarea placeholder="Ask a follow-up" />
+        <PromptInputTextarea placeholder="Ask a follow-up…" />
         <PromptInputActions>
           <PromptInputSubmit />
         </PromptInputActions>

@@ -147,7 +147,8 @@ const PaginationLink = React.forwardRef<HTMLAnchorElement, PaginationLinkProps>(
       data-active={isActive ? "" : undefined}
       className={cn(
         buttonVariants({ variant: isActive ? "outline" : "ghost", size }),
-        "tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-50",
+        "tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "aria-disabled:pointer-events-none aria-disabled:opacity-50",
         className
       )}
       {...props}
@@ -159,46 +160,36 @@ const PaginationLink = React.forwardRef<HTMLAnchorElement, PaginationLinkProps>(
 PaginationLink.displayName = "PaginationLink";
 
 /**
- * The link to the previous page. The label collapses to the arrow on small
- * screens and the arrow flips in right-to-left layouts. Children replace the
- * "Previous" text; translate `aria-label` along with it.
+ * The link to the previous page. On small screens the label is visually
+ * hidden behind the arrow but still names the link, and the arrow flips in
+ * right-to-left layouts. Children replace the "Previous" text, so a
+ * translated label translates the accessible name with it.
  */
 const PaginationPrevious = React.forwardRef<HTMLAnchorElement, PaginationLinkProps>(
   ({ children, className, ...props }, ref) => (
-    <PaginationLink
-      ref={ref}
-      aria-label="Go to previous page"
-      size="default"
-      className={cn("gap-1", className)}
-      {...props}
-    >
+    <PaginationLink ref={ref} size="default" className={cn("gap-1", className)} {...props}>
       <HugeiconsIcon
         icon={ArrowLeft01Icon}
         strokeWidth={2}
         aria-hidden="true"
         className="rtl:rotate-180"
       />
-      <span className="hidden sm:block">{children ?? "Previous"}</span>
+      <span className="max-sm:sr-only">{children ?? "Previous"}</span>
     </PaginationLink>
   )
 );
 PaginationPrevious.displayName = "PaginationPrevious";
 
 /**
- * The link to the next page. The label collapses to the arrow on small
- * screens and the arrow flips in right-to-left layouts. Children replace the
- * "Next" text; translate `aria-label` along with it.
+ * The link to the next page. On small screens the label is visually hidden
+ * behind the arrow but still names the link, and the arrow flips in
+ * right-to-left layouts. Children replace the "Next" text, so a translated
+ * label translates the accessible name with it.
  */
 const PaginationNext = React.forwardRef<HTMLAnchorElement, PaginationLinkProps>(
   ({ children, className, ...props }, ref) => (
-    <PaginationLink
-      ref={ref}
-      aria-label="Go to next page"
-      size="default"
-      className={cn("gap-1", className)}
-      {...props}
-    >
-      <span className="hidden sm:block">{children ?? "Next"}</span>
+    <PaginationLink ref={ref} size="default" className={cn("gap-1", className)} {...props}>
+      <span className="max-sm:sr-only">{children ?? "Next"}</span>
       <HugeiconsIcon
         icon={ArrowRight01Icon}
         strokeWidth={2}

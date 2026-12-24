@@ -94,7 +94,7 @@ const EmptyTitle = React.forwardRef<HTMLDivElement, EmptyTitleProps>(
       <Comp
         ref={ref}
         data-slot="empty-title"
-        className={cn("font-medium text-lg tracking-tight", className)}
+        className={cn("wrap-break-word font-medium text-lg tracking-tight", className)}
         {...props}
       />
     );
@@ -108,7 +108,7 @@ const EmptyDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<H
       ref={ref}
       data-slot="empty-description"
       className={cn(
-        "text-muted-foreground text-sm/relaxed [&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4",
+        "wrap-break-word text-muted-foreground text-sm/relaxed [&>a:hover]:text-primary [&>a]:rounded-sm [&>a]:underline [&>a]:underline-offset-4 [&>a]:focus-visible:outline-2 [&>a]:focus-visible:outline-ring [&>a]:focus-visible:outline-offset-2",
         className
       )}
       {...props}

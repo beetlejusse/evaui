@@ -16,10 +16,11 @@ import { cn } from "@/lib/utils";
 
 export type ToolCallStatus = "pending" | "running" | "success" | "error";
 
+/** Each status has its own icon and words; color only adds to them. */
 const statusIcons = {
-  pending: { icon: Clock01Icon, className: "text-amber-600 dark:text-amber-400" },
+  pending: { icon: Clock01Icon, className: undefined },
   running: { icon: Loading03Icon, className: "animate-spin motion-reduce:animate-pulse" },
-  success: { icon: CheckmarkCircle02Icon, className: "text-emerald-600 dark:text-emerald-400" },
+  success: { icon: CheckmarkCircle02Icon, className: "text-foreground" },
   error: { icon: AlertCircleIcon, className: "text-destructive" },
 };
 
@@ -124,20 +125,27 @@ function ToolCallSection({
   const titleId = React.useId();
   const boxRef = React.useRef<HTMLPreElement>(null);
   const [scrolls, setScrolls] = React.useState(false);
-  // Only a value that is cut off needs a tab stop, to be scrolled from the keyboard.
+  const textual = !isElement(value);
+  // Only a value that is cut off needs a tab stop, to be scrolled from the
+  // keyboard. It is measured after every render and whenever the width changes.
   React.useEffect(() => {
     const box = boxRef.current;
     if (box) setScrolls(box.scrollHeight > box.clientHeight);
   });
+  React.useEffect(() => {
+    const box = boxRef.current;
+    if (!textual || !box) return;
+    const observer = new ResizeObserver(() => setScrolls(box.scrollHeight > box.clientHeight));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [textual]);
 
   return (
     <div className="grid min-w-0 gap-1.5">
       <p id={titleId} className="font-medium text-muted-foreground text-xs">
         {title}
       </p>
-      {isElement(value) ? (
-        <div className="min-w-0">{value}</div>
-      ) : (
+      {textual ? (
         <pre
           ref={boxRef}
           role="group"
@@ -146,7 +154,7 @@ function ToolCallSection({
           dir={typeof value === "string" ? "auto" : "ltr"}
           tabIndex={scrolls ? 0 : undefined}
           className={cn(
-            "max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/60 px-3 py-2.5 font-mono text-xs leading-relaxed outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "max-h-64 overflow-auto overscroll-contain whitespace-pre-wrap break-words rounded-md bg-muted/60 px-3 py-2.5 font-mono text-xs leading-relaxed focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
             destructive && "bg-destructive/10 text-destructive"
           )}
         >
@@ -156,6 +164,8 @@ function ToolCallSection({
             toText(value)
           )}
         </pre>
+      ) : (
+        <div className="min-w-0">{value as React.ReactNode}</div>
       )}
     </div>
   );
@@ -199,9 +209,10 @@ export interface ToolCallProps extends React.HTMLAttributes<HTMLDivElement> {
  *
  * Closed, it is a single line with the name, a summary, and the status in an
  * icon and in words. Open, it shows the input and the output. A pending call
- * with `onApprove` or `onDeny` starts open and asks the reader first; the
- * question is announced to screen readers. Afterwards focus moves to the
- * header, because the buttons are gone.
+ * with `onApprove` or `onDeny` starts open and asks the reader first; screen
+ * readers hear that it needs approval, and both buttons are described by the
+ * question. Afterwards focus moves to the header, because the buttons are
+ * gone. Each later change of status is announced in a few words.
  */
 const ToolCall = React.forwardRef<HTMLDivElement, ToolCallProps>(
   (
@@ -229,18 +240,85 @@ const ToolCall = React.forwardRef<HTMLDivElement, ToolCallProps>(
     const labels = { ...defaultLabels, ...labelsProp };
     const asks = status === "pending" && Boolean(onApprove || onDeny);
     const [open, setOpen] = useControllableState(openProp, defaultOpen ?? asks, onOpenChange);
-    const triggerRef = React.useRef<HTMLButtonElement>(null);
+    const headerRef = React.useRef<HTMLDivElement & HTMLButtonElement>(null);
     const panelId = React.useId();
+    const questionId = React.useId();
 
     const hasDetails = !isEmpty(input) || !isEmpty(output) || !isEmpty(error);
     const expanded = open && hasDetails;
     const line = summary ?? ((status === "error" && summarize(error)) || summarize(input));
     const { icon: statusIcon, className: statusClass } = statusIcons[status];
+    const statusLabel = asks ? labels.approval : labels[status];
+
+    // A short line for screen readers when the status changes, such as
+    // "run_tests: Done", never the input or output. A call that mounts asking
+    // for approval says so; any other call stays quiet until it changes. The
+    // region is in the page, empty, before it says anything.
+    const [announcement, setAnnouncement] = React.useState("");
+    const announced = React.useRef<string | null>(null);
+    React.useEffect(() => {
+      if (announced.current === statusLabel) return;
+      const mounted = announced.current !== null;
+      announced.current = statusLabel;
+      if (mounted || asks) setAnnouncement(`${name}: ${statusLabel}`);
+    }, [name, statusLabel, asks]);
 
     const answer = (callback: (() => void) | undefined) => {
-      triggerRef.current?.focus();
+      // The buttons are about to go; keep focus on the call they belonged to.
+      headerRef.current?.focus();
       callback?.();
     };
+
+    const header = cn(
+      "flex h-10 w-full min-w-0 items-center gap-2.5 rounded-[inherit] px-3 text-start transition-[background-color] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+      "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      (expanded || asks) && "rounded-b-none"
+    );
+    const headerContent = (
+      <>
+        <span aria-hidden="true" className="text-muted-foreground">
+          {icon ?? <HugeiconsIcon icon={Wrench01Icon} strokeWidth={2} />}
+        </span>
+        <span className="max-w-[50%] shrink-0 truncate font-medium font-mono text-[0.8125rem]">
+          {name}
+        </span>
+        <span dir="auto" className="min-w-0 flex-1 truncate text-muted-foreground rtl:text-right">
+          {line}
+        </span>
+        <span
+          className={cn(
+            "flex shrink-0 items-center gap-1.5 text-muted-foreground text-xs",
+            status === "error" && "text-destructive",
+            asks && "font-medium text-foreground"
+          )}
+        >
+          <HugeiconsIcon
+            key={status}
+            icon={statusIcon}
+            strokeWidth={2}
+            aria-hidden="true"
+            className={cn("size-3.5", statusClass)}
+          />
+          {statusLabel}
+          {duration !== undefined && status !== "pending" && status !== "running" ? (
+            <span dir="ltr" className="text-muted-foreground tabular-nums">
+              {formatDuration(duration)}
+            </span>
+          ) : null}
+        </span>
+        {hasDetails ? (
+          <HugeiconsIcon
+            icon={ArrowDown01Icon}
+            strokeWidth={2}
+            aria-hidden="true"
+            className={cn(
+              "size-3.5 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none",
+              expanded && "rotate-180"
+            )}
+          />
+        ) : null}
+      </>
+    );
 
     return (
       <div
@@ -254,63 +332,24 @@ const ToolCall = React.forwardRef<HTMLDivElement, ToolCallProps>(
         )}
         {...props}
       >
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-expanded={hasDetails ? expanded : undefined}
-          aria-controls={hasDetails ? panelId : undefined}
-          className={cn(
-            "flex h-10 w-full min-w-0 items-center gap-2.5 rounded-[inherit] px-3 text-start outline-none transition-[background-color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset",
-            "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-            hasDetails ? "hover:bg-accent/50" : "cursor-default",
-            (expanded || asks) && "rounded-b-none"
-          )}
-          onClick={() => {
-            if (hasDetails) setOpen(!open);
-          }}
-        >
-          <span aria-hidden="true" className="text-muted-foreground">
-            {icon ?? <HugeiconsIcon icon={Wrench01Icon} strokeWidth={2} />}
-          </span>
-          <span className="max-w-[50%] shrink-0 truncate font-medium font-mono text-[0.8125rem]">
-            {name}
-          </span>
-          <span dir="auto" className="min-w-0 flex-1 truncate text-muted-foreground rtl:text-right">
-            {line}
-          </span>
-          <span
-            className={cn(
-              "flex shrink-0 items-center gap-1.5 text-muted-foreground text-xs",
-              status === "error" && "text-destructive",
-              asks && "text-amber-700 dark:text-amber-400"
-            )}
+        {hasDetails ? (
+          <button
+            ref={headerRef}
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            className={cn(header, "hover:bg-accent/50")}
+            onClick={() => setOpen(!open)}
           >
-            <HugeiconsIcon
-              key={status}
-              icon={statusIcon}
-              strokeWidth={2}
-              aria-hidden="true"
-              className={cn("size-3.5", statusClass)}
-            />
-            {asks ? labels.approval : labels[status]}
-            {duration !== undefined && status !== "pending" && status !== "running" ? (
-              <span dir="ltr" className="text-muted-foreground tabular-nums">
-                {formatDuration(duration)}
-              </span>
-            ) : null}
-          </span>
-          {hasDetails ? (
-            <HugeiconsIcon
-              icon={ArrowDown01Icon}
-              strokeWidth={2}
-              aria-hidden="true"
-              className={cn(
-                "size-3.5 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none",
-                expanded && "rotate-180"
-              )}
-            />
-          ) : null}
-        </button>
+            {headerContent}
+          </button>
+        ) : (
+          // With nothing to open, the header is text, not a button that does nothing.
+          // Focus lands on it by script only, after an approval answer.
+          <div ref={headerRef} tabIndex={-1} className={header}>
+            {headerContent}
+          </div>
+        )}
 
         {hasDetails ? (
           <div
@@ -330,19 +369,27 @@ const ToolCall = React.forwardRef<HTMLDivElement, ToolCallProps>(
           </div>
         ) : null}
 
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
         {asks ? (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t bg-muted/40 py-2.5 ps-3 pe-2.5">
-            <p role="status" className="min-w-0">
+            <p id={questionId} className="min-w-0 break-words">
               {question ?? "Allow this call?"}
             </p>
             <div className="ms-auto flex gap-2">
               {onDeny ? (
-                <Button variant="outline" size="sm" onClick={() => answer(onDeny)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-describedby={questionId}
+                  onClick={() => answer(onDeny)}
+                >
                   {labels.deny}
                 </Button>
               ) : null}
               {onApprove ? (
-                <Button size="sm" onClick={() => answer(onApprove)}>
+                <Button size="sm" aria-describedby={questionId} onClick={() => answer(onApprove)}>
                   {labels.approve}
                 </Button>
               ) : null}

@@ -41,13 +41,15 @@ function BorderBeamPairDemo() {
 function BorderBeamInputDemo() {
   return (
     <form
-      className="relative flex w-full max-w-md items-center gap-2 rounded-full border bg-card py-1.5 pr-1.5 pl-5"
+      className="relative flex w-full max-w-md items-center gap-2 rounded-full border bg-card py-1.5 ps-5 pe-1.5 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring"
       onSubmit={(event) => event.preventDefault()}
     >
       <input
+        name="question"
         aria-label="Ask about your data"
-        placeholder="Ask about your data"
-        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        placeholder="Ask about your data…"
+        autoComplete="off"
+        className="h-8 min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus-visible:outline-hidden"
       />
       <Button size="icon" type="submit" aria-label="Send" className="size-8 rounded-full">
         <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2.5} />

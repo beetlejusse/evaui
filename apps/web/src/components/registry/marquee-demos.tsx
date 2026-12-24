@@ -8,7 +8,7 @@ import { Marquee } from "@evaui/registry/ui/marquee";
  */
 
 const principles = [
-  "Copy, don't install",
+  "Copy, don’t depend",
   "Yours to edit",
   "Accessible by default",
   "Themeable to the token",
@@ -20,7 +20,7 @@ const principles = [
 ];
 
 const features = [
-  { title: "Copy, don't install", body: "The source lands in your repo, not in node_modules." },
+  { title: "Copy, don’t depend", body: "The source lands in your repo, not in node_modules." },
   { title: "Yours to edit", body: "Change a class, a prop, or the whole component." },
   { title: "Themeable to the token", body: "Colors and radii read from your CSS variables." },
   { title: "Zero lock-in", body: "No package to upgrade and nothing to migrate off." },
@@ -75,7 +75,7 @@ export function MarqueeVerticalDemo() {
       <Marquee vertical duration={30} gap="1rem" className="h-72">
         {cards}
       </Marquee>
-      <Marquee vertical reverse duration={30} gap="1rem" className="hidden h-72 sm:flex">
+      <Marquee vertical reverse duration={30} gap="1rem" className="hidden h-72 @lg:flex">
         {cards}
       </Marquee>
     </div>

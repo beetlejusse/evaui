@@ -1,12 +1,13 @@
 export const metadata = {
   title: "CLI",
-  description: "The shadcn CLI commands you'll use with the evaui registry.",
+  description: "The shadcn CLI commands you'll use with the EvaUI registry.",
 };
 
 # CLI
 
-evaui does not ship a custom CLI. Everything goes through the standard `shadcn` CLI, run with
-`bunx`.
+EvaUI does not ship a custom CLI. Everything goes through the standard `shadcn` CLI, run with your
+package manager's runner: `bunx`, `npx`, `pnpm dlx`, or `yarn dlx`. Each command below has a tab
+for each one.
 
 ## add
 
@@ -47,10 +48,10 @@ The namespace is a convenience. You can always add a component by its full regis
 handy in CI or one-off scripts:
 
 ```bash
-bunx shadcn@latest add https://evaui.dev/r/button.json
+bunx shadcn@latest add https://evaui.tech/r/button.json
 ```
 
 ## The registry index
 
-The full list of items is served at [`/r/registry.json`](/r/registry.json). Each item is available
-at `/r/<name>.json`.
+The full list of items is served at [`https://evaui.tech/r/registry.json`](/r/registry.json). Each
+item is available at `https://evaui.tech/r/<name>.json`.

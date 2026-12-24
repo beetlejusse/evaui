@@ -68,7 +68,7 @@ function TooltipProviderDemo() {
             </TooltipTrigger>
             <TooltipContent className="flex items-center gap-2">
               {format.label}
-              <kbd className="rounded-sm bg-background/20 px-1 font-sans text-[0.625rem]">
+              <kbd className="whitespace-nowrap rounded-sm bg-background/20 px-1 font-sans text-[0.625rem]">
                 {format.shortcut}
               </kbd>
             </TooltipContent>

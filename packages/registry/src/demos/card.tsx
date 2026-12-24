@@ -3,7 +3,7 @@
 import { ArrowDown01Icon, ArrowUp01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 function CardDemo() {
@@ -42,7 +43,7 @@ function CardDemo() {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="ada@evaui.dev"
+              placeholder="maya@evaui.tech"
               required
             />
           </div>
@@ -114,9 +115,9 @@ function CardStatsDemo() {
 }
 
 const members = [
-  { name: "Ada Lovelace", email: "ada@evaui.dev", initials: "AL", role: "Owner" },
-  { name: "Grace Hopper", email: "grace@evaui.dev", initials: "GH", role: "Maintainer" },
-  { name: "Katherine Johnson", email: "katherine@evaui.dev", initials: "KJ", role: "Reviewer" },
+  { ...people.maya, role: "Owner" },
+  { ...people.daniel, role: "Maintainer" },
+  { ...people.amara, role: "Reviewer" },
 ];
 
 function CardActionDemo() {
@@ -137,6 +138,7 @@ function CardActionDemo() {
           {members.map((member) => (
             <li key={member.email} className="flex items-center gap-3">
               <Avatar aria-hidden="true">
+                <AvatarImage src={member.avatar} alt="" />
                 <AvatarFallback>{member.initials}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">

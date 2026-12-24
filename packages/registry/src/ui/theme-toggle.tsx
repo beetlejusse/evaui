@@ -28,11 +28,24 @@ export interface ThemeToggleProps extends Omit<ButtonProps, "asChild" | "childre
   storageKey?: string;
 }
 
-/** Puts a theme on the page the way shadcn projects expect it: a class on `<html>`. */
+/**
+ * Puts a theme on the page the way shadcn projects expect it: a class on
+ * `<html>`. Transitions are held off for the swap, outside the toggle, so
+ * every color on the page changes at once instead of each one fading at its
+ * own pace.
+ */
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
+  const still = document.createElement("style");
+  // The toggle itself is left out: its sun still turns into a moon.
+  const rest = ":not([data-slot=theme-toggle] *)";
+  still.textContent = `${rest},${rest}::before,${rest}::after{transition:none!important}`;
+  document.head.appendChild(still);
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  // Commit the new colors while transitions are off, then let them back in.
+  window.getComputedStyle(root).getPropertyValue("color");
+  requestAnimationFrame(() => requestAnimationFrame(() => still.remove()));
 }
 
 /** Shows whatever `update` changes as a circle that grows out of `origin`. */

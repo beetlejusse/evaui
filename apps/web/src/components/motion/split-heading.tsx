@@ -25,8 +25,9 @@ interface SplitHeadingProps {
 /**
  * A heading whose words stagger up into place the first time it scrolls into
  * view, driven by anime.js. Words are real text nodes (fully readable by
- * assistive tech and crawlers); they start hidden only when motion is allowed,
- * so there's no flash and reduced-motion users get the text immediately.
+ * assistive tech and crawlers) and the server HTML shows them: the effect hides
+ * them only when motion is allowed and the heading is still below the fold, so
+ * a heading already on screen never blinks out and back.
  */
 export function SplitHeading({
   segments,
@@ -44,11 +45,10 @@ export function SplitHeading({
     if (words.length === 0) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || typeof IntersectionObserver === "undefined") {
-      for (const w of words) w.style.opacity = "1";
-      return;
-    }
+    const onScreen = el.getBoundingClientRect().top < window.innerHeight;
+    if (reduced || onScreen || typeof IntersectionObserver === "undefined") return;
 
+    for (const w of words) w.style.opacity = "0";
     let played = false;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -57,8 +57,7 @@ export function SplitHeading({
           played = true;
           animate(words, {
             opacity: [0, 1],
-            translateY: [28, 0],
-            rotateZ: [2, 0],
+            translateY: [16, 0],
             duration,
             delay: stagger(step),
             ease: "out(3)",
@@ -85,8 +84,7 @@ export function SplitHeading({
         <span
           key={`w-${key}`}
           data-word
-          className={cn("inline-block will-change-transform", segment.accent && "text-brand")}
-          style={{ opacity: 0 }}
+          className={cn("inline-block", segment.accent && "text-brand-text")}
         >
           {word}
           {" "}

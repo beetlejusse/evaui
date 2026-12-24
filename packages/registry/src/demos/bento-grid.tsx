@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/bento-grid";
 import { cn } from "@/lib/utils";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 /** The same small panel three times, two of them under another primary color. */
@@ -126,8 +127,8 @@ function CodeGraphic() {
         <div className={cn(line, "bg-destructive/10 ps-8")}>
           <span className={cn(bar, "w-16 bg-destructive/50")} />
         </div>
-        <div className={cn(line, "bg-emerald-500/10 ps-8")}>
-          <span className={cn(bar, "w-24 bg-emerald-500/60")} />
+        <div className={cn(line, "bg-chart-2/10 ps-8")}>
+          <span className={cn(bar, "w-24 bg-chart-2/60")} />
           <span className="h-4 w-0.5 rounded-full bg-foreground" />
         </div>
         <div className={line}>
@@ -254,7 +255,7 @@ function BentoGridDemo() {
     <section aria-labelledby="bento-grid-demo-title" className="w-full max-w-5xl">
       <h2
         id="bento-grid-demo-title"
-        className="max-w-lg text-balance font-display font-semibold text-3xl tracking-tight sm:text-4xl"
+        className="max-w-lg text-balance font-display font-semibold text-3xl tracking-tight @lg:text-4xl"
       >
         The details are already done
       </h2>
@@ -292,15 +293,22 @@ function BentoGridLinksDemo() {
       {guides.map((guide) => (
         <BentoCard key={guide.title} asChild className="group/guide p-5">
           <a
-            href={`https://evaui.dev/docs/${guide.title.toLowerCase()}`}
+            href={`https://evaui.tech/docs/${guide.title.toLowerCase()}`}
             onClick={(event) => event.preventDefault()}
           >
             <span className="flex items-center justify-between text-muted-foreground">
-              <HugeiconsIcon icon={guide.icon} strokeWidth={1.75} className="size-5" />
+              <HugeiconsIcon
+                icon={guide.icon}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="size-5"
+              />
+              {/* Brightens on hover and stays put; it points the other way in RTL. */}
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
                 strokeWidth={2}
-                className="group-hover/guide:-translate-y-0.5 size-4 opacity-50 transition-[translate,opacity] duration-200 group-hover/guide:translate-x-0.5 group-hover/guide:opacity-100 motion-reduce:translate-none"
+                aria-hidden="true"
+                className="size-4 opacity-50 transition-opacity duration-200 group-hover/guide:opacity-100 group-focus-visible/guide:opacity-100 rtl:-scale-x-100"
               />
             </span>
             <BentoCardHeader className="p-0 pt-12">
@@ -348,15 +356,16 @@ function BentoGridRowsDemo() {
           <BentoCardTitle>Design review</BentoCardTitle>
         </BentoCardHeader>
         <ol className="flex flex-1 flex-col justify-end gap-3 p-6 pt-0 text-sm">
-          {["Grace Hopper", "Hedy Lamarr", "Ada Lovelace"].map((name) => (
-            <li key={name} className="flex items-center gap-2.5">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-medium text-[0.625rem]">
-                {name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")}
-              </span>
-              <span className="truncate">{name}</span>
+          {[people.noah, people.priya, people.maya].map((person) => (
+            <li key={person.name} className="flex items-center gap-2.5">
+              <img
+                src={person.avatar}
+                alt=""
+                width={28}
+                height={28}
+                className="size-7 shrink-0 rounded-full bg-muted object-cover"
+              />
+              <span className="truncate">{person.name}</span>
             </li>
           ))}
         </ol>

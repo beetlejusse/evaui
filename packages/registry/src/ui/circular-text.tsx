@@ -19,10 +19,20 @@ export interface CircularTextProps extends React.HTMLAttributes<HTMLSpanElement>
   pauseOnHover?: boolean;
   /** What sits still in the middle: an icon, a number, a short word. */
   children?: React.ReactNode;
+  /** What assistive tech reads. Defaults to the text once, its separators read as pauses. */
+  label?: string;
 }
 
 /** Rounded, so the server and every browser print the same number. */
 const round = (value: number) => Number(value.toFixed(2));
+
+/** The text as it should be heard: "Watch the film · 2 min ·" reads "Watch the film, 2 min". */
+function spoken(text: string): string {
+  return text
+    .replace(/\s*[·•∙✦✧★☆|]+\s*/gu, ", ")
+    .replace(/^[,\s]+|[,\s]+$/gu, "")
+    .trim();
+}
 
 /**
  * Text set around a circle and turning slowly, with a still center.
@@ -33,8 +43,9 @@ const round = (value: number) => Number(value.toFixed(2));
  * and a background turn it into a seal. Pure SVG and CSS, so it works in server
  * components.
  *
- * The ring is exposed as an image named by `text`, which also names a link or
- * button around it. It turns for as long as it is on the page: use
+ * The ring is exposed as an image named by `text`, read once and with its
+ * separators as pauses (or by `label`), which also names a link or button
+ * around it. It turns for as long as it is on the page: use
  * `pauseOnHover`, or `paused` with a control of your own, when it sits next to
  * something to read. Reduced motion keeps it still.
  */
@@ -51,6 +62,7 @@ const CircularText = React.forwardRef<HTMLSpanElement, CircularTextProps>(
       paused = false,
       pauseOnHover = false,
       children,
+      label,
       ...props
     },
     ref
@@ -90,14 +102,15 @@ const CircularText = React.forwardRef<HTMLSpanElement, CircularTextProps>(
       >
         <svg
           role="img"
-          aria-label={text.trim()}
+          aria-label={label ?? spoken(text)}
           viewBox={`0 0 ${size} ${size}`}
           className={cn(
             "pointer-events-none col-start-1 row-start-1 size-full select-none overflow-visible fill-current [direction:ltr]",
             "animate-[spin_var(--circular-text-duration)_linear_infinite] motion-reduce:animate-none",
             reverse && "[animation-direction:reverse]",
+            // A link or a button around the ring counts as focus inside it.
             pauseOnHover &&
-              "group-focus-within/circular-text:[animation-play-state:paused] group-hover/circular-text:[animation-play-state:paused]",
+              "group-focus-within/circular-text:[animation-play-state:paused] group-hover/circular-text:[animation-play-state:paused] [a:focus-visible_&]:[animation-play-state:paused] [button:focus-visible_&]:[animation-play-state:paused]",
             paused && "[animation-play-state:paused]"
           )}
         >

@@ -50,11 +50,16 @@ const features = [
 
 function SpotlightCardDemo() {
   return (
-    <SpotlightGroup className="grid w-full max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <SpotlightGroup className="grid w-full max-w-4xl gap-3 @lg:grid-cols-2 @4xl:grid-cols-3">
       {features.map((feature) => (
         <SpotlightCard key={feature.title} className="p-5">
           <span className="grid size-9 place-items-center rounded-lg border bg-background text-foreground">
-            <HugeiconsIcon icon={feature.icon} strokeWidth={1.8} className="size-4.5" />
+            <HugeiconsIcon
+              icon={feature.icon}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="size-4.5"
+            />
           </span>
           <h3 className="mt-8 font-medium">{feature.title}</h3>
           <p className="mt-1 text-pretty text-muted-foreground text-sm">{feature.text}</p>
@@ -73,7 +78,8 @@ function SpotlightCardLinkDemo() {
           <HugeiconsIcon
             icon={ArrowUpRight01Icon}
             strokeWidth={2}
-            className="size-4 text-muted-foreground transition-colors group-hover:text-foreground"
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground rtl:-scale-x-100"
           />
         </span>
         <span className="mt-10 block font-display font-semibold text-2xl leading-tight tracking-tight">
@@ -113,7 +119,7 @@ function SpotlightCardColorDemo() {
     <SpotlightGroup
       size={460}
       intensity={1.3}
-      className="grid w-full max-w-3xl gap-3 sm:grid-cols-3"
+      className="grid w-full max-w-3xl gap-3 @lg:grid-cols-3"
     >
       {plans.map((plan) => (
         <SpotlightCard key={plan.name} color={plan.color}>

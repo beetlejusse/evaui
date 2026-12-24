@@ -17,7 +17,8 @@ export interface SwitchProps extends React.ComponentPropsWithoutRef<typeof Switc
  * Renders a `role="switch"` button that flips with Space or Enter and submits
  * with native forms through `name` / `value`. Give it a `Label` (matching
  * `htmlFor` / `id`) or an `aria-label`. The thumb mirrors in RTL and stops
- * animating under `prefers-reduced-motion`.
+ * animating under `prefers-reduced-motion`. The hit area reaches 6px above
+ * and below the track, so even the small size is a 24px-tall target.
  */
 const Switch = React.forwardRef<React.ComponentRef<typeof SwitchPrimitive.Root>, SwitchProps>(
   ({ className, size = "default", ...props }, ref) => (
@@ -26,12 +27,12 @@ const Switch = React.forwardRef<React.ComponentRef<typeof SwitchPrimitive.Root>,
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs outline-none transition-[color,box-shadow,background-color]",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs outline-hidden transition-[color,box-shadow,background-color] after:absolute after:inset-x-0 after:-inset-y-1.5",
         "data-[size=default]:h-[1.15rem] data-[size=sm]:h-3.5 data-[size=default]:w-8 data-[size=sm]:w-6",
         "data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
         className
       )}
       {...props}

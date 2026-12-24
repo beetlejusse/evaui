@@ -43,7 +43,8 @@ export type AlertDialogContentProps = React.ComponentPropsWithoutRef<
  * returns to the trigger on close. Escape cancels; clicking the overlay does
  * not dismiss it, so the user has to answer. Always include an
  * `AlertDialogTitle` and an `AlertDialogDescription`, which name and describe
- * the dialog for assistive tech.
+ * the dialog for assistive tech. Content taller than the viewport scrolls
+ * inside the panel; with reduced motion the panel fades without scaling.
  */
 const AlertDialogContent = React.forwardRef<
   React.ComponentRef<typeof AlertDialogPrimitive.Content>,
@@ -55,10 +56,10 @@ const AlertDialogContent = React.forwardRef<
       ref={ref}
       data-slot="alert-dialog-content"
       className={cn(
-        "-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg outline-hidden duration-200 sm:max-w-lg",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto overscroll-contain rounded-lg border bg-background p-6 shadow-lg outline-hidden sm:max-w-lg",
+        "ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-150 data-[state=open]:duration-200",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "motion-safe:data-[state=closed]:zoom-out-99 motion-safe:data-[state=open]:zoom-in-98",
         className
       )}
       {...props}
@@ -72,7 +73,7 @@ const AlertDialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
     <div
       ref={ref}
       data-slot="alert-dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-2 text-center sm:text-start", className)}
       {...props}
     />
   )
@@ -98,7 +99,7 @@ const AlertDialogTitle = React.forwardRef<
   <AlertDialogPrimitive.Title
     ref={ref}
     data-slot="alert-dialog-title"
-    className={cn("font-semibold text-lg leading-none", className)}
+    className={cn("text-balance font-semibold text-lg leading-snug", className)}
     {...props}
   />
 ));

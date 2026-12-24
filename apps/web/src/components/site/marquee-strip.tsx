@@ -3,7 +3,7 @@ import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Marquee } from "@evaui/registry/ui/marquee";
 
 const principles = [
-  "Copy, don't install",
+  "Copy, don’t depend",
   "Yours to edit",
   "Accessible by default",
   "Themeable to the token",

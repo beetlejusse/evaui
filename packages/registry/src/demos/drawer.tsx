@@ -128,7 +128,7 @@ const regions = [
   "San Francisco, USA",
   "Portland, USA",
   "Montreal, Canada",
-  "Sao Paulo, Brazil",
+  "São Paulo, Brazil",
   "Dublin, Ireland",
   "London, United Kingdom",
   "Paris, France",
@@ -158,7 +158,7 @@ function DrawerScrollDemo() {
               Where your functions run. Pick the one closest to your users.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="grid gap-1 overflow-y-auto px-4 pt-1 pb-4">
+          <div className="grid gap-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
             {regions.map((name) => (
               <DrawerClose asChild key={name}>
                 <Button

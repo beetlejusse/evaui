@@ -31,7 +31,7 @@ function InputOTPDemo() {
           <InputOTPSlot index={5} />
         </InputOTPGroup>
       </InputOTP>
-      <p className="text-muted-foreground text-sm">We sent a 6-character code to ada@evaui.dev.</p>
+      <p className="text-muted-foreground text-sm">We sent a 6-character code to ada@evaui.tech.</p>
     </div>
   );
 }
@@ -85,10 +85,11 @@ function InputOTPPatternDemo() {
   );
 }
 
-type Status = "idle" | "verifying" | "verified" | "invalid";
+type Status = "idle" | "incomplete" | "verifying" | "verified" | "invalid";
 
 const messages: Record<Status, string> = {
   idle: "Enter 123456 to pass verification.",
+  incomplete: "Enter all 6 digits of the code.",
   verifying: "Verifying…",
   verified: "Code accepted. You are signed in.",
   invalid: "That code is not right. Try again.",
@@ -97,6 +98,7 @@ const messages: Record<Status, string> = {
 function InputOTPControlledDemo() {
   const [code, setCode] = React.useState("");
   const [status, setStatus] = React.useState<Status>("idle");
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (status !== "verifying") return;
@@ -106,21 +108,35 @@ function InputOTPControlledDemo() {
     return () => window.clearTimeout(timer);
   }, [status, code]);
 
+  /** The field is disabled while verifying, so give it focus back when the code fails. */
+  React.useEffect(() => {
+    if (status === "invalid") inputRef.current?.focus();
+  }, [status]);
+
   const reset = () => {
     setCode("");
     setStatus("idle");
+    inputRef.current?.focus();
   };
+
+  const busy = status === "verifying" || status === "verified";
 
   return (
     <form
       className="grid justify-items-center gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (code.length === 6) setStatus("verifying");
+        if (code.length === 6) {
+          setStatus("verifying");
+          return;
+        }
+        setStatus("incomplete");
+        inputRef.current?.focus();
       }}
     >
       <Label htmlFor="input-otp-demo-controlled">Two-factor code</Label>
       <InputOTP
+        ref={inputRef}
         id="input-otp-demo-controlled"
         maxLength={6}
         pattern={REGEXP_ONLY_DIGITS}
@@ -130,8 +146,8 @@ function InputOTPControlledDemo() {
           setStatus("idle");
         }}
         onComplete={() => setStatus("verifying")}
-        disabled={status === "verifying" || status === "verified"}
-        aria-invalid={status === "invalid"}
+        disabled={busy}
+        aria-invalid={status === "invalid" || status === "incomplete"}
         aria-describedby="input-otp-demo-controlled-status"
       >
         <InputOTPGroup>
@@ -147,22 +163,18 @@ function InputOTPControlledDemo() {
         id="input-otp-demo-controlled-status"
         aria-live="polite"
         className={
-          status === "invalid"
+          status === "invalid" || status === "incomplete"
             ? "text-destructive text-sm"
             : status === "verified"
-              ? "text-emerald-700 text-sm dark:text-emerald-400"
+              ? "font-medium text-foreground text-sm"
               : "text-muted-foreground text-sm"
         }
       >
         {messages[status]}
       </p>
       <div className="flex gap-2">
-        <Button
-          type="submit"
-          size="sm"
-          disabled={code.length < 6 || status === "verifying" || status === "verified"}
-        >
-          Verify
+        <Button type="submit" size="sm" disabled={busy}>
+          {status === "verifying" ? "Verifying…" : "Verify"}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={reset}>
           Start over

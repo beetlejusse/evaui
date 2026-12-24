@@ -79,7 +79,7 @@ function SonnerDemo() {
         onClick={() =>
           toast("Invite sent", {
             ...scoped,
-            description: "Grace Hopper will get an email at grace@evaui.dev.",
+            description: "Grace Hopper will get an email at grace@evaui.tech.",
           })
         }
       >
@@ -99,9 +99,12 @@ function SonnerTypesDemo() {
       <Button
         variant="outline"
         onClick={() =>
+          // An error stays until it is dismissed, so it cannot vanish before it is read.
           toast.error("Could not save changes", {
             ...scoped,
             description: "The connection dropped. Try again.",
+            duration: Number.POSITIVE_INFINITY,
+            closeButton: true,
           })
         }
       >
@@ -130,9 +133,12 @@ function SonnerActionDemo() {
       <Button
         variant="outline"
         onClick={() =>
+          // A toast with an action stays until it is used or closed, so there is time to reach it.
           toast("Project archived", {
             ...scoped,
             description: "evaui-docs moved to the archive. It is deleted after 30 days.",
+            duration: Number.POSITIVE_INFINITY,
+            closeButton: true,
             action: {
               label: "Undo",
               onClick: () => toast.success("Project restored", scoped),
@@ -149,7 +155,7 @@ function SonnerActionDemo() {
 /** A stand-in for a request: resolves after two seconds. */
 function deploy() {
   return new Promise<{ url: string }>((resolve) => {
-    setTimeout(() => resolve({ url: "evaui.dev" }), 2000);
+    setTimeout(() => resolve({ url: "evaui.tech" }), 2000);
   });
 }
 

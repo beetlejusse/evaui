@@ -40,13 +40,21 @@ const TIMELINE = {
     "cover calc(50% - 5 * (var(--coverflow-width) + var(--coverflow-gap))) cover calc(50% + 5 * (var(--coverflow-width) + var(--coverflow-gap)))",
 } as React.CSSProperties;
 
+/** Milliseconds a glide to the next item takes, and how much each further item adds. */
+const GLIDE = 620;
+const STRIDE = 110;
+
+/** Leaves at once and settles slowly (easeOutCubic). */
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
 /**
  * A horizontal gallery where the item in the center faces you and its
  * neighbors turn away in depth.
  *
  * It is a native scroll area with snap points, so swiping, trackpads, and
  * momentum work as usual; CSS view timelines add the depth, off the main
- * thread. Without support for them, and under reduced motion, it is a flat
+ * thread. The buttons, the keys, and a click on a side item glide to their
+ * item on a slower curve than the browser's own smooth scrolling. Without support for them, and under reduced motion, it is a flat
  * row that fades toward the sides.
  *
  * Follows the carousel pattern: give it an `aria-label`. The gallery takes
@@ -79,20 +87,57 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
     /** Where the gallery is heading, so quick key presses add up. */
     const heading = React.useRef(current);
 
-    const center = React.useCallback((index: number, behavior: ScrollBehavior) => {
-      const track = trackRef.current;
-      const item = track?.children[index];
-      if (!track || !item) return;
-      heading.current = index;
-      const from = item.getBoundingClientRect();
-      const to = track.getBoundingClientRect();
-      track.scrollBy({ left: from.left + from.width / 2 - (to.left + to.width / 2), behavior });
+    /** The running glide, as its animation frame. 0 when the gallery is at rest. */
+    const glide = React.useRef(0);
+
+    const land = React.useCallback(() => {
+      cancelAnimationFrame(glide.current);
+      glide.current = 0;
+      trackRef.current?.style.removeProperty("scroll-snap-type");
     }, []);
+
+    const center = React.useCallback(
+      (index: number, glides: boolean) => {
+        const track = trackRef.current;
+        const item = track?.children[index];
+        if (!track || !item) return;
+        land();
+        heading.current = index;
+        const from = item.getBoundingClientRect();
+        const to = track.getBoundingClientRect();
+        const start = track.scrollLeft;
+        const distance = from.left + from.width / 2 - (to.left + to.width / 2);
+        if (!glides || Math.abs(distance) < 1) {
+          track.scrollLeft = start + distance;
+          return;
+        }
+
+        // The browser's own smooth scrolling is short and cannot be tuned, so
+        // the gallery is moved by hand: it leaves at once and settles slowly.
+        // A longer trip takes a little longer, never in proportion.
+        const places = Math.abs(distance) / from.width;
+        const duration = Math.min(GLIDE + STRIDE * Math.max(places - 1, 0), 1000);
+        // Snap points would pull every frame to the nearest item.
+        track.style.scrollSnapType = "none";
+        let began = 0;
+        const frame = (now: number) => {
+          began ||= now;
+          const elapsed = Math.min((now - began) / duration, 1);
+          track.scrollLeft = start + distance * easeOut(elapsed);
+          if (elapsed < 1) glide.current = requestAnimationFrame(frame);
+          else land();
+        };
+        glide.current = requestAnimationFrame(frame);
+      },
+      [land]
+    );
 
     const go = (index: number) => {
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      center(Math.max(0, Math.min(index, count - 1)), still ? "instant" : "smooth");
+      center(Math.max(0, Math.min(index, count - 1)), !still);
     };
+
+    React.useEffect(() => land, [land]);
 
     // Every time the track gets a size: at first, when a hidden tab opens, and
     // when the container is resized. It runs before the browser paints.
@@ -100,7 +145,7 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
       const track = trackRef.current;
       if (!track) return;
       const observer = new ResizeObserver(() => {
-        if (track.clientWidth > 0) center(heading.current, "instant");
+        if (track.clientWidth > 0) center(heading.current, false);
       });
       observer.observe(track);
       return () => observer.disconnect();
@@ -132,15 +177,28 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
         { root: track, rootMargin: "0px -50%" }
       );
       for (const item of track.children) observer.observe(item);
+      // Every frame of a glide ends a scroll of its own. Those do not count.
       const settle = () => {
-        if (last !== -1) heading.current = last;
+        if (last !== -1 && !glide.current) heading.current = last;
+      };
+      // A hand on the gallery takes over from a glide. A wheel that only
+      // moves the page up or down is not one.
+      const touch = () => {
+        if (glide.current) land();
+      };
+      const wheel = (event: WheelEvent) => {
+        if (glide.current && (event.deltaX !== 0 || event.shiftKey)) land();
       };
       track.addEventListener("scrollend", settle);
+      track.addEventListener("wheel", wheel, { passive: true });
+      track.addEventListener("touchstart", touch, { passive: true });
       return () => {
         observer.disconnect();
         track.removeEventListener("scrollend", settle);
+        track.removeEventListener("wheel", wheel);
+        track.removeEventListener("touchstart", touch);
       };
-    }, [count]);
+    }, [count, land]);
 
     return (
       <div
@@ -148,11 +206,7 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
         role="region"
         aria-roledescription="carousel"
         data-slot="coverflow"
-        className={cn(
-          // The ring sits here because the fading edges of the track would hide it.
-          "@container w-full rounded-xl ring-ring/50 has-[>[data-slot=coverflow-track]:focus-visible]:ring-[3px]",
-          className
-        )}
+        className={cn("@container w-full", className)}
         style={
           {
             "--coverflow-width": `min(${itemWidth}px, 68cqi)`,
@@ -163,48 +217,54 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
         }
         {...props}
       >
+        {/* The focus ring of the track sits here, where its fading edges cannot hide it. */}
         <div
-          ref={trackRef}
-          data-slot="coverflow-track"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
-          tabIndex={0}
-          className={cn(
-            // Always left to right, because view timelines measure right-to-left
-            // rows unreliably. There, the items take the reverse order instead.
-            "[direction:ltr]",
-            "relative flex snap-x snap-mandatory gap-(--coverflow-gap) overflow-x-auto overscroll-x-contain rounded-xl py-8 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            // Room for the first and the last item to reach the center.
-            "px-[calc(50%-var(--coverflow-width)/2)]",
-            "[mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
-          )}
-          onKeyDown={(event) => {
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-            const rtl = event.currentTarget.matches(":dir(rtl)");
-            if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) go(heading.current + 1);
-            else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) go(heading.current - 1);
-            else if (event.key === "Home") go(0);
-            else if (event.key === "End") go(count - 1);
-            else return;
-            event.preventDefault();
-          }}
+          data-slot="coverflow-viewport"
+          className="rounded-xl has-[>[data-slot=coverflow-track]:focus-visible]:ring-2 has-[>[data-slot=coverflow-track]:focus-visible]:ring-ring has-[>[data-slot=coverflow-track]:focus-visible]:ring-offset-2 has-[>[data-slot=coverflow-track]:focus-visible]:ring-offset-background"
         >
-          {items.map((item, index) => (
-            <ItemContext.Provider
-              // biome-ignore lint/suspicious/noArrayIndexKey: an item is identified by its place in the row
-              key={index}
-              value={{
-                index,
-                count,
-                focus: () => {
-                  if (index === current) return false;
-                  go(index);
-                  return true;
-                },
-              }}
-            >
-              {item}
-            </ItemContext.Provider>
-          ))}
+          <div
+            ref={trackRef}
+            data-slot="coverflow-track"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area has to take focus to be scrolled with the keyboard
+            tabIndex={0}
+            className={cn(
+              // Always left to right, because view timelines measure right-to-left
+              // rows unreliably. There, the items take the reverse order instead.
+              "[direction:ltr]",
+              "relative flex snap-x snap-mandatory gap-(--coverflow-gap) overflow-x-auto overscroll-x-contain rounded-xl py-8 focus-visible:outline-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              // Room for the first and the last item to reach the center.
+              "px-[calc(50%-var(--coverflow-width)/2)]",
+              "[mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+            )}
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return;
+              const rtl = event.currentTarget.matches(":dir(rtl)");
+              if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) go(heading.current + 1);
+              else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) go(heading.current - 1);
+              else if (event.key === "Home") go(0);
+              else if (event.key === "End") go(count - 1);
+              else return;
+              event.preventDefault();
+            }}
+          >
+            {items.map((item, index) => (
+              <ItemContext.Provider
+                // biome-ignore lint/suspicious/noArrayIndexKey: an item is identified by its place in the row
+                key={index}
+                value={{
+                  index,
+                  count,
+                  focus: () => {
+                    if (index === current) return false;
+                    go(index);
+                    return true;
+                  },
+                }}
+              >
+                {item}
+              </ItemContext.Provider>
+            ))}
+          </div>
         </div>
         {controls || caption ? (
           <div
@@ -215,16 +275,21 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Previous"
+                aria-label="Previous item"
                 aria-disabled={current > 0 ? undefined : true}
                 className="rounded-full aria-disabled:opacity-50"
                 onClick={() => go(heading.current - 1)}
               >
-                <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="rtl:rotate-180" />
+                <HugeiconsIcon
+                  icon={ArrowLeft01Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="rtl:rotate-180"
+                />
               </Button>
             ) : null}
             {caption ? (
-              <div aria-live="polite" className="min-w-0 flex-1 text-center">
+              <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 text-center">
                 {caption}
               </div>
             ) : null}
@@ -232,12 +297,17 @@ const Coverflow = React.forwardRef<HTMLDivElement, CoverflowProps>(
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Next"
+                aria-label="Next item"
                 aria-disabled={current < count - 1 ? undefined : true}
                 className="rounded-full aria-disabled:opacity-50"
                 onClick={() => go(heading.current + 1)}
               >
-                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="rtl:rotate-180" />
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="rtl:rotate-180"
+                />
               </Button>
             ) : null}
           </div>

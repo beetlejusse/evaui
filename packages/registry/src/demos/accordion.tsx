@@ -59,7 +59,7 @@ function AccordionMultipleDemo() {
         <AccordionItem key={group.value} value={group.value}>
           <AccordionTrigger className="py-3">{group.label}</AccordionTrigger>
           <AccordionContent>
-            <ul className="grid gap-2">
+            <ul className="grid gap-2 p-1">
               {group.options.map((option) => {
                 const id = `accordion-demo-${group.value}-${option.toLowerCase().replace(" ", "-")}`;
                 return (
@@ -121,7 +121,7 @@ function AccordionCardDemo() {
           disabled={section.disabled}
           className="px-4"
         >
-          <AccordionTrigger className="hover:no-underline">
+          <AccordionTrigger className="hover:no-underline focus-visible:ring-offset-card">
             <span className="flex items-center gap-3">
               <HugeiconsIcon
                 icon={section.icon}

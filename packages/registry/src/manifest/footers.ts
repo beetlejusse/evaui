@@ -1,0 +1,242 @@
+import { HUGEICONS_DEPS, type PropDef, type RegistryEntry, uiItem } from "./define";
+
+const linkComponentProp: PropDef = {
+  name: "linkComponent",
+  type: "React.ElementType",
+  default: '"a"',
+  description: "Rendered in place of <a> for every link, such as the Link of your router.",
+};
+
+export const footerEntries: RegistryEntry[] = [
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "wordmark-footer",
+      title: "Wordmark Footer",
+      description:
+        "A page footer that signs off with the brand name set across its full width. A soft light in your primary color rests under the letters and follows the pointer. Comes with link columns, social links, a status pill, and a frosted glass variant.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "wordmark",
+        type: "string",
+        default: '"Acme"',
+        description:
+          "The brand name at the bottom. It is measured to span the footer, so short names stand taller than long ones.",
+      },
+      {
+        name: "logo / tagline / action",
+        type: "ReactNode",
+        description:
+          "The first column: a brand mark (the wordmark as text by default), a sentence under it, and a slot for a button or a field.",
+      },
+      {
+        name: "columns",
+        type: "WordmarkFooterColumn[]",
+        default: "defaultWordmarkFooterColumns",
+        description:
+          "Link columns. A link takes a label, an href, an optional badge, and external to open in a new tab. Pass an empty array for a footer with only the legal bar.",
+      },
+      {
+        name: "socials",
+        type: "WordmarkFooterSocial[]",
+        description: "Icon links under the brand. The label is read by screen readers.",
+      },
+      {
+        name: "status",
+        type: '{ label: string; href?: string; tone?: "operational" | "degraded" | "down" }',
+        description:
+          "A live status pill in the bottom bar. With an href it links to your status page.",
+      },
+      {
+        name: "legal / legalLinks",
+        type: "ReactNode / WordmarkFooterLink[]",
+        description:
+          "The copyright line, which defaults to the year and the wordmark, and the small links beside it.",
+      },
+      {
+        name: "variant",
+        type: '"plain" | "glass"',
+        default: '"plain"',
+        description:
+          "glass lifts the content onto a frosted panel that overlaps the wordmark and strengthens the light behind it.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the light on the wordmark.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description:
+          "Let the light follow the pointer. When off, and on touch screens, it rests at the bottom center.",
+      },
+      {
+        name: "wordmarkClassName",
+        type: "string",
+        description:
+          "Classes for the wordmark, such as a display font, a weight, or letter spacing.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "wordmark-footer-glass",
+        title: "Frosted glass",
+        description:
+          "The panel floats over the wordmark and the light, so both show through it. The status pill takes a tone.",
+        code: `<WordmarkFooter
+  variant="glass"
+  wordmark="Halo"
+  color="oklch(0.72 0.19 300)"
+  tagline="A calmer inbox, sorted before you open it."
+  action={<Button size="sm">Get early access</Button>}
+  socials={socials}
+  legalLinks={[
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
+  ]}
+  status={{ label: "Degraded performance", tone: "degraded" }}
+/>`,
+      },
+      {
+        name: "wordmark-footer-minimal",
+        title: "Monochrome, no columns",
+        description:
+          "An empty columns array leaves the legal bar and the wordmark. Set the light to the foreground color for a footer with no accent at all.",
+        code: `<WordmarkFooter
+  wordmark="studio north"
+  columns={[]}
+  legal="© 2026 Studio North. Made in Tromsø."
+  legalLinks={[
+    { label: "Instagram", href: "https://instagram.com", external: true },
+    { label: "hello@studionorth.no", href: "mailto:hello@studionorth.no" },
+  ]}
+  color="var(--foreground)"
+  wordmarkClassName="font-medium tracking-[-0.06em]"
+/>`,
+      },
+    ],
+  },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "brutalist-footer",
+      title: "Brutalist Footer",
+      description:
+        "A neo-brutalist page footer: thick rules, flat blocks of color, and hard shadows that buttons sink into when pressed. Comes with a ticker, a newsletter field, social links, and a back-to-top button.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/marquee", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: '"Acme" / undefined',
+        description: "The brand name, set large over a hard shadow, and a sentence under it.",
+      },
+      {
+        name: "columns",
+        type: "BrutalistFooterColumn[]",
+        default: "defaultBrutalistFooterColumns",
+        description:
+          "Link columns, each in its own cell. Give a column a color for a flat fill; its text stays dark in both themes.",
+      },
+      {
+        name: "ticker / tickerPaused",
+        type: "ReactNode[] / boolean",
+        default: "undefined / false",
+        description:
+          "Phrases that scroll across the top, and a freeze for them. The ticker also pauses on hover and while focus is inside it.",
+      },
+      {
+        name: "newsletter",
+        type: "BrutalistFooterNewsletter",
+        description:
+          "An email field in the brand cell: title, placeholder, button, success, and onSubmit. Return a promise from onSubmit to hold the button while it settles; reject it to show an error.",
+      },
+      {
+        name: "socials",
+        type: "BrutalistFooterSocial[]",
+        description: "Square icon links under the brand. The label is read by screen readers.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"oklch(0.9 0.17 98)"',
+        description: "CSS color of the ticker, the buttons, and the shadow under the brand name.",
+      },
+      {
+        name: "legal",
+        type: "ReactNode",
+        description: "The copyright line in the bottom bar.",
+      },
+      {
+        name: "backToTop",
+        type: "boolean | string",
+        default: "true",
+        description: "The back-to-top button. Pass false to hide it, or a string for its label.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "brutalist-footer-colors",
+        title: "Your own colors",
+        description: "One accent for the buttons and a fill for each column. No ticker.",
+        code: `<BrutalistFooter
+  brand="Tofu"
+  accent="oklch(0.8 0.17 45)"
+  tagline="Plant-based lunch, delivered before noon."
+  columns={[
+    {
+      title: "Menu",
+      color: "oklch(0.9 0.12 125)",
+      links: [
+        { label: "This week", href: "/week" },
+        { label: "Bowls", href: "/bowls" },
+        { label: "Sides", href: "/sides" },
+      ],
+    },
+    {
+      title: "Help",
+      color: "oklch(0.85 0.09 200)",
+      links: [
+        { label: "Delivery areas", href: "/areas" },
+        { label: "Allergens", href: "/allergens" },
+        { label: "Contact", href: "/contact" },
+      ],
+    },
+  ]}
+  socials={socials}
+  backToTop="Up"
+/>`,
+      },
+      {
+        name: "brutalist-footer-plain",
+        title: "Monochrome",
+        description:
+          "Leave the column colors out and pick a grey accent. The rules and shadows already follow the foreground color.",
+        code: `<BrutalistFooter
+  brand="Index"
+  accent="oklch(0.7 0 0)"
+  ticker={["Issue 14 out now", "Essays on tools", "Printed in two colors"]}
+  columns={[
+    { title: "Read", links: [{ label: "Latest issue", href: "/latest" }] },
+    { title: "Write", links: [{ label: "Pitch us", href: "/pitch" }] },
+    { title: "Follow", links: [{ label: "RSS", href: "/rss" }] },
+  ]}
+/>`,
+      },
+    ],
+  },
+];

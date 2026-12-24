@@ -17,10 +17,11 @@ export interface GradientTextProps extends React.HTMLAttributes<HTMLElement> {
   paused?: boolean;
 }
 
+/** Dark enough on a light background for 3:1 at heading sizes, and light enough on a dark one. */
 const DEFAULT_COLORS = [
   "var(--primary)",
-  "color-mix(in oklab, var(--primary) 45%, oklch(0.66 0.23 5))",
-  "color-mix(in oklab, var(--primary) 12%, oklch(0.69 0.19 45))",
+  "color-mix(in oklab, var(--primary) 45%, oklch(0.64 0.23 5))",
+  "color-mix(in oklab, var(--primary) 12%, oklch(0.64 0.19 45))",
 ];
 
 /** Room each color gets along the gradient, in ems of the text. */

@@ -144,30 +144,43 @@ function useSeen(ref: React.RefObject<Element | null>, enabled: boolean) {
 const timing =
   "noscript:animate-none motion-reduce:animate-none data-[state=waiting]:[animation-play-state:paused]";
 
-const sweep =
-  "animate-[text-highlight-sweep_var(--highlight-duration)_cubic-bezier(0.6,0,0.2,1)_var(--highlight-delay)_both]";
+const sweep = cn(
+  timing,
+  "animate-[text-highlight-sweep_var(--highlight-duration)_cubic-bezier(0.6,0,0.2,1)_var(--highlight-delay)_both]"
+);
+
+const draw = cn(
+  timing,
+  "animate-[text-highlight-draw_var(--highlight-duration)_cubic-bezier(0.6,0,0.3,1)_var(--highlight-delay)_both]"
+);
+
+/** True while one of the drawing animations inside the host is still to finish. */
+function drawing(host: HTMLElement): boolean {
+  return host
+    .getAnimations({ subtree: true })
+    .some(
+      (animation) =>
+        "animationName" in animation &&
+        String(animation.animationName).startsWith("text-highlight-") &&
+        animation.playState !== "finished"
+    );
+}
 
 const variantClasses: Record<TextHighlightVariant, string> = {
   // Square ends, slightly slanted, with a little more ink where the pen rests.
   marker: cn(
-    timing,
-    sweep,
     "-mx-[0.14em] box-decoration-clone bg-no-repeat px-[0.14em]",
     "[--highlight-ink:color-mix(in_oklab,var(--highlight-color)_30%,transparent)] [--highlight-pool:color-mix(in_oklab,var(--highlight-color)_38%,transparent)]",
     "bg-[linear-gradient(100deg,transparent_0.14em,var(--highlight-pool)_calc(0.14em+0.5px),var(--highlight-ink)_0.5em,var(--highlight-ink)_calc(100%-0.5em),var(--highlight-pool)_calc(100%-0.14em-0.5px),transparent_calc(100%-0.14em))]",
     "bg-[length:100%_var(--highlight-stroke)] bg-[position:0_calc(100%-0.08em)] rtl:bg-[position:100%_calc(100%-0.08em)]"
   ),
   underline: cn(
-    timing,
-    sweep,
     "bg-[linear-gradient(var(--highlight-color),var(--highlight-color))] bg-no-repeat",
     "bg-[length:100%_var(--highlight-stroke)] bg-[position:0_calc(100%-0.08em)] rtl:bg-[position:100%_calc(100%-0.08em)]"
   ),
   // A background paints behind the letters, and a strike belongs on top. So the
   // letters become a second background, cut out of the text color, below it.
   strike: cn(
-    timing,
-    sweep,
     "bg-[linear-gradient(var(--highlight-color),var(--highlight-color)),linear-gradient(currentColor,currentColor)] bg-no-repeat",
     "[-webkit-text-fill-color:transparent] [background-clip:border-box,text] forced-colors:[-webkit-text-fill-color:currentColor]",
     "bg-[length:100%_var(--highlight-stroke),100%_100%] bg-[position:0_calc(100%-0.48em),0_0] rtl:bg-[position:100%_calc(100%-0.48em),0_0]"
@@ -188,6 +201,9 @@ const variantClasses: Record<TextHighlightVariant, string> = {
  * It renders a `<mark>`, or an `<s>` for a strike, so the emphasis is in the
  * markup too. Until it is drawn, and wherever it cannot be, the text is just
  * text. Under reduced motion the finished drawing is there from the start.
+ *
+ * It draws once: when the pen is done the animation is dropped, so a phrase
+ * that is hidden and shown again (a tab, a collapsed panel) is already marked.
  */
 const TextHighlight = React.forwardRef<HTMLElement, TextHighlightProps>(
   (
@@ -201,6 +217,7 @@ const TextHighlight = React.forwardRef<HTMLElement, TextHighlightProps>(
       delay = 0,
       duration = 0.8,
       strokeWidth = STROKES[variant],
+      onAnimationEnd,
       ...props
     },
     ref
@@ -210,6 +227,7 @@ const TextHighlight = React.forwardRef<HTMLElement, TextHighlightProps>(
     const seen = useSeen(hostRef, trigger === "view");
     const shape = variant === "circle" ? circlePath : variant === "box" ? boxPath : null;
     const outline = useOutline(hostRef, shape);
+    const [done, setDone] = React.useState(false);
 
     const Comp = variant === "strike" ? "s" : "mark";
     const state = seen ? "drawn" : "waiting";
@@ -223,8 +241,13 @@ const TextHighlight = React.forwardRef<HTMLElement, TextHighlightProps>(
         className={cn(
           "bg-transparent text-inherit no-underline",
           variantClasses[variant],
+          !shape && !done && sweep,
           className
         )}
+        onAnimationEnd={(event) => {
+          onAnimationEnd?.(event);
+          if (!done && seen && hostRef.current && !drawing(hostRef.current)) setDone(true);
+        }}
         style={
           {
             "--highlight-color": color,
@@ -250,8 +273,7 @@ const TextHighlight = React.forwardRef<HTMLElement, TextHighlightProps>(
               data-state={state}
               className={cn(
                 "fill-none stroke-(--highlight-color) [stroke-dasharray:1_1.2] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:var(--highlight-stroke)]",
-                "animate-[text-highlight-draw_var(--highlight-duration)_cubic-bezier(0.6,0,0.3,1)_var(--highlight-delay)_both]",
-                timing
+                !done && draw
               )}
             />
           </svg>

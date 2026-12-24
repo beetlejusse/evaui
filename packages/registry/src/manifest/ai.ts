@@ -101,7 +101,7 @@ export const aiEntries: RegistryEntry[] = [
       <PlusIcon />
     </Button>
   </PromptInputActions>
-  <PromptInputTextarea placeholder="Ask a follow-up" maxRows={6} />
+  <PromptInputTextarea placeholder="Ask a follow-up…" maxRows={6} />
   <PromptInputActions side="end">
     <PromptInputSubmit />
   </PromptInputActions>
@@ -130,7 +130,7 @@ export const aiEntries: RegistryEntry[] = [
     setStatus("idle");
   }}
 >
-  <PromptInputTextarea minRows={2} placeholder="Describe the problem" />
+  <PromptInputTextarea minRows={2} placeholder="Describe the problem…" />
   <PromptInputActions>
     <PromptInputSubmit />
   </PromptInputActions>
@@ -268,7 +268,7 @@ export const aiEntries: RegistryEntry[] = [
         type: "boolean",
         default: "false",
         description:
-          "ChatMessage: the text is still arriving. A caret follows the last word, and the actions stay hidden until it is done.",
+          "ChatMessage: the text is still arriving. A caret follows the last word (it holds still under reduced motion), the message is marked busy for assistive tech, and the actions stay hidden until it is done.",
       },
       {
         name: "label",
@@ -324,14 +324,14 @@ export const aiEntries: RegistryEntry[] = [
         name: "chat-message-markdown",
         title: "Rendered Markdown",
         description:
-          "The content styles the elements a Markdown renderer returns. Its rules are weaker than any class, so your own components keep their look.",
+          "The content styles the elements a Markdown renderer returns. Its rules are weaker than any class, so your own components keep their look. Long code lines scroll; give the pre a tabIndex so the keyboard can scroll it too.",
         code: `<ChatMessage from="assistant">
   <ChatMessageContent>
     <h3>Three days in Lisbon</h3>
     <p>Nine people, arriving on Wednesday evening.</p>
     <table>{days}</table>
     <blockquote>The ferry runs every 20 minutes until 01:30.</blockquote>
-    <pre>
+    <pre tabIndex={0} role="region" aria-label="Command">
       <code>{command}</code>
     </pre>
   </ChatMessageContent>
@@ -414,7 +414,7 @@ export const aiEntries: RegistryEntry[] = [
       container.current?.scrollTo({ top: container.current.scrollHeight });
     }}
   >
-    <PromptInputTextarea placeholder="Reply" />
+    <PromptInputTextarea placeholder="Reply…" />
     <PromptInputActions>
       <PromptInputSubmit />
     </PromptInputActions>
@@ -530,7 +530,8 @@ export const aiEntries: RegistryEntry[] = [
         name: "status",
         type: '"pending" | "running" | "success" | "error"',
         required: true,
-        description: "Where the call is. Shown with an icon and in words.",
+        description:
+          "Where the call is. Shown with an icon and in words, and each change after the first render is announced in a few words, such as “run_tests: Done”.",
       },
       {
         name: "input / output / error",
@@ -557,7 +558,8 @@ export const aiEntries: RegistryEntry[] = [
       {
         name: "onApprove / onDeny",
         type: "() => void",
-        description: "Ask the reader before a pending call runs. Either one adds the footer.",
+        description:
+          "Ask the reader before a pending call runs. Either one adds the footer; both buttons are described by the question, and focus returns to the header after an answer.",
       },
       {
         name: "question",

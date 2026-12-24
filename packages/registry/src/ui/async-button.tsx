@@ -103,7 +103,8 @@ function Mark({ d, drawn }: { d: string; drawn: boolean }) {
  * draws itself or a cross with a single shake, then its own label again. The
  * width glides between labels. While pending it ignores clicks but keeps
  * keyboard focus (`aria-disabled`, not `disabled`), and it blocks a second
- * submit of its form. Each change is announced politely.
+ * submit of its form. Its accessible name stays its own label throughout, and
+ * each change is announced politely from a status region beside it.
  *
  * Pass `state` to control it; the names match the status of most data
  * libraries. Under reduced motion the labels cross-fade in place, with no
@@ -219,17 +220,22 @@ const AsyncButton = React.forwardRef<HTMLButtonElement, AsyncButtonProps>(
             buttonVariants({ variant, size }),
             "relative overflow-hidden aria-disabled:cursor-default",
             "motion-safe:data-[state=error]:animate-[async-button-shake_0.45s_ease-in-out]",
-            "data-[state=error]:ring-[3px] data-[state=error]:ring-destructive/35",
+            // Marked like an invalid field, and never in place of the focus ring.
+            "data-[state=error]:not-focus-visible:ring-2 data-[state=error]:not-focus-visible:ring-destructive",
             className
           )}
           onClick={handleClick}
           {...props}
         >
-          {/* Every label stays mounted; only the current one takes up space. */}
+          {/*
+           * Every label stays mounted; only the current one takes up space. The
+           * idle label stays the accessible name in every state, so the name
+           * never changes under focus; the status region reports the rest.
+           */}
           {faces.map(([name, content]) => (
             <span
               key={name}
-              aria-hidden={name === current ? undefined : true}
+              aria-hidden={name === "idle" ? undefined : true}
               className={cn(
                 "flex shrink-0 items-center justify-center gap-[inherit] transition-[opacity,translate,visibility] ease-out",
                 size !== "icon" && "[&>svg:first-child]:-ms-1",
@@ -239,7 +245,10 @@ const AsyncButton = React.forwardRef<HTMLButtonElement, AsyncButtonProps>(
                 // The old label leaves before the new one arrives.
                 name === current
                   ? "delay-75 duration-200"
-                  : "invisible absolute inset-0 opacity-0 duration-100",
+                  : cn(
+                      "pointer-events-none absolute inset-0 opacity-0 duration-100",
+                      name !== "idle" && "invisible"
+                    ),
                 order[name] < order[current] && "motion-safe:-translate-y-2.5",
                 order[name] > order[current] && "motion-safe:translate-y-2.5"
               )}

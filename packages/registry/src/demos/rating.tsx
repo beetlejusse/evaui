@@ -89,6 +89,7 @@ function RatingReadOnlyDemo() {
 
 function RatingFormDemo() {
   const [result, setResult] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const ratingRef = React.useRef<HTMLDivElement>(null);
 
   return (
     <form
@@ -97,11 +98,12 @@ function RatingFormDemo() {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const score = Number(data.get("score"));
-        setResult(
-          score > 0
-            ? { ok: true, text: `Thanks. You sent ${score} of 5 hearts.` }
-            : { ok: false, text: "Pick at least one heart before sending." }
-        );
+        if (score > 0) {
+          setResult({ ok: true, text: `Thanks. You sent ${score} of 5 hearts.` });
+          return;
+        }
+        setResult({ ok: false, text: "Pick at least one heart before sending." });
+        ratingRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
       }}
       onReset={() => setResult(null)}
     >
@@ -110,16 +112,26 @@ function RatingFormDemo() {
           How much did you enjoy the workshop?
         </span>
         <Rating
+          ref={ratingRef}
           name="score"
           allowClear
           icon={<HugeiconsIcon icon={FavouriteIcon} strokeWidth={1.5} />}
           aria-labelledby="rating-demo-form-label"
+          aria-invalid={result?.ok === false ? true : undefined}
+          aria-describedby="rating-demo-form-message"
           getItemLabel={(value) => (value === 1 ? "1 heart" : `${value} hearts`)}
         />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="rating-demo-form-comment">Anything we should change?</Label>
-        <Textarea id="rating-demo-form-comment" name="comment" placeholder="Optional" />
+        <Label htmlFor="rating-demo-form-comment">
+          Anything we should change?
+          <span className="font-normal text-muted-foreground">Optional</span>
+        </Label>
+        <Textarea
+          id="rating-demo-form-comment"
+          name="comment"
+          placeholder="More hands-on exercises, a longer break…"
+        />
       </div>
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm">
@@ -129,14 +141,15 @@ function RatingFormDemo() {
           Reset
         </Button>
       </div>
-      {result ? (
-        <p
-          role={result.ok ? "status" : "alert"}
-          className={result.ok ? "text-muted-foreground text-sm" : "text-destructive text-sm"}
-        >
-          {result.text}
-        </p>
-      ) : null}
+      <p
+        id="rating-demo-form-message"
+        aria-live="polite"
+        className={
+          result?.ok === false ? "text-destructive text-sm" : "text-muted-foreground text-sm"
+        }
+      >
+        {result?.text}
+      </p>
     </form>
   );
 }

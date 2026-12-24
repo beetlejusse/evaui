@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { AppearanceMenu } from "@/components/appearance-menu";
 import { GlobalNav } from "@/components/site/global-nav";
 import { LandingActions, LandingMenu } from "@/components/site/landing-nav";
+import { LogoMark } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 
 type SiteHeaderVariant = "global" | "hero";
@@ -23,9 +24,12 @@ function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="EvaUI home"
-      className={`rounded-md font-display font-extrabold tracking-tight outline-none transition-opacity duration-200 hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 ${className ?? ""}`}
+      className={`inline-flex items-center gap-[0.2em] rounded-md font-display font-extrabold tracking-tight outline-hidden transition-opacity duration-200 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring ${className ?? ""}`}
     >
-      Eva<span className="text-brand">UI</span>
+      <LogoMark />
+      <span>
+        Eva<span className="text-brand-text">UI</span>
+      </span>
     </Link>
   );
 }
@@ -51,7 +55,7 @@ function HeroHeader() {
         <Wordmark className="text-xl" />
         <div className="flex items-center gap-2">
           <AppearanceMenu />
-          <MobileNav />
+          <MobileNav className="size-10 border border-border bg-card/70 backdrop-blur-md" />
         </div>
       </div>
 
@@ -73,8 +77,9 @@ function HeroHeader() {
 /**
  * The landing header's second state. The hero carries the header while it is
  * on screen; once the visitor has scrolled past most of it, the same wordmark,
- * menu, and actions return as a slim bar pinned to the top, so navigation is
- * never more than a glance away on a long page.
+ * menu, and actions return in the same order inside a framed bar. The bar keeps
+ * the hero panel's insets, border, and corners, so it reads as the top edge of
+ * that panel following the visitor down the page.
  */
 function LandingStickyHeader() {
   const [visible, setVisible] = useState(false);
@@ -104,14 +109,17 @@ function LandingStickyHeader() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-50 border-border/60 border-b bg-background/75 backdrop-blur-xl backdrop-saturate-150"
+            className="fixed inset-x-2 top-2 z-50 flex h-14 items-center justify-between gap-4 rounded-2xl border border-border bg-background/80 ps-5 pe-3 shadow-black/20 shadow-lg backdrop-blur-xl backdrop-saturate-150 sm:inset-x-[1.2%]"
           >
-            <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
-              <Wordmark className="justify-self-start text-xl" />
+            {/* The same order as the hero: wordmark, hairline, menu; actions at the far end. */}
+            <div className="flex min-w-0 items-center gap-4">
+              <Wordmark className="text-2xl" />
+              <span aria-hidden className="hidden h-6 w-px shrink-0 bg-border lg:block" />
               <LandingMenu className="hidden lg:flex" />
-              <div className="col-start-3 flex items-center gap-1.5 justify-self-end">
-                <LandingActions className="hidden md:flex" />
-                <AppearanceMenu className="size-9 border-transparent bg-transparent backdrop-blur-none hover:bg-foreground/5" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <LandingActions className="hidden md:flex" githubClassName="hidden lg:inline-flex" />
+              <div className="lg:hidden">
                 <MobileNav />
               </div>
             </div>

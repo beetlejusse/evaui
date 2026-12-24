@@ -239,7 +239,7 @@ const parent =
         name: "orientation",
         type: '"horizontal" | "vertical"',
         description:
-          "RadioGroup: which arrow keys move between items, and the announced orientation. Lay the items out with `className`.",
+          "RadioGroup: limits the arrow keys to one axis and announces it. Leave it unset so all four arrow keys move, as the WAI-ARIA radio pattern expects, and lay the items out with `className`.",
       },
       {
         name: "required",
@@ -305,10 +305,9 @@ const parent =
         name: "radio-group-horizontal",
         title: "Horizontal",
         description:
-          "Set `orientation` for the keyboard and lay the items out in a row. A single item can be disabled.",
+          "Lay the items out in a row with `className`. Without `orientation`, every arrow key still moves between them. A single item can be disabled.",
         code: `<RadioGroup
   defaultValue="monthly"
-  orientation="horizontal"
   aria-label="Billing period"
   className="flex flex-wrap gap-x-6 gap-y-3"
 >
@@ -1122,7 +1121,8 @@ const parent =
         name: "size",
         type: '"sm" | "default" | "lg"',
         default: '"default"',
-        description: "Size of the icons: 16, 20, or 28 pixels.",
+        description:
+          "Size of the icons: 16, 20, or 28 pixels. An interactive `sm` rating pads each icon a little more so every option stays at least 24px wide.",
       },
       {
         name: "name",

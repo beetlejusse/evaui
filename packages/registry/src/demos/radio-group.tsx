@@ -99,7 +99,6 @@ function RadioGroupHorizontalDemo() {
       </p>
       <RadioGroup
         defaultValue="monthly"
-        orientation="horizontal"
         aria-labelledby="radio-group-demo-billing-label"
         className="flex flex-wrap gap-x-6 gap-y-3"
       >

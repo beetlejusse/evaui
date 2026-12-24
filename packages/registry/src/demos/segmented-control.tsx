@@ -62,12 +62,16 @@ function curve(points: number[]) {
   return path;
 }
 
-/** Browsers that can animate `d` morph the line; the others swap it. */
+/**
+ * Browsers that can animate `d` morph the line; the others, and reduced
+ * motion, swap it.
+ */
 function MorphPath({ d, ...props }: React.SVGProps<SVGPathElement> & { d: string }) {
   return (
     <path
       d={d}
-      style={{ d: `path("${d}")`, transition: "d 0.5s ease-out" } as React.CSSProperties}
+      style={{ d: `path("${d}")` } as React.CSSProperties}
+      className="motion-safe:[transition:d_0.5s_ease-out]"
       {...props}
     />
   );
@@ -77,6 +81,8 @@ function SegmentedControlDemo() {
   const [range, setRange] = React.useState<keyof typeof ranges>("month");
   const { total, change, from, to, points } = ranges[range];
   const line = curve(points);
+  // useId may contain characters that a url() reference does not take.
+  const fill = `fill${React.useId().replace(/[^\w-]/g, "")}`;
 
   return (
     <div className="w-full max-w-lg overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -85,9 +91,9 @@ function SegmentedControlDemo() {
           <p id="segmented-control-demo-title" className="text-muted-foreground text-sm">
             Visitors
           </p>
-          <p className="mt-1 flex items-baseline gap-2">
+          <p aria-live="polite" className="mt-1 flex items-baseline gap-2">
             <span className="font-semibold text-3xl tabular-nums tracking-tight">{total}</span>
-            <span className="font-medium text-emerald-600 text-sm tabular-nums dark:text-emerald-400">
+            <span className="font-medium text-emerald-700 text-sm tabular-nums dark:text-emerald-400">
               {change}
             </span>
           </p>
@@ -112,15 +118,12 @@ function SegmentedControlDemo() {
         className="h-36 w-full text-primary"
       >
         <defs>
-          <linearGradient id="segmented-control-demo-fill" x1="0" x2="0" y1="0" y2="1">
+          <linearGradient id={fill} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="currentColor" stopOpacity="0.22" />
             <stop offset="1" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <MorphPath
-          d={`${line}L${width} ${height}L0 ${height}Z`}
-          fill="url(#segmented-control-demo-fill)"
-        />
+        <MorphPath d={`${line}L${width} ${height}L0 ${height}Z`} fill={`url(#${fill})`} />
         <MorphPath
           d={line}
           fill="none"

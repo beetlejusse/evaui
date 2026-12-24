@@ -9,7 +9,14 @@ function LabelDemo() {
   return (
     <div className="grid w-full max-w-xs gap-2">
       <Label htmlFor="label-demo-email">Email address</Label>
-      <Input id="label-demo-email" type="email" placeholder="ada@evaui.dev" />
+      <Input
+        id="label-demo-email"
+        type="email"
+        name="email"
+        autoComplete="email"
+        spellCheck={false}
+        placeholder="ada@evaui.tech"
+      />
     </div>
   );
 }
@@ -17,12 +24,7 @@ function LabelDemo() {
 function LabelDisabledDemo() {
   return (
     <div className="grid w-full max-w-xs gap-2">
-      <Input
-        id="label-demo-disabled"
-        className="peer order-2"
-        placeholder="Workspace name"
-        disabled
-      />
+      <Input id="label-demo-disabled" className="peer order-2" placeholder="Acme Inc." disabled />
       <Label htmlFor="label-demo-disabled" className="order-1">
         Workspace
       </Label>
@@ -39,7 +41,13 @@ function LabelRequiredDemo() {
           *
         </span>
       </Label>
-      <Input id="label-demo-required" required placeholder="Ada Lovelace" />
+      <Input
+        id="label-demo-required"
+        name="name"
+        autoComplete="name"
+        required
+        placeholder="Ada Lovelace"
+      />
     </div>
   );
 }

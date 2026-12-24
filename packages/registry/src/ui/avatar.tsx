@@ -65,7 +65,11 @@ const AvatarImage = React.forwardRef<
   <AvatarPrimitive.Image
     ref={ref}
     data-slot="avatar-image"
-    className={cn("aspect-square size-full rounded-full object-cover", className)}
+    className={cn(
+      // A hairline inside the edge keeps a light photo from melting into a light page.
+      "-outline-offset-1 aspect-square size-full rounded-full object-cover outline-1 outline-black/10 dark:outline-white/10",
+      className
+    )}
     {...props}
   />
 ));

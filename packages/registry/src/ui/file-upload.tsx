@@ -1,6 +1,6 @@
 "use client";
 
-import { Cancel01Icon, File01Icon } from "@hugeicons/core-free-icons";
+import { AlertCircleIcon, Cancel01Icon, File01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
@@ -28,11 +28,47 @@ function useControllableState<T>(
 /** Why a file was turned away: wrong type, larger than `maxSize`, or over the file limit. */
 export type FileUploadRejectReason = "type" | "size" | "count";
 
-const REJECTION_TEXT: Record<FileUploadRejectReason, string> = {
-  type: "this file type is not accepted",
-  size: "the file is too large",
-  count: "the file limit has been reached",
-};
+/** A file that failed validation, and why. */
+export interface FileUploadRejection {
+  file: File;
+  reason: FileUploadRejectReason;
+}
+
+interface Limits {
+  accept: string | undefined;
+  maxSize: number | undefined;
+  maxFiles: number;
+}
+
+/** An `accept` list in words: extensions in capitals, wildcards as families. */
+function describeAccept(accept: string) {
+  return accept
+    .split(",")
+    .map((token) => token.trim())
+    .filter(Boolean)
+    .map((token) => {
+      if (token.startsWith(".")) return token.slice(1).toUpperCase();
+      if (token.endsWith("/*")) return `${token.slice(0, -2)} files`;
+      return token;
+    })
+    .join(", ");
+}
+
+/** What went wrong and how to get past it, in a phrase that follows the file name. */
+function rejectionText(reason: FileUploadRejectReason, limits: Limits) {
+  if (reason === "type") {
+    const accepted = limits.accept ? describeAccept(limits.accept) : "";
+    return accepted
+      ? `this file type is not accepted. Choose one of: ${accepted}`
+      : "this file type is not accepted";
+  }
+  if (reason === "size") {
+    return limits.maxSize === undefined
+      ? "the file is too large"
+      : `the file is larger than ${formatBytes(limits.maxSize)}. Choose a smaller file`;
+  }
+  return `the limit is ${limits.maxFiles} ${limits.maxFiles === 1 ? "file" : "files"}. Remove one to add another`;
+}
 
 /** Match a file against an `accept` list: extensions, exact MIME types, and `type/*` wildcards. */
 function matchesAccept(file: File, accept: string | undefined) {
@@ -122,6 +158,14 @@ interface FileUploadContextValue {
   openPicker: () => void;
   addFiles: (incoming: File[]) => void;
   removeFile: (file: File) => void;
+  /** The files turned away by the latest pick or drop. */
+  rejections: FileUploadRejection[];
+  /** The sentence that explains one rejection. */
+  describeRejection: (rejection: FileUploadRejection) => string;
+  /** Id of the rendered `FileUploadError`, for `aria-describedby`, or undefined while there is none. */
+  errorId: string | undefined;
+  /** Called by `FileUploadError` with its id while it is mounted. */
+  registerError: (id: string) => () => void;
 }
 
 const FileUploadContext = React.createContext<FileUploadContextValue | null>(null);
@@ -158,6 +202,11 @@ export interface FileUploadProps
   onFileReject?: (file: File, reason: FileUploadRejectReason) => void;
 }
 
+/** Combine a caller's `aria-describedby` with ids of our own. */
+function describedBy(...ids: (string | undefined)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
 /**
  * The root of a composable file field: it owns the file list, validates what
  * comes in, and shares both with its parts through context.
@@ -173,6 +222,8 @@ export interface FileUploadProps
  * form reset empties the list, and a removed or rejected file can be picked
  * again. Additions, removals, and rejections are announced through a polite
  * live region, and focus moves to a neighboring row when a file is removed.
+ * Render a `FileUploadError` to also show why the latest files were turned
+ * away; the dropzone and trigger are then described by it.
  */
 const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
   (
@@ -213,6 +264,25 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
       if (!disabled) inputRef.current?.click();
     }, [disabled]);
 
+    const [rejections, setRejections] = React.useState<FileUploadRejection[]>([]);
+    const describeRejection = React.useCallback(
+      ({ file, reason }: FileUploadRejection) =>
+        `${file.name} was not added: ${rejectionText(reason, {
+          accept,
+          maxSize,
+          maxFiles: multiple ? (maxFiles ?? Number.POSITIVE_INFINITY) : 1,
+        })}.`,
+      [accept, maxSize, maxFiles, multiple]
+    );
+
+    // The error part tells the root its id while it is on the page, so the controls can point at it.
+    const [errorElementId, setErrorElementId] = React.useState<string | undefined>(undefined);
+    const registerError = React.useCallback((id: string) => {
+      setErrorElementId(id);
+      return () => setErrorElementId((current) => (current === id ? undefined : current));
+    }, []);
+    const errorId = rejections.length > 0 ? errorElementId : undefined;
+
     const addFiles = React.useCallback(
       (incoming: File[]) => {
         if (disabled || incoming.length === 0) return;
@@ -220,7 +290,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         // A single-file field replaces its file; a multi-file field appends.
         const kept = multiple ? files : [];
         const accepted: File[] = [];
-        const rejected: { file: File; reason: FileUploadRejectReason }[] = [];
+        const rejected: FileUploadRejection[] = [];
 
         for (const file of incoming) {
           if (!matchesAccept(file, accept)) {
@@ -241,6 +311,8 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         }
 
         if (accepted.length > 0) setFiles([...kept, ...accepted]);
+        // Each pick or drop starts over: only its own rejections are shown.
+        setRejections(rejected);
         for (const { file, reason } of rejected) onFileReject?.(file, reason);
 
         const messages: string[] = [];
@@ -256,13 +328,24 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         if (firstRejected) {
           messages.push(
             rejected.length === 1
-              ? `${firstRejected.file.name} was not added: ${REJECTION_TEXT[firstRejected.reason]}.`
+              ? describeRejection(firstRejected)
               : `${rejected.length} files were not added.`
           );
         }
         if (messages.length > 0) announce(messages.join(" "));
       },
-      [accept, announce, disabled, files, maxFiles, maxSize, multiple, onFileReject, setFiles]
+      [
+        accept,
+        announce,
+        describeRejection,
+        disabled,
+        files,
+        maxFiles,
+        maxSize,
+        multiple,
+        onFileReject,
+        setFiles,
+      ]
     );
 
     // Where focus should go once the row holding it has been removed.
@@ -275,6 +358,8 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         const root = inputRef.current?.parentElement;
         focusAfterRemoval.current = root?.contains(document.activeElement) ? index : null;
         setFiles(files.filter((_, position) => position !== index));
+        // A removal is a new step, and frees a place a file may have been refused for.
+        setRejections([]);
         announce(`${file.name} removed.`);
       },
       [announce, disabled, files, setFiles]
@@ -308,14 +393,35 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
       if (!form) return;
       const handleReset = () => {
         if (files.length > 0) setFiles([]);
+        setRejections([]);
       };
       form.addEventListener("reset", handleReset);
       return () => form.removeEventListener("reset", handleReset);
     }, [files, setFiles]);
 
-    const context = React.useMemo(
-      () => ({ files, disabled, openPicker, addFiles, removeFile }),
-      [files, disabled, openPicker, addFiles, removeFile]
+    const context = React.useMemo<FileUploadContextValue>(
+      () => ({
+        files,
+        disabled,
+        openPicker,
+        addFiles,
+        removeFile,
+        rejections,
+        describeRejection,
+        errorId,
+        registerError,
+      }),
+      [
+        files,
+        disabled,
+        openPicker,
+        addFiles,
+        removeFile,
+        rejections,
+        describeRejection,
+        errorId,
+        registerError,
+      ]
     );
 
     return (
@@ -347,7 +453,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
               addFiles(picked);
             }}
           />
-          <span data-slot="file-upload-status" role="status" aria-live="polite" className="sr-only">
+          <span data-slot="file-upload-status" role="status" className="sr-only">
             {announcement.text ? <span key={announcement.id}>{announcement.text}</span> : null}
           </span>
         </div>
@@ -371,10 +477,20 @@ export type FileUploadDropzoneProps = React.HTMLAttributes<HTMLDivElement>;
  */
 const FileUploadDropzone = React.forwardRef<HTMLDivElement, FileUploadDropzoneProps>(
   (
-    { className, onClick, onKeyDown, onDragEnter, onDragOver, onDragLeave, onDrop, ...props },
+    {
+      className,
+      onClick,
+      onKeyDown,
+      onDragEnter,
+      onDragOver,
+      onDragLeave,
+      onDrop,
+      "aria-describedby": ariaDescribedBy,
+      ...props
+    },
     ref
   ) => {
-    const { disabled, openPicker, addFiles } = useFileUpload("FileUploadDropzone");
+    const { disabled, openPicker, addFiles, errorId } = useFileUpload("FileUploadDropzone");
     const [dragging, setDragging] = React.useState(false);
     // dragenter and dragleave also fire for every child the pointer crosses,
     // so the zone has only been left once the two balance out.
@@ -386,12 +502,13 @@ const FileUploadDropzone = React.forwardRef<HTMLDivElement, FileUploadDropzonePr
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
+        aria-describedby={describedBy(ariaDescribedBy, errorId)}
         data-slot="file-upload-dropzone"
         data-dragging={dragging ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-input border-dashed px-6 py-8 text-center text-sm outline-none transition-[color,box-shadow,background-color,border-color]",
-          "hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "flex w-full cursor-pointer flex-col items-center justify-center gap-2 wrap-break-word rounded-lg border border-input border-dashed px-6 py-8 text-center text-sm transition-[color,box-shadow,background-color,border-color]",
+          "hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "data-[dragging]:border-primary data-[dragging]:bg-primary/5",
           "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:bg-transparent",
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -459,7 +576,10 @@ export interface FileUploadTriggerProps extends React.ButtonHTMLAttributes<HTMLB
  * or beside a dropzone. Disabled together with the root.
  */
 const FileUploadTrigger = React.forwardRef<HTMLButtonElement, FileUploadTriggerProps>(
-  ({ asChild = false, type, disabled, onClick, ...props }, ref) => {
+  (
+    { asChild = false, type, disabled, onClick, "aria-describedby": ariaDescribedBy, ...props },
+    ref
+  ) => {
     const context = useFileUpload("FileUploadTrigger");
     const Comp = asChild ? Slot : "button";
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -473,6 +593,7 @@ const FileUploadTrigger = React.forwardRef<HTMLButtonElement, FileUploadTriggerP
         data-slot="file-upload-trigger"
         type={asChild ? undefined : (type ?? "button")}
         disabled={disabled || context.disabled}
+        aria-describedby={describedBy(ariaDescribedBy, context.errorId)}
         onClick={handleClick}
         {...props}
       />
@@ -570,7 +691,7 @@ const FileUploadItem = React.forwardRef<HTMLLIElement, FileUploadItemProps>(
               <img
                 src={preview}
                 alt=""
-                className="size-full object-cover"
+                className="-outline-offset-1 size-full rounded-sm object-cover outline-1 outline-black/10 dark:outline-white/10"
                 onError={() => setPreview(null)}
               />
             ) : (
@@ -617,8 +738,8 @@ const FileUploadItemDelete = React.forwardRef<HTMLButtonElement, FileUploadItemD
         aria-label={`Remove ${file.name}`}
         disabled={disabled || context.disabled}
         className={cn(
-          "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-[color,box-shadow,background-color]",
-          "hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-[color,box-shadow,background-color]",
+          "hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
           className
@@ -636,9 +757,69 @@ const FileUploadItemDelete = React.forwardRef<HTMLButtonElement, FileUploadItemD
 );
 FileUploadItemDelete.displayName = "FileUploadItemDelete";
 
+export interface FileUploadErrorProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  /**
+   * Write the message for one file that was turned away. Defaults to the
+   * file name, what went wrong, and what to do instead.
+   */
+  formatMessage?: (file: File, reason: FileUploadRejectReason) => React.ReactNode;
+}
+
+/**
+ * Says why the files of the latest pick or drop were turned away, one line
+ * each, next to the field. Renders nothing while every file was accepted, and
+ * clears on the next pick, drop, or removal.
+ *
+ * It is not a live region (the root already announces each rejection), but the
+ * dropzone and the trigger are described by it, so the reason is read again
+ * when they are focused. Place it right after the dropzone or trigger.
+ */
+const FileUploadError = React.forwardRef<HTMLDivElement, FileUploadErrorProps>(
+  ({ className, formatMessage, id, ...props }, ref) => {
+    const { rejections, describeRejection, registerError } = useFileUpload("FileUploadError");
+    const generatedId = React.useId();
+    const elementId = id ?? generatedId;
+    React.useEffect(() => registerError(elementId), [registerError, elementId]);
+
+    if (rejections.length === 0) return null;
+
+    return (
+      <div
+        ref={ref}
+        id={elementId}
+        data-slot="file-upload-error"
+        className={cn("grid gap-1 text-destructive text-sm", className)}
+        {...props}
+      >
+        {rejections.map((rejection) => (
+          <p
+            key={`${fileKey(rejection.file)}:${rejection.reason}`}
+            className="flex min-w-0 gap-1.5 wrap-break-word"
+          >
+            <HugeiconsIcon
+              icon={AlertCircleIcon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span className="min-w-0">
+              {formatMessage
+                ? formatMessage(rejection.file, rejection.reason)
+                : describeRejection(rejection)}
+            </span>
+          </p>
+        ))}
+      </div>
+    );
+  }
+);
+FileUploadError.displayName = "FileUploadError";
+
 export {
   FileUpload,
   FileUploadDropzone,
+  FileUploadError,
   FileUploadItem,
   FileUploadItemDelete,
   FileUploadList,

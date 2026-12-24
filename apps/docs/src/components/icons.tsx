@@ -32,11 +32,26 @@ import {
 import { HugeiconsIcon, type HugeiconsIconProps } from "@hugeicons/react";
 import { forwardRef } from "react";
 
+import { cn } from "@/lib/utils";
+
 export type IconProps = Omit<HugeiconsIconProps, "icon">;
 
+/**
+ * Icons are decorative unless given a name: hidden from assistive tech by
+ * default, and drawn with a 1.5px stroke at every size (HugeIcons scales its
+ * stroke with the icon, which left 12-16px icons hairline next to medium text).
+ */
 function icon(node: HugeiconsIconProps["icon"], name: string) {
-  const Icon = forwardRef<SVGSVGElement, IconProps>((props, ref) => (
-    <HugeiconsIcon ref={ref} icon={node} {...props} />
+  const Icon = forwardRef<SVGSVGElement, IconProps>(({ className, ...props }, ref) => (
+    <HugeiconsIcon
+      ref={ref}
+      icon={node}
+      aria-hidden={props["aria-label"] ? undefined : true}
+      // The size prop stays at 24 while CSS sets the drawn size, so
+      // absoluteStrokeWidth would not help: keep the stroke unscaled instead.
+      className={cn("[&_*]:[vector-effect:non-scaling-stroke]", className)}
+      {...props}
+    />
   ));
   Icon.displayName = name;
   return Icon;

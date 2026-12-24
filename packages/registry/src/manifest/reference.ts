@@ -9,7 +9,7 @@ export const referenceEntries: RegistryEntry[] = [
       name: "text-reveal",
       title: "Text Reveal",
       description:
-        "Headings and paragraphs that enter word by word or letter by letter, rising, sharpening, or sliding out of a mask. CSS-driven, with inline markup preserved and text that stays readable to screen readers.",
+        "Headings and paragraphs that enter word by word or letter by letter, rising, sharpening, or sliding out of a mask. CSS-driven, with inline markup preserved and text that stays readable to screen readers. It plays once: text hidden and shown again does not enter twice.",
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes text-reveal-rise": {
@@ -234,9 +234,13 @@ export const referenceEntries: RegistryEntry[] = [
         name: "border-beam-input",
         title: "Around a pill",
         description: "Pass the radius of the container when it is not the theme default.",
-        code: `<form className="relative flex rounded-full border bg-card p-1.5">
-  <input placeholder="Ask about your data" className="flex-1 bg-transparent px-4" />
-  <Button size="icon" className="rounded-full">
+        code: `<form className="relative flex rounded-full border bg-card p-1.5 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring">
+  <input
+    aria-label="Ask about your data"
+    placeholder="Ask about your data…"
+    className="flex-1 bg-transparent px-4 focus-visible:outline-hidden"
+  />
+  <Button size="icon" type="submit" aria-label="Send" className="rounded-full">
     <ArrowUpIcon />
   </Button>
   <BorderBeam radius="999px" duration={5} length={90} color="oklch(0.75 0.15 200)" />
@@ -251,7 +255,7 @@ export const referenceEntries: RegistryEntry[] = [
       name: "motion-toggle",
       title: "Motion Toggle",
       description:
-        "A small pause button for looping motion: backgrounds, marquees, anything that moves on its own. Its accessible name follows the state, and it disappears under reduced motion, where there is nothing left to pause.",
+        "A small pause button for looping motion: backgrounds, marquees, anything that moves on its own. A real toggle button, pressed while the motion is stopped, and it disappears under reduced motion, where there is nothing left to pause.",
       dependencies: [...HUGEICONS_DEPS],
       registryDependencies: ["@evaui/utils"],
     }),
@@ -272,7 +276,8 @@ export const referenceEntries: RegistryEntry[] = [
         name: "label",
         type: "string",
         default: '"animation"',
-        description: 'What it controls. Read after the action: "Pause background".',
+        description:
+          'What it controls. The name reads "Pause background" in both states, and aria-pressed says whether it is paused.',
       },
     ],
     examples: [

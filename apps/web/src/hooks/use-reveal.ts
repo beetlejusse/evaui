@@ -38,9 +38,9 @@ function rootMarginFor(start: string): string {
  */
 export function useReveal<T extends HTMLElement = HTMLDivElement>(options: UseRevealOptions = {}) {
   const {
-    y = 28,
+    y = 16,
     delay = 0,
-    duration = 0.9,
+    duration = 0.6,
     stagger,
     start = "top 88%",
     immediate = false,
@@ -55,12 +55,18 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(options: UseRe
       const targets: Element | Element[] = stagger ? Array.from(el.children) : el;
 
       if (prefersReducedMotion()) return;
+      // Already on screen when the page loads (a short page, a restored scroll
+      // position): leave it be rather than blink it out and back in.
+      if (!immediate && el.getBoundingClientRect().top < window.innerHeight) return;
 
-      gsap.set(targets, { autoAlpha: 0, y });
+      // Opacity, not autoAlpha: autoAlpha also sets `visibility: hidden`, which
+      // takes every link and button inside out of the tab order until the
+      // block scrolls into view.
+      gsap.set(targets, { opacity: 0, y });
 
       const play = () => {
         gsap.to(targets, {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           duration,
           delay,
@@ -78,16 +84,28 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(options: UseRe
       // Tweens created from an observer callback run outside this hook's
       // setup pass, so wrap them to keep them in its cleanup scope.
       const playSafe = contextSafe ? contextSafe(play) : play;
+      let played = false;
+      const reveal = () => {
+        if (played) return;
+        played = true;
+        observer.disconnect();
+        el.removeEventListener("focusin", reveal);
+        playSafe();
+      };
       const observer = new IntersectionObserver(
         (entries) => {
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          observer.disconnect();
-          playSafe();
+          if (entries.some((entry) => entry.isIntersecting)) reveal();
         },
         { rootMargin: rootMarginFor(start) }
       );
       observer.observe(el);
-      return () => observer.disconnect();
+      // Keyboard focus can land inside before the block crosses the reveal
+      // line (focus scrolls only as far as the bottom edge), so focus reveals too.
+      el.addEventListener("focusin", reveal);
+      return () => {
+        observer.disconnect();
+        el.removeEventListener("focusin", reveal);
+      };
     },
     { scope: ref }
   );

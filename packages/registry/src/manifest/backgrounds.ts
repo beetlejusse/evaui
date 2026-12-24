@@ -13,7 +13,7 @@ const shaderProps: PropDef[] = [
     name: "interactive",
     type: "boolean",
     default: "true",
-    description: "React to the pointer. Never on touch.",
+    description: "React to the pointer. Never on touch, while paused, or under reduced motion.",
   },
   {
     name: "offset",
@@ -38,7 +38,7 @@ export const backgroundEntries: RegistryEntry[] = [
       name: "aurora-background",
       title: "Aurora Background",
       description: `Curtains of northern light that fold slowly and take their colors from your primary color. WebGL with no dependencies. ${LAYER_NOTE}`,
-      registryDependencies: ["@evaui/shader-canvas", "@evaui/utils"],
+      registryDependencies: ["@evaui/shader-canvas"],
     }),
     props: [
       {
@@ -309,6 +309,13 @@ export const backgroundEntries: RegistryEntry[] = [
         default: "true",
         description: "Send a ring through the grid when its container is pressed.",
       },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description:
+          "Settle every dot at rest and stop reacting to the pointer. Reduced motion does the same.",
+      },
     ],
     examples: [
       {
@@ -491,8 +498,9 @@ export const backgroundEntries: RegistryEntry[] = [
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes ripple-background": {
-          "0%": { opacity: 0, transform: "scale(0.12)" },
-          "18%": { opacity: 0.75 },
+          "0%": { opacity: 0, transform: "scale(var(--ripple-start, 0.2))" },
+          "12%": { opacity: 0.7 },
+          "60%": { opacity: 0.32 },
           "100%": { opacity: 0, transform: "scale(1)" },
         },
       },
@@ -542,10 +550,10 @@ export const backgroundEntries: RegistryEntry[] = [
       {
         name: "ripple-background-pin",
         title: "As a small locator",
-        code: `<span className="relative isolate grid size-20 place-items-center overflow-hidden rounded-lg bg-muted">
-  <RippleBackground rings={3} size={26} step={22} pulses={2} duration={2.6} color="oklch(0.7 0.16 155)" />
-  <MapPinIcon />
-</span>`,
+        code: `<div className="relative isolate grid size-20 place-items-center overflow-hidden rounded-lg bg-muted">
+  <RippleBackground rings={3} size={26} step={22} pulses={2} duration={2.6} />
+  <MapPinIcon aria-hidden="true" className="size-5 text-primary" />
+</div>`,
       },
     ],
   },
@@ -584,7 +592,8 @@ export const backgroundEntries: RegistryEntry[] = [
         name: "interactive",
         type: "boolean",
         default: "false",
-        description: "Feed the pointer to u_pointer and u_hover, both eased.",
+        description:
+          "Feed the pointer to u_pointer and u_hover, both eased. Ignored on touch, while still, and under reduced motion, where u_hover stays 0.",
       },
       {
         name: "speed / paused / offset",

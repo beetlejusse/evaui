@@ -9,7 +9,7 @@
 export function GradientBars({ bars = 24, className }: { bars?: number; className?: string }) {
   return (
     <div className={`absolute inset-0 overflow-hidden ${className ?? ""}`} aria-hidden="true">
-      <div className="flex h-full w-full">
+      <div className="flex h-full w-full" style={{ ["--bars" as string]: bars }}>
         {Array.from({ length: bars }).map((_, index) => {
           const position = index / (bars - 1);
           const distance = Math.abs(position - 0.5);
@@ -18,7 +18,9 @@ export function GradientBars({ bars = 24, className }: { bars?: number; classNam
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: static, index-keyed decorative bars
               key={index}
-              className="h-full flex-1 origin-bottom animate-[bar-pulse_3s_ease-in-out_infinite]"
+              // Whole-pixel widths where the browser can round: fractional
+              // widths leave hairline seams between bars.
+              className="h-full w-[calc(100%/var(--bars))] shrink-0 grow origin-bottom animate-[bar-pulse_3s_ease-in-out_infinite] supports-[width:round(up,1px,1px)]:w-[round(up,calc(100%/var(--bars)),1px)]"
               style={{
                 background:
                   "linear-gradient(to top, color-mix(in oklch, var(--primary) 90%, transparent), transparent 82%)",

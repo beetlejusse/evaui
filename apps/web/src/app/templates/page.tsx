@@ -20,7 +20,7 @@ export default function TemplatesPage() {
       <PageIntro
         label="Templates"
         title="Start from a finished page"
-        description="Complete pages made of evaui components and plain files you can read in one sitting. One command adds the page, its parts, and every component they use."
+        description="Complete pages made of EvaUI components and plain files you can read in one sitting. One command adds the page, its parts, and every component they use."
       />
 
       <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2">

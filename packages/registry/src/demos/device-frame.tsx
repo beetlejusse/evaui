@@ -2,6 +2,7 @@
 
 import { BrowserFrame, PhoneFrame } from "@/components/ui/device-frame";
 
+import { photo, scenes } from "./photos";
 import type { DemoMap } from "./types";
 
 const runs = [
@@ -31,7 +32,7 @@ const splits = [318, 311, 306, 309, 315, 303, 298];
 function RunningWeb() {
   return (
     <div className="flex h-96 text-sm">
-      <nav className="hidden w-40 shrink-0 border-e bg-muted/30 p-3 sm:block">
+      <div className="hidden w-40 shrink-0 border-e bg-muted/30 p-3 @lg:block">
         <p className="px-2 py-1.5 font-display font-semibold text-base tracking-tight">Stride</p>
         <ul className="mt-3 space-y-0.5">
           {["Overview", "Runs", "Routes", "Shoes", "Goals"].map((item, index) => (
@@ -43,8 +44,8 @@ function RunningWeb() {
             </li>
           ))}
         </ul>
-      </nav>
-      <div className="min-w-0 flex-1 p-5 sm:p-6 sm:pe-36">
+      </div>
+      <div className="min-w-0 flex-1 p-5 @lg:p-6 @lg:pe-36">
         <p className="font-display font-semibold text-xl tracking-tight">This week</p>
         <dl className="mt-4 grid grid-cols-3 gap-4">
           {[
@@ -147,11 +148,11 @@ function RunningPhone() {
 
 function DeviceFrameDemo() {
   return (
-    <div className="relative w-full max-w-3xl pb-10 sm:pe-16">
-      <BrowserFrame url="stride.evaui.dev/overview">
+    <div className="relative w-full max-w-3xl pb-10 @lg:pe-16">
+      <BrowserFrame url="stride.evaui.tech/overview">
         <RunningWeb />
       </BrowserFrame>
-      <PhoneFrame className="absolute end-0 bottom-0 w-28 sm:w-48">
+      <PhoneFrame className="absolute end-0 bottom-0 w-28 @lg:w-48">
         <RunningPhone />
       </PhoneFrame>
     </div>
@@ -160,7 +161,7 @@ function DeviceFrameDemo() {
 
 function DeviceFramePlainDemo() {
   return (
-    <BrowserFrame controls={false} url="evaui.dev/changelog" className="max-w-xl shadow-none">
+    <BrowserFrame controls={false} url="evaui.tech/changelog" className="max-w-xl shadow-none">
       <ul className="divide-y px-6 text-sm">
         {[
           ["Device frames", "Browser and phone, drawn from your tokens."],
@@ -200,31 +201,24 @@ function RunList() {
 
 function Poster() {
   return (
-    <svg
-      viewBox="0 0 300 640"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Lock screen with a path winding to the hills"
-      className="absolute inset-0 size-full"
-    >
-      <rect width="300" height="640" fill="oklch(0.4 0.1 270)" />
-      <circle cx="205" cy="210" r="46" fill="oklch(0.86 0.1 60)" />
-      <path d="M0 330 80 250l70 60 70-84 80 90v330H0Z" fill="oklch(0.33 0.09 285)" />
-      <path d="M0 420c60-50 120-44 170-20s90 10 130-30v280H0Z" fill="oklch(0.26 0.07 285)" />
-      <path
-        d="M120 640c10-60 90-70 96-112s-70-38-76-74 24-38 30-58"
-        fill="none"
-        stroke="oklch(0.86 0.1 60)"
-        strokeWidth="12"
-        strokeLinecap="round"
+    <>
+      <img
+        src={photo(scenes.canyonRoad, 224, 480)}
+        alt="Lock screen: a road running between red canyon walls"
+        className="absolute inset-0 size-full object-cover"
       />
-    </svg>
+      {/* Keeps the white text readable on the bright sky. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-b from-black/45 via-black/10 to-transparent"
+      />
+    </>
   );
 }
 
 function DeviceFramePhonesDemo() {
   return (
-    <div className="flex w-full max-w-lg items-center justify-center gap-4 sm:gap-8">
+    <div className="flex w-full max-w-lg items-center justify-center gap-4 @lg:gap-8">
       <PhoneFrame className="max-w-56">
         <RunList />
       </PhoneFrame>

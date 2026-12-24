@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { people } from "./photos";
 import type { DemoMap } from "./types";
 
 function SkeletonDemo() {
@@ -83,15 +84,16 @@ function SkeletonLoadedDemo() {
           </>
         ) : (
           <>
-            <span
-              aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground text-sm"
-            >
-              AL
-            </span>
+            <img
+              src={people.maya.avatar}
+              alt=""
+              width={48}
+              height={48}
+              className="size-12 shrink-0 rounded-full bg-muted object-cover"
+            />
             <div className="grid min-w-0 flex-1 gap-1">
-              <p className="truncate font-medium text-sm leading-none">Ada Lovelace</p>
-              <p className="truncate text-muted-foreground text-sm">ada@evaui.dev</p>
+              <p className="truncate font-medium text-sm leading-none">{people.maya.name}</p>
+              <p className="truncate text-muted-foreground text-sm">{people.maya.email}</p>
             </div>
             <Badge variant="secondary">Admin</Badge>
           </>

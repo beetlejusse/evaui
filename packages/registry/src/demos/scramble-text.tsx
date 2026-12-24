@@ -29,7 +29,7 @@ function ScrambleTextDemo() {
       <ScrambleText
         as="h3"
         duration={1.4}
-        className="max-w-3xl text-balance text-center font-display font-semibold text-5xl leading-none tracking-tight sm:text-7xl"
+        className="max-w-3xl text-balance text-center font-display font-semibold text-5xl leading-none tracking-tight @lg:text-7xl"
       >
         Nothing here is left to chance
       </ScrambleText>
@@ -52,7 +52,7 @@ function ScrambleTextHoverDemo() {
           <a
             href={`#${title.toLowerCase().replaceAll(" ", "-")}`}
             onClick={(event) => event.preventDefault()}
-            className="group flex items-center gap-4 rounded-sm py-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group -mx-3 flex items-center gap-4 rounded-md px-3 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="font-mono text-muted-foreground text-xs">{year}</span>
             <ScrambleText
@@ -65,7 +65,7 @@ function ScrambleTextHoverDemo() {
             <HugeiconsIcon
               icon={ArrowUpRight01Icon}
               strokeWidth={2}
-              className="ms-auto size-4 text-muted-foreground transition-[color,transform] duration-200 group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="ms-auto size-4 text-muted-foreground transition-colors duration-200 group-hover:text-primary group-focus-visible:text-primary rtl:-scale-x-100"
             />
           </a>
         </li>
@@ -104,7 +104,7 @@ const orders = ["start", "end", "center", "random"] as const;
 function ScrambleTextOrderDemo() {
   return (
     <Replay>
-      <div className="grid w-full max-w-2xl gap-x-10 gap-y-8 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl gap-x-10 gap-y-8 @lg:grid-cols-2">
         {orders.map((from) => (
           <div key={from} className="border-border border-s ps-5">
             <p className="font-mono text-muted-foreground text-xs">{from}</p>

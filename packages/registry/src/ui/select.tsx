@@ -41,11 +41,11 @@ const SelectTrigger = React.forwardRef<
     data-slot="select-trigger"
     data-size={size}
     className={cn(
-      "flex w-fit items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] dark:bg-input/30",
+      "flex w-fit items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-hidden transition-[color,background-color,border-color,box-shadow] dark:bg-input/30 dark:hover:bg-input/50",
       "data-[size=default]:h-9 data-[size=sm]:h-8 data-[placeholder]:text-muted-foreground",
-      "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring",
       "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-      "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+      "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
       "*:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:overflow-hidden",
       "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       className
@@ -129,10 +129,10 @@ const SelectContent = React.forwardRef<
       sideOffset={sideOffset}
       className={cn(
         "relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md",
-        "data-[state=closed]:animate-out data-[state=open]:animate-in",
+        "ease-out data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:duration-100",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "motion-safe:data-[state=closed]:zoom-out-96 motion-safe:data-[state=open]:zoom-in-96",
+        "motion-safe:data-[side=bottom]:slide-in-from-top-2 motion-safe:data-[side=left]:slide-in-from-right-2 motion-safe:data-[side=right]:slide-in-from-left-2 motion-safe:data-[side=top]:slide-in-from-bottom-2",
         className
       )}
       {...props}

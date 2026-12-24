@@ -355,8 +355,9 @@ const DockItem = React.forwardRef<HTMLElement, DockItemProps>(
           aria-current={active ? (link ? "page" : "true") : undefined}
           tabIndex={stop === undefined || stop === id ? 0 : -1}
           className={cn(
-            "relative flex size-10 scale-[var(--dock-scale,1)] items-center justify-center rounded-lg bg-secondary text-secondary-foreground outline-none transition-[color,background-color,box-shadow]",
-            "hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+            "relative flex size-10 scale-[var(--dock-scale,1)] items-center justify-center rounded-lg bg-secondary text-secondary-foreground transition-[color,background-color,box-shadow]",
+            // The offset takes the color of the dock surface the item sits on.
+            "hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover disabled:pointer-events-none disabled:opacity-50",
             "[&_svg:not([class*='size-'])]:size-5 [&_svg]:pointer-events-none [&_svg]:shrink-0",
             // Reaches into the gaps, so the pointer is always over some item.
             "before:-inset-1 before:absolute",

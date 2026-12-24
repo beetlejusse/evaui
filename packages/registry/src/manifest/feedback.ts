@@ -25,9 +25,9 @@ export const feedbackEntries: RegistryEntry[] = [
       {
         name: "role",
         type: "React.AriaRole",
-        default: '"alert"',
+        default: '"alert" for destructive and warning, "status" otherwise',
         description:
-          'Alert: `alert` interrupts screen readers when the alert is inserted, which suits errors and urgent messages. For a static, non-urgent callout pass `role="status"` or `role="note"`.',
+          'Alert: `alert` interrupts screen readers when the alert is inserted, which suits errors and urgent warnings; `status` waits for a pause. Pass `role="note"` for a static callout, or `alert` for an urgent message in another variant.',
       },
       {
         name: "children",
@@ -56,7 +56,7 @@ export const feedbackEntries: RegistryEntry[] = [
         code: `<Alert variant="success">
   <CheckCircleIcon />
   <AlertTitle>Domain verified</AlertTitle>
-  <AlertDescription>evaui.dev now points to this project.</AlertDescription>
+  <AlertDescription>evaui.tech now points to this project.</AlertDescription>
 </Alert>
 
 <Alert variant="warning">…</Alert>
@@ -81,7 +81,7 @@ export const feedbackEntries: RegistryEntry[] = [
         name: "alert-live",
         title: "Announced when it appears",
         description:
-          'Rendered in response to an action, the default `role="alert"` reads the message out immediately. The static alerts above use `role="status"` instead.',
+          'Rendered in response to an action, a destructive alert takes `role="alert"` and is read out immediately. Success, info, and neutral alerts default to `role="status"`, which is read out politely.',
         code: `const [failed, setFailed] = React.useState(false);
 
 <Button onClick={() => setFailed(true)}>Save changes</Button>
@@ -107,7 +107,7 @@ export const feedbackEntries: RegistryEntry[] = [
       name: "sonner",
       title: "Sonner",
       description:
-        "Toast notifications: a Toaster themed with evaui tokens and HugeIcons, plus the toast() function, built on Sonner. No theme provider required.",
+        "Toast notifications: a Toaster themed with EvaUI tokens and HugeIcons, plus the toast() function, built on Sonner. No theme provider required.",
       dependencies: ["sonner", ...HUGEICONS_DEPS],
       registryDependencies: ["@evaui/utils"],
     }),
@@ -177,6 +177,8 @@ export const feedbackEntries: RegistryEntry[] = [
         code: `toast.success("Changes saved");
 toast.error("Could not save changes", {
   description: "The connection dropped. Try again.",
+  duration: Number.POSITIVE_INFINITY,
+  closeButton: true,
 });
 toast.warning("Your session expires in 5 minutes");
 toast.info("Version 0.2.0 is ready to install");`,
@@ -185,9 +187,11 @@ toast.info("Version 0.2.0 is ready to install");`,
         name: "sonner-action",
         title: "Description and action",
         description:
-          "An action button closes the toast after running. Keep the label short, and never make a toast the only way to reach an action.",
+          "An action button closes the toast after running. Keep a toast with an action (or an error) up until it is dismissed, so keyboard and screen reader users have time to reach it, and never make a toast the only way to reach an action.",
         code: `toast("Project archived", {
   description: "evaui-docs moved to the archive. It is deleted after 30 days.",
+  duration: Number.POSITIVE_INFINITY,
+  closeButton: true,
   action: {
     label: "Undo",
     onClick: () => toast.success("Project restored"),
@@ -432,7 +436,8 @@ toast.info("Version 0.2.0 is ready to install");`,
         name: "role",
         type: "React.AriaRole",
         default: '"status"',
-        description: "Announced politely when the spinner appears.",
+        description:
+          "Announced politely when the spinner appears. Left off, with the label, when the spinner is `aria-hidden`.",
       },
       {
         name: "strokeWidth",
@@ -484,7 +489,7 @@ toast.info("Version 0.2.0 is ready to install");`,
       name: "file-upload",
       title: "File Upload",
       description:
-        "A composable file field: a keyboard-operable dropzone, a trigger button, and a file list with image previews. Validates type, size, and count, submits with native forms, and needs no extra dependency.",
+        "A composable file field: a keyboard-operable dropzone, a trigger button, a file list with image previews, and an error line that says why a file was refused and what to do instead. Validates type, size, and count, submits with native forms, and needs no extra dependency.",
       dependencies: ["@radix-ui/react-slot", ...HUGEICONS_DEPS],
       registryDependencies: ["@evaui/utils"],
     }),
@@ -521,7 +526,13 @@ toast.info("Version 0.2.0 is ready to install");`,
         name: "onFileReject",
         type: '(file: File, reason: "type" | "size" | "count") => void',
         description:
-          "FileUpload: called once for every file that fails validation. Rejected files never enter the list; picking a file that is already selected is ignored silently.",
+          "FileUpload: called once for every file that fails validation. Rejected files never enter the list, and each one is announced with the reason; picking a file that is already selected is ignored silently.",
+      },
+      {
+        name: "formatMessage",
+        type: '(file: File, reason: "type" | "size" | "count") => ReactNode',
+        description:
+          "FileUploadError: shows why the files of the latest pick or drop were turned away, and describes the dropzone and trigger while it does. By default each line names the file, the limit it broke, and what to do instead; pass formatMessage to write your own. It clears on the next pick, drop, or removal.",
       },
       {
         name: "name",
@@ -572,10 +583,8 @@ toast.info("Version 0.2.0 is ready to install");`,
         name: "file-upload-images",
         title: "Images with validation",
         description:
-          "Restrict the type and size, keep the list in state, and show why a file was turned away.",
+          "Restrict the type and size, keep the list in state, and show why a file was turned away with FileUploadError, here in the words of the page.",
         code: `const [files, setFiles] = React.useState<File[]>([]);
-const [rejections, setRejections] = React.useState<string[]>([]);
-const clearRejections = () => setRejections([]);
 
 <FileUpload
   value={files}
@@ -584,20 +593,13 @@ const clearRejections = () => setRejections([]);
   multiple
   maxFiles={4}
   maxSize={2 * 1024 * 1024}
-  onFileReject={(file, reason) =>
-    setRejections((current) => [...current, \`\${file.name} \${reasons[reason]}.\`])
-  }
 >
-  <FileUploadDropzone onClick={clearRejections} onDrop={clearRejections}>
+  <FileUploadDropzone>
     <ImageIcon />
     <span className="font-medium">Add product photos</span>
     <span className="text-muted-foreground text-xs">Up to 4 images, 2 MB each</span>
   </FileUploadDropzone>
-  <div role="alert" className="text-destructive text-sm empty:hidden">
-    {rejections.map((message) => (
-      <p key={message}>{message}</p>
-    ))}
-  </div>
+  <FileUploadError formatMessage={(file, reason) => \`\${file.name} \${reasons[reason]}\`} />
   <FileUploadList>
     {files.map((file) => (
       <FileUploadItem key={file.name} file={file}>
@@ -619,6 +621,7 @@ const clearRejections = () => setRejections([]);
       Attach files
     </Button>
   </FileUploadTrigger>
+  <FileUploadError />
   <FileUploadList />
 </FileUpload>`,
       },

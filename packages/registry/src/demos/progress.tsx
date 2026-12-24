@@ -30,10 +30,14 @@ function ProgressDemo() {
         <span className="text-muted-foreground tabular-nums">{value}%</span>
       </div>
       <Progress value={value} aria-labelledby="progress-demo-upload" />
+      {/* Only the finish is announced: reading out every tick would drown everything else. */}
+      <span role="status" className="sr-only">
+        {value >= 100 ? "Upload complete" : ""}
+      </span>
       <div className="flex items-center justify-between gap-4">
         <p className="text-muted-foreground text-xs tabular-nums">
           {value < 100
-            ? `${((TOTAL_MB * value) / 100).toFixed(1)} MB of ${TOTAL_MB} MB`
+            ? `${((TOTAL_MB * value) / 100).toFixed(1)}\u00a0MB of ${TOTAL_MB}\u00a0MB`
             : "Upload complete"}
         </p>
         <Button variant="ghost" size="sm" onClick={() => setValue(0)}>
@@ -120,6 +124,7 @@ function ProgressCircleDemo() {
         <HugeiconsIcon
           icon={Tick02Icon}
           strokeWidth={2.5}
+          aria-hidden="true"
           className="size-5 text-emerald-700 dark:text-emerald-400"
         />
       </ProgressCircle>

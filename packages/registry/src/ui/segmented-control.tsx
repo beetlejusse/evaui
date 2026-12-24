@@ -116,6 +116,7 @@ const SegmentedControl = React.forwardRef<HTMLDivElement, SegmentedControlProps>
       },
       [place]
     );
+    React.useEffect(() => () => observer.current?.disconnect(), []);
 
     // A form resets its radios by itself; the thumb has to hear about it.
     React.useEffect(() => {
@@ -208,8 +209,9 @@ const SegmentedControlItem = React.forwardRef<HTMLLabelElement, SegmentedControl
         data-state={checked ? "checked" : "unchecked"}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "relative inline-flex min-w-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium text-muted-foreground outline-none transition-[color,box-shadow] duration-200",
-          "hover:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 data-[state=checked]:text-foreground",
+          "relative inline-flex min-w-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium text-muted-foreground transition-[color,box-shadow] duration-200",
+          // The ring sits inside: the segments touch, so an outer one would cover a neighbor.
+          "hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset data-[state=checked]:text-foreground",
           "has-disabled:pointer-events-none data-disabled:opacity-50",
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
           // Until the thumb has been measured, the selected item stands in for it.

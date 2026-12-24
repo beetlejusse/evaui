@@ -10,6 +10,7 @@ import { HUGEICONS_DEPS, type RegistryEntry, withSchema } from "./manifest/defin
 import { displayEntries } from "./manifest/display";
 import { effectEntries } from "./manifest/effects";
 import { feedbackEntries } from "./manifest/feedback";
+import { footerEntries } from "./manifest/footers";
 import { inputEntries } from "./manifest/inputs";
 import { navigationEntries } from "./manifest/navigation";
 import { overlayEntries } from "./manifest/overlays";
@@ -34,7 +35,7 @@ export const registry: RegistryEntry[] = [
       type: "registry:lib" satisfies RegistryItemType,
       title: "cn() utility",
       description:
-        "The class-name merge helper every evaui component depends on (clsx + tailwind-merge).",
+        "The class-name merge helper every EvaUI component depends on (clsx + tailwind-merge).",
       dependencies: ["clsx", "tailwind-merge"],
       files: [{ path: "lib/utils.ts", type: "registry:lib" }],
     }),
@@ -120,7 +121,7 @@ export const registry: RegistryEntry[] = [
       title: "Shimmer Button",
       description:
         "A button with a continuously sweeping shimmer, animated with Motion. Composes the base Button.",
-      dependencies: ["motion"],
+      dependencies: ["motion", "@radix-ui/react-slot"],
       registryDependencies: ["@evaui/button"],
       files: [{ path: "ui/shimmer-button.tsx", type: "registry:ui" }],
       cssVars: { theme: { "shimmer-color": "oklch(1 0 0 / 0.55)" } },
@@ -151,9 +152,23 @@ export const registry: RegistryEntry[] = [
         description: "Inherited from Button — same six variants.",
       },
       {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Stop the sweep. Reduced motion stops it too.",
+      },
+      {
+        name: "asChild",
+        type: "boolean",
+        default: "false",
+        description:
+          "Give the styling and sweep to your own element, such as a link. Motion-only props do not apply then.",
+      },
+      {
         name: "...props",
         type: 'HTMLMotionProps<"button">',
-        description: "Motion button props (whileHover, onClick, etc.) are forwarded.",
+        description:
+          'Motion button props (whileHover, onClick, etc.) are forwarded. Renders type="button" unless you pass another type.',
       },
     ],
     examples: [
@@ -209,8 +224,15 @@ export const registry: RegistryEntry[] = [
       {
         name: "baseColor / menuColor",
         type: "string",
-        default: '"#ffffff" / "#132347"',
+        default: '"var(--card)" / "var(--card-foreground)"',
         description: "Collapsed bar background, and the hamburger + logo color.",
+      },
+      {
+        name: "label",
+        type: "string",
+        default: '"Main"',
+        description:
+          'Accessible name of the nav landmark. Set `current: true` on a NavbarLink to mark it with aria-current="page".',
       },
       {
         name: "barHeight / expandedHeight",
@@ -286,9 +308,16 @@ export const registry: RegistryEntry[] = [
       description:
         "A collapsible app sidebar with nested groups, badges, a sliding active pill, a rail (icon-only) mode, tooltips, a user card, and a mobile drawer. Animated with Motion.",
       dependencies: ["motion", ...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/utils"],
       files: [{ path: "ui/sidebar.tsx", type: "registry:ui" }],
     }),
     props: [
+      {
+        name: "label",
+        type: "string",
+        default: '"Main"',
+        description: "Accessible name of the nav landmark and the mobile drawer.",
+      },
       {
         name: "items",
         type: "NavItem[]",
@@ -333,7 +362,7 @@ export const registry: RegistryEntry[] = [
         code: `<SidebarProvider>
   <div className="flex">
     <Sidebar
-      user={{ name: "Ada Lovelace", email: "ada@evaui.dev" }}
+      user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: "/maya.jpg" }}
       onSelect={(id) => router.push(\`/\${id}\`)}
     />
     <main className="flex-1">{/* page */}</main>
@@ -409,7 +438,7 @@ export const registry: RegistryEntry[] = [
       type: "registry:ui",
       title: "Marquee",
       description:
-        "An infinite, seamlessly looping scroller for text, logos, or cards — horizontal or vertical, with edge fades, separators, and pause-on-hover. Pure CSS, so it works in server components.",
+        "An infinite, seamlessly looping scroller for text, logos, or cards — horizontal or vertical, with edge fades, separators, and pause-on-hover. A CSS-driven loop that runs off the main thread.",
       registryDependencies: ["@evaui/utils"],
       files: [{ path: "ui/marquee.tsx", type: "registry:ui" }],
       css: {
@@ -452,7 +481,8 @@ export const registry: RegistryEntry[] = [
         name: "pauseOnHover",
         type: "boolean",
         default: "false",
-        description: "Pause while the pointer is over the marquee or focus is inside it.",
+        description:
+          "Pause while the pointer is over the marquee. Keyboard focus inside always pauses it.",
       },
       {
         name: "paused",
@@ -538,6 +568,7 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
   ...pickerEntries,
   ...overlayEntries,
   ...navigationEntries,
+  ...footerEntries,
   ...displayEntries,
   ...feedbackEntries,
   ...controlEntries,

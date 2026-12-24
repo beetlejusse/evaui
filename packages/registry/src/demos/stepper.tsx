@@ -55,7 +55,7 @@ function StepperDemo() {
 }
 
 const onboarding = [
-  { step: 1, title: "Create your account", description: "Signed up as ada@evaui.dev." },
+  { step: 1, title: "Create your account", description: "Signed up as ada@evaui.tech." },
   {
     step: 2,
     title: "Set up the workspace",
@@ -98,10 +98,13 @@ function StepperFormDemo() {
   const [submitting, setSubmitting] = React.useState(false);
   const [form, setForm] = React.useState({
     name: "Ada Lovelace",
-    email: "ada@evaui.dev",
+    email: "ada@evaui.tech",
     workspace: "",
   });
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const doneRef = React.useRef<HTMLParagraphElement>(null);
+  const nameRef = React.useRef<HTMLInputElement>(null);
+  const focusAfterSwap = React.useRef<"done" | "form" | null>(null);
 
   React.useEffect(
     () => () => {
@@ -111,6 +114,14 @@ function StepperFormDemo() {
   );
 
   const done = step > formSteps.length;
+
+  // The submit and Start over buttons unmount when the view swaps, so move
+  // focus to the new view instead of dropping it on the page.
+  React.useEffect(() => {
+    if (focusAfterSwap.current === "done" && done) doneRef.current?.focus();
+    if (focusAfterSwap.current === "form" && !done) nameRef.current?.focus();
+    focusAfterSwap.current = null;
+  }, [done]);
 
   function goTo(next: number) {
     setStep(next);
@@ -126,11 +137,13 @@ function StepperFormDemo() {
     setSubmitting(true);
     timer.current = setTimeout(() => {
       setSubmitting(false);
+      focusAfterSwap.current = "done";
       goTo(formSteps.length + 1);
     }, 1200);
   }
 
   function reset() {
+    focusAfterSwap.current = "form";
     setStep(1);
     setFurthest(1);
     setForm((current) => ({ ...current, workspace: "" }));
@@ -157,9 +170,13 @@ function StepperFormDemo() {
 
       {done ? (
         <div className="grid justify-items-start gap-3 rounded-lg border bg-card p-4 text-card-foreground">
-          <p className="text-sm" role="status">
-            <span className="font-medium">{form.workspace}</span> is ready. We sent a confirmation
-            to {form.email}.
+          <p
+            ref={doneRef}
+            tabIndex={-1}
+            className="min-w-0 break-words rounded-sm text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          >
+            <span className="font-medium">{form.workspace}</span> is ready. A confirmation is on its
+            way to {form.email}.
           </p>
           <Button variant="outline" size="sm" onClick={reset}>
             Start over
@@ -174,6 +191,7 @@ function StepperFormDemo() {
             <div className="grid gap-2">
               <Label htmlFor="stepper-demo-name">Full name</Label>
               <Input
+                ref={nameRef}
                 id="stepper-demo-name"
                 name="name"
                 autoComplete="name"
@@ -230,7 +248,7 @@ function StepperFormDemo() {
                 Back
               </Button>
               <Button type="submit" disabled={submitting}>
-                {step === formSteps.length ? "Create workspace" : "Next"}
+                {submitting ? "Creating…" : step === formSteps.length ? "Create workspace" : "Next"}
               </Button>
             </div>
           </div>

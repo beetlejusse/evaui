@@ -120,7 +120,6 @@ function PaginationSimpleDemo() {
         <PaginationItem>
           <PaginationPrevious
             href={`?page=${page - 1}`}
-            aria-label="Go to newer entries"
             aria-disabled={isFirst || undefined}
             tabIndex={isFirst ? -1 : undefined}
             className="border border-input shadow-xs"
@@ -138,7 +137,6 @@ function PaginationSimpleDemo() {
         <PaginationItem>
           <PaginationNext
             href={`?page=${page + 1}`}
-            aria-label="Go to older entries"
             aria-disabled={isLast || undefined}
             tabIndex={isLast ? -1 : undefined}
             className="border border-input shadow-xs"

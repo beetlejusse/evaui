@@ -1,17 +1,31 @@
+const twitterUrl = process.env.NEXT_PUBLIC_TWITTER_URL ?? "https://x.com/viihshaal";
+
+/**
+ * The "@handle" for share-card metadata, read from the profile URL so the two
+ * always agree. Plain string work, so a value set without "https://" still parses.
+ */
+const twitterName =
+  twitterUrl
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)
+    .filter(Boolean)[1] ?? "viihshaal";
+const twitterHandle = `@${twitterName}`;
+
 export const siteConfig = {
   name: "EvaUI",
   shortName: "EvaUI",
   description:
     "An open-source UI library delivered through the shadcn registry. Install a component and its real source lands in your repo — accessible, animated, themeable, and free of any runtime dependency on us.",
   tagline: "Components that live in your repo, not your node_modules.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://evaui.dev",
-  ogImage: "/opengraph-image",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://evaui.tech",
+  ogImage: "/landing.png",
   /** Registry namespace — a stable technical identifier, not the display name. */
   namespace: "@evaui",
   links: {
     github: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/beetlejusse/EVA-ui",
-    twitter: "https://twitter.com/evaui",
+    twitter: twitterUrl,
   },
+  twitterHandle,
 } as const;
 
 export type SiteConfig = typeof siteConfig;

@@ -46,6 +46,8 @@ const Progress = React.forwardRef<React.ComponentRef<typeof ProgressPrimitive.Ro
         max={max}
         className={cn(
           "relative h-2 w-full overflow-hidden rounded-full bg-current/20 text-primary",
+          // High contrast themes drop background colors: outline the track and paint the fill in a system color.
+          "forced-colors:border forced-colors:border-[CanvasText]",
           className
         )}
         {...props}
@@ -53,7 +55,7 @@ const Progress = React.forwardRef<React.ComponentRef<typeof ProgressPrimitive.Ro
         <ProgressPrimitive.Indicator
           data-slot="progress-indicator"
           className={cn(
-            "h-full rounded-full bg-current",
+            "h-full rounded-full bg-current forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none",
             progress.percent === null
               ? "absolute inset-y-0 left-0 w-2/5 animate-[progress-indeterminate_1.5s_ease-in-out_infinite] motion-reduce:w-full motion-reduce:animate-pulse rtl:[animation-direction:reverse]"
               : "w-full translate-x-[calc(var(--progress-value)-100%)] transition-transform duration-300 ease-out motion-reduce:transition-none rtl:translate-x-[calc(100%-var(--progress-value))]"

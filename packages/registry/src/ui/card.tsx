@@ -26,6 +26,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         data-slot="card"
         className={cn(
           "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+          // Only shows when the card itself takes focus, e.g. rendered as a link through asChild.
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className
         )}
         {...props}
@@ -72,7 +74,7 @@ const CardTitle = React.forwardRef<HTMLDivElement, CardTitleProps>(
       <Comp
         ref={ref}
         data-slot="card-title"
-        className={cn("font-semibold leading-tight", className)}
+        className={cn("wrap-break-word font-semibold leading-tight", className)}
         {...props}
       />
     );
@@ -85,7 +87,7 @@ const CardDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
     <div
       ref={ref}
       data-slot="card-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("wrap-break-word text-muted-foreground text-sm", className)}
       {...props}
     />
   )

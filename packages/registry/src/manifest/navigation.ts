@@ -163,7 +163,7 @@ export const navigationEntries: RegistryEntry[] = [
         code: `<Breadcrumb>
   <BreadcrumbList>
     <BreadcrumbItem>
-      <BreadcrumbLink href="/evaui">evaui</BreadcrumbLink>
+      <BreadcrumbLink href="/evaui">EvaUI</BreadcrumbLink>
     </BreadcrumbItem>
     <BreadcrumbSeparator>/</BreadcrumbSeparator>
     <BreadcrumbItem>
@@ -180,7 +180,7 @@ export const navigationEntries: RegistryEntry[] = [
         name: "breadcrumb-ellipsis",
         title: "Collapsed crumbs",
         description:
-          "Fold the middle of a deep trail into BreadcrumbEllipsis and reveal it from a popover or menu. Its hidden text names the trigger.",
+          "Fold the middle of a deep trail into BreadcrumbEllipsis and reveal it from a popover or menu. Name the trigger after what it reveals; without a label, the ellipsis falls back to a visually hidden More.",
         code: `<Breadcrumb>
   <BreadcrumbList>
     <BreadcrumbItem>
@@ -189,7 +189,7 @@ export const navigationEntries: RegistryEntry[] = [
     <BreadcrumbSeparator />
     <BreadcrumbItem>
       <Popover>
-        <PopoverTrigger>
+        <PopoverTrigger aria-label="Show hidden breadcrumbs">
           <BreadcrumbEllipsis className="size-6" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-48 p-1">
@@ -271,7 +271,7 @@ export const navigationEntries: RegistryEntry[] = [
         type: "React.ReactNode",
         default: '"Previous" / "Next"',
         description:
-          "PaginationPrevious / PaginationNext: replaces the label, which is hidden on small screens. Translate aria-label with it.",
+          "PaginationPrevious / PaginationNext: replaces the label, which is also the accessible name of the link. On small screens it is visually hidden behind the arrow but still read out, so translating it is enough.",
       },
       {
         name: "getPaginationRange(options)",
@@ -331,19 +331,16 @@ const range = getPaginationRange({ page, pageCount: 24 });
       {
         name: "pagination-simple",
         title: "Previous and next only",
-        description: "Custom labels through children, with the position announced politely.",
+        description:
+          "Custom labels through children, which also name the links, with the position announced politely.",
         code: `<Pagination aria-label="Changelog pages">
   <PaginationContent className="w-full justify-between">
     <PaginationItem>
-      <PaginationPrevious href="?page=1" aria-label="Go to newer entries">
-        Newer
-      </PaginationPrevious>
+      <PaginationPrevious href="?page=1">Newer</PaginationPrevious>
     </PaginationItem>
     <PaginationItem aria-live="polite">Page 2 of 5</PaginationItem>
     <PaginationItem>
-      <PaginationNext href="?page=3" aria-label="Go to older entries">
-        Older
-      </PaginationNext>
+      <PaginationNext href="?page=3">Older</PaginationNext>
     </PaginationItem>
   </PaginationContent>
 </Pagination>`,
@@ -577,7 +574,7 @@ const range = getPaginationRange({ page, pageCount: 24 });
         <StepperIndicator />
         <span className="flex flex-col">
           <StepperTitle>Create your account</StepperTitle>
-          <StepperDescription>Signed up as ada@evaui.dev.</StepperDescription>
+          <StepperDescription>Signed up as ada@evaui.tech.</StepperDescription>
         </span>
       </StepperTrigger>
       <StepperSeparator />
@@ -598,7 +595,7 @@ const range = getPaginationRange({ page, pageCount: 24 });
         name: "stepper-form",
         title: "Multi-step form",
         description:
-          "Controlled, with Back and Next buttons. Next is the submit button, so native validation gates each step; steps that have not been reached are disabled, and the last step shows a spinner while it submits.",
+          "Controlled, with Back and Next buttons. Next is the submit button, so native validation gates each step; steps that have not been reached are disabled, and the last step shows a spinner while it submits. When the form swaps for the success message, focus moves to that message so it is never dropped on the page.",
         code: `const [step, setStep] = React.useState(1);
 const [submitting, setSubmitting] = React.useState(false);
 
@@ -624,10 +621,16 @@ const [submitting, setSubmitting] = React.useState(false);
     <StepperContent step={1}>{/* account fields */}</StepperContent>
     <StepperContent step={2}>{/* workspace fields */}</StepperContent>
     <StepperContent step={3}>{/* summary */}</StepperContent>
-    <Button variant="outline" disabled={step === 1} onClick={() => setStep(step - 1)}>
+    <Button
+      variant="outline"
+      disabled={step === 1 || submitting}
+      onClick={() => setStep(step - 1)}
+    >
       Back
     </Button>
-    <Button type="submit">{step === steps.length ? "Create workspace" : "Next"}</Button>
+    <Button type="submit" disabled={submitting}>
+      {submitting ? "Creating…" : step === steps.length ? "Create workspace" : "Next"}
+    </Button>
   </form>
 </Stepper>`,
       },
@@ -820,8 +823,8 @@ const [submitting, setSubmitting] = React.useState(false);
       name: "resizable",
       title: "Resizable",
       description:
-        "Panel groups with draggable, keyboard-accessible handles, horizontal, vertical, or nested. Built on react-resizable-panels v4.",
-      dependencies: ["react-resizable-panels", ...HUGEICONS_DEPS],
+        "Panel groups with draggable, keyboard-accessible handles, horizontal, vertical, or nested. Written on React alone, with no resizing library, so it works in React 18 and 19, Next.js, Vite, and server rendering.",
+      dependencies: [...HUGEICONS_DEPS],
       registryDependencies: ["@evaui/utils"],
     }),
     props: [
@@ -833,41 +836,54 @@ const [submitting, setSubmitting] = React.useState(false);
           "ResizablePanelGroup: lay the panels out in a row or a column. The group always fills its parent, so size the parent.",
       },
       {
-        name: "defaultLayout / onLayoutChanged",
-        type: "{ [panelId: string]: number } / (layout, meta) => void",
+        name: "defaultLayout",
+        type: "{ [panelId: string]: number }",
         description:
-          "ResizablePanelGroup: restore and save panel sizes (percentages by panel id), e.g. with the useDefaultLayout hook from react-resizable-panels.",
+          "ResizablePanelGroup: starting sizes in percent by panel id, for example a layout saved from onLayoutChanged. Wins over each panel's defaultSize.",
+      },
+      {
+        name: "onLayoutChange / onLayoutChanged",
+        type: "(layout) => void / (layout, { isUserInteraction }) => void",
+        description:
+          "ResizablePanelGroup: onLayoutChange runs on every change, including each pointer move. onLayoutChanged runs once a resize ends (pointer release, key press, double-click, or a panel or group method); isUserInteraction is false for methods. Save layouts from onLayoutChanged.",
+      },
+      {
+        name: "autoSaveId",
+        type: "string",
+        description:
+          "ResizablePanelGroup: save the layout to localStorage under this key and restore it in the browser after the first render.",
       },
       {
         name: "disabled",
         type: "boolean",
         default: "false",
-        description: "ResizablePanelGroup / ResizablePanel / ResizableHandle: turns resizing off.",
+        description:
+          "ResizablePanelGroup / ResizableHandle: turns resizing off. ResizablePanel: keeps the panel's size fixed, so the handles beside it stop working.",
       },
       {
         name: "defaultSize / minSize / maxSize",
         type: "number | string",
         description:
-          'ResizablePanel: sizes. A number is pixels; a string is a percentage unless it carries a unit ("30%", "240px", "20rem").',
+          'ResizablePanel: sizes. A number is pixels; a string is a percentage unless it carries a unit ("30%", "240px", "20rem"; em, vw, and vh also work). Panels without a defaultSize share the space left over; minSize defaults to "0%" and maxSize to "100%".',
       },
       {
         name: "collapsible / collapsedSize",
         type: "boolean / number | string",
         default: 'false / "0%"',
         description:
-          "ResizablePanel: let the panel snap shut when dragged below its minSize, and the size it keeps when collapsed.",
+          "ResizablePanel: let the panel snap shut when it is dragged halfway past its minSize toward collapsedSize, or with Enter on its handle, and the size it keeps when collapsed. A panel collapsed to 0 is made inert.",
       },
       {
         name: "id",
         type: "string | number",
         description:
-          "ResizablePanel: a stable id, required to persist layouts or when panels render conditionally.",
+          "ResizablePanel: a stable id. It becomes the DOM id and the key in layouts, and is required to persist layouts or when panels render conditionally.",
       },
       {
         name: "panelRef / groupRef",
-        type: "React.Ref<PanelImperativeHandle> / React.Ref<GroupImperativeHandle>",
+        type: "React.Ref<ResizablePanelHandle> / React.Ref<ResizablePanelGroupHandle>",
         description:
-          "Imperative APIs: collapse(), expand(), resize(), and getSize() on a panel; getLayout() and setLayout() on a group.",
+          "Methods: collapse(), expand(), isCollapsed(), getSize(), and resize(size) on a panel; getLayout() and setLayout(layout) on a group. Wire collapse() and expand() to a button so people who cannot drag can still resize.",
       },
       {
         name: "withHandle",
@@ -879,7 +895,8 @@ const [submitting, setSubmitting] = React.useState(false);
         name: "aria-label",
         type: "string",
         default: '"Resize panels"',
-        description: "ResizableHandle: the accessible name of the separator.",
+        description:
+          "ResizableHandle: the accessible name of the separator. Arrow keys move it 5% (10% with Shift), Home and End jump to the limits, Enter collapses or expands the collapsible panel beside it, F6 moves to the next handle, Escape cancels a drag, and double-click resets the panel before it.",
       },
     ],
     examples: [
@@ -904,16 +921,34 @@ const [submitting, setSubmitting] = React.useState(false);
         name: "resizable-nested",
         title: "Nested groups",
         description:
-          "Put a vertical group inside a panel of a horizontal one. The file tree is collapsible: drag it past its minimum, or press Enter on its handle.",
-        code: `<div className="h-72 max-w-xl">
-  <ResizablePanelGroup className="rounded-lg border">
-    <ResizablePanel defaultSize="28%" minSize="15%" collapsible>
+          "Put a vertical group inside a panel of a horizontal one. The file tree is collapsible: drag it past its minimum, press Enter on its handle, or use the Files button, which calls collapse() and expand() through panelRef.",
+        code: `const filesId = React.useId();
+const files = React.useRef<ResizablePanelHandle>(null);
+const [filesOpen, setFilesOpen] = React.useState(true);
+
+<div className="h-72 max-w-xl">
+  <ResizablePanelGroup
+    onLayoutChange={(layout) => setFilesOpen((layout[filesId] ?? 0) > 0)}
+    className="rounded-lg border"
+  >
+    <ResizablePanel id={filesId} panelRef={files} defaultSize="28%" minSize="8rem" collapsible>
       Files
     </ResizablePanel>
     <ResizableHandle withHandle aria-label="Resize file tree" />
     <ResizablePanel defaultSize="72%" minSize="40%">
       <ResizablePanelGroup orientation="vertical">
-        <ResizablePanel defaultSize="65%" minSize="25%">Editor</ResizablePanel>
+        <ResizablePanel defaultSize="65%" minSize="25%">
+          <button
+            type="button"
+            aria-controls={filesId}
+            aria-expanded={filesOpen}
+            onClick={() =>
+              files.current?.isCollapsed() ? files.current.expand() : files.current?.collapse()
+            }
+          >
+            Files
+          </button>
+        </ResizablePanel>
         <ResizableHandle withHandle aria-label="Resize terminal" />
         <ResizablePanel defaultSize="35%" minSize="20%">Terminal</ResizablePanel>
       </ResizablePanelGroup>

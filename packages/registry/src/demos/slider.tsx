@@ -15,7 +15,9 @@ function SliderDemo() {
         <span id="slider-demo-volume-label" className="font-medium text-sm">
           Volume
         </span>
-        <output className="text-muted-foreground text-sm tabular-nums">{volume[0]}%</output>
+        <output aria-live="off" className="text-muted-foreground text-sm tabular-nums">
+          {volume[0]}%
+        </output>
       </div>
       <Slider
         value={volume}
@@ -38,7 +40,7 @@ function SliderRangeDemo() {
         <span id="slider-demo-price-label" className="font-medium text-sm">
           Price range
         </span>
-        <output className="text-muted-foreground text-sm tabular-nums">
+        <output aria-live="off" className="text-muted-foreground text-sm tabular-nums">
           ${low} to ${high}
         </output>
       </div>
@@ -72,7 +74,9 @@ function SliderStepsDemo() {
           <span id="slider-demo-size-label" className="font-medium text-sm">
             Font size
           </span>
-          <output className="text-muted-foreground text-sm tabular-nums">{size[0]}px</output>
+          <output aria-live="off" className="text-muted-foreground text-sm tabular-nums">
+            {size[0]}px
+          </output>
         </div>
         <Slider
           value={size}

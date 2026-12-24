@@ -12,9 +12,10 @@ import {
 } from "react";
 
 import { type ThemePreset, themePresets } from "@/lib/themes";
+import { withoutTransitions } from "@/lib/without-transitions";
 
 const STORAGE_KEY = "evaui-accent";
-const ACCENT_TOKENS = ["primary", "primary-foreground", "ring"] as const;
+const ACCENT_TOKENS = ["primary", "primary-foreground", "ring", "brand-text"] as const;
 
 interface AccentContextValue {
   /** Currently active accent preset id. */
@@ -29,9 +30,11 @@ const AccentContext = createContext<AccentContextValue | null>(null);
 function applyAccent(preset: ThemePreset, isDark: boolean) {
   const tokens = isDark ? preset.dark : preset.light;
   const root = document.documentElement;
-  for (const token of ACCENT_TOKENS) {
-    root.style.setProperty(`--${token}`, tokens[token]);
-  }
+  withoutTransitions(() => {
+    for (const token of ACCENT_TOKENS) {
+      root.style.setProperty(`--${token}`, tokens[token]);
+    }
+  });
 }
 
 /**
@@ -44,7 +47,7 @@ function applyAccent(preset: ThemePreset, isDark: boolean) {
  */
 export function AccentProvider({ children }: { children: ReactNode }) {
   const { resolvedTheme } = useTheme();
-  const [accentId, setAccentId] = useState<string>(themePresets[0]?.id ?? "violet");
+  const [accentId, setAccentId] = useState<string>(themePresets[0]?.id ?? "rose");
   const [hydrated, setHydrated] = useState(false);
 
   // Load the persisted choice once on mount.

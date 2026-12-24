@@ -9,7 +9,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. Light is the default; `.dark` overrides. A single violet
+ * Design tokens. Light is the default; `.dark` overrides. A single rose
  * accent carries the whole brand (à la a one-color editorial site). Everything
  * downstream — components, chrome, framed sections, backdrops — reads these,
  * so /themes can retint the entire site by rewriting a handful of variables.
@@ -25,30 +25,36 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.16 0.01 292);
 
-  --primary: oklch(0.55 0.24 292);
+  --primary: oklch(0.56 0.22 15);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.97 0.004 292);
   --secondary-foreground: oklch(0.22 0.01 292);
   --muted: oklch(0.97 0.004 292);
   --muted-foreground: oklch(0.52 0.02 292);
-  --accent: oklch(0.96 0.02 292);
-  --accent-foreground: oklch(0.36 0.14 292);
+  /* Hover and highlight fills follow whichever accent preset is active. */
+  --accent: color-mix(in oklab, var(--primary) 10%, var(--background));
+  --accent-foreground: color-mix(in oklab, var(--primary) 60%, var(--foreground));
 
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Orange-red rather than true red, so errors never read as the rose accent. */
+  --destructive: oklch(0.54 0.2 38);
   --destructive-foreground: oklch(0.985 0 0);
 
   --border: oklch(0.9 0.006 292);
-  --input: oklch(0.9 0.006 292);
-  --ring: oklch(0.55 0.24 292);
+  /* Field and control edges at 3:1, so inputs, checkboxes and switches are visible. */
+  --input: oklch(0.66 0.006 292);
+  --ring: oklch(0.56 0.22 15);
+  /* The accent as text: AccentProvider swaps it per preset (see lib/themes.ts). */
+  --brand-text: oklch(0.53 0.21 15);
 
   /* Consumed by @evaui/shimmer-button (also declared in its registry cssVars). */
   --shimmer-color: oklch(1 0 0 / 0.6);
 
-  --chart-1: oklch(0.55 0.24 292);
-  --chart-2: oklch(0.6 0.15 160);
-  --chart-3: oklch(0.72 0.16 70);
-  --chart-4: oklch(0.55 0.2 255);
-  --chart-5: oklch(0.6 0.22 15);
+  /* Five series hues that stay apart for red-green colour blindness, each at 3:1 or more. */
+  --chart-1: oklch(0.56 0.22 15);
+  --chart-2: oklch(0.55 0.17 250);
+  --chart-3: oklch(0.66 0.15 70);
+  --chart-4: oklch(0.6 0.13 175);
+  --chart-5: oklch(0.52 0.2 300);
 
   /* Glass + spatial surfaces. */
   --glass-bg: oklch(1 0 0 / 62%);
@@ -61,7 +67,7 @@
   --line: oklch(0.16 0.01 292 / 8%);
   --line-strong: oklch(0.16 0.01 292 / 14%);
 
-  --aurora-1: oklch(0.62 0.22 292 / 22%);
+  --aurora-1: oklch(0.62 0.2 15 / 22%);
   --aurora-2: oklch(0.68 0.18 250 / 16%);
   --aurora-3: oklch(0.72 0.18 330 / 14%);
   --noise-opacity: 0.03;
@@ -75,21 +81,23 @@
   --popover: oklch(0.13 0.008 292);
   --popover-foreground: oklch(0.98 0.002 292);
 
-  --primary: oklch(0.68 0.2 292);
-  --primary-foreground: oklch(0.1 0.02 292);
+  --primary: oklch(0.7 0.19 15);
+  --primary-foreground: oklch(0.16 0.03 15);
   --secondary: oklch(0.2 0.008 292);
   --secondary-foreground: oklch(0.98 0.002 292);
   --muted: oklch(0.18 0.008 292);
   --muted-foreground: oklch(0.68 0.02 292);
-  --accent: oklch(0.24 0.03 292);
-  --accent-foreground: oklch(0.92 0.03 292);
+  --accent: color-mix(in oklab, var(--primary) 18%, var(--background));
+  --accent-foreground: color-mix(in oklab, var(--primary) 35%, var(--foreground));
 
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.72 0.17 40);
+  /* Dark text: white on this lighter red is only 2.8:1. */
+  --destructive-foreground: oklch(0.2 0.03 22);
 
   --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.68 0.2 292);
+  --input: oklch(1 0 0 / 35%);
+  --ring: oklch(0.7 0.19 15);
+  --brand-text: oklch(0.7 0.19 15);
 
   --shimmer-color: oklch(1 0 0 / 0.35);
 
@@ -102,7 +110,7 @@
   --line: oklch(1 0 0 / 6%);
   --line-strong: oklch(1 0 0 / 11%);
 
-  --aurora-1: oklch(0.55 0.24 292 / 40%);
+  --aurora-1: oklch(0.6 0.2 15 / 40%);
   --aurora-2: oklch(0.5 0.2 255 / 28%);
   --aurora-3: oklch(0.55 0.22 330 / 24%);
   --noise-opacity: 0.055;
@@ -146,6 +154,7 @@
   /* Brand alias — every "brand" utility follows the themeable accent. */
   --color-brand: var(--primary);
   --color-brand-foreground: var(--primary-foreground);
+  --color-brand-text: var(--brand-text);
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
@@ -238,12 +247,14 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* Anchors and focused elements stop below the fixed 4rem header. */
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -257,12 +268,20 @@
     background-color: color-mix(in oklch, var(--primary) 30%, transparent);
   }
 
-  /* Hide scrollbars site-wide (scrolling stays fully functional). */
+  /*
+   * The page's own scrollbar stays hidden. Inner scrollers (code, tables, the
+   * sidebar) keep a thin, quiet one: without it nothing shows that their
+   * content continues past the edge.
+   */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  }
   html {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* legacy Edge */
   }
-  ::-webkit-scrollbar {
+  html::-webkit-scrollbar {
     width: 0;
     height: 0;
     display: none;
@@ -397,6 +416,7 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

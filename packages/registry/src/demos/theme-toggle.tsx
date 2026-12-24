@@ -96,14 +96,12 @@ function ThemeToggleNextThemesDemo() {
     <Surface theme={theme} className="max-w-xl">
       <div className="flex items-center gap-6 py-2.5 ps-5 pe-2.5">
         <p className="font-semibold text-sm tracking-tight">evaui</p>
-        <nav
-          aria-label="Example"
-          className="flex gap-4 text-muted-foreground text-sm max-sm:hidden"
-        >
+        {/* Stand-in navigation: it has no links, so it stays out of the accessibility tree. */}
+        <div aria-hidden="true" className="flex gap-4 text-muted-foreground text-sm @max-sm:hidden">
           <span className="text-foreground">Docs</span>
           <span>Components</span>
           <span>Changelog</span>
-        </nav>
+        </div>
         <div className="ms-auto flex items-center gap-1.5">
           <ThemeToggle theme={theme} onThemeChange={setTheme} size="sm" />
           <Button size="sm">Get started</Button>

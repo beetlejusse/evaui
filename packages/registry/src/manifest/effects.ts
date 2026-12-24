@@ -357,10 +357,10 @@ export const effectEntries: RegistryEntry[] = [
         description:
           "Round the image with clip-path instead of overflow-hidden, so the page behind its corners is not blurred in.",
         code: `<figure className="relative [clip-path:inset(0_round_1.25rem)]">
-  <img src="/terraces.jpg" alt="Terraced tea fields under a low sun" />
+  <img src="/balloons.jpg" alt="Hot air balloons rising over a valley at sunrise" />
   <ProgressiveBlur blur={32} className="h-[46%] bg-linear-to-t from-black/45" />
   <figcaption className="absolute inset-x-6 bottom-5 text-white">
-    The morning pick
+    First light
   </figcaption>
 </figure>`,
       },
@@ -382,7 +382,7 @@ export const effectEntries: RegistryEntry[] = [
       name: "card-stack",
       title: "Card Stack",
       description:
-        "A deck to throw through: drag or flick the top card and it flies off and returns to the bottom. The arrow keys and optional buttons do the same, and it follows the carousel pattern for assistive tech.",
+        "A deck to throw through: drag or flick the top card and it flies off and returns to the bottom. The arrow keys and optional buttons do the same, Home and End go to the first and last card, and it follows the carousel pattern for assistive tech.",
       dependencies: HUGEICONS_DEPS,
       registryDependencies: ["@evaui/utils", "@evaui/button"],
     }),
@@ -609,11 +609,11 @@ export const effectEntries: RegistryEntry[] = [
           "0%": turned(-2.7, -0.9, toLeft, far),
           "40%": {
             ...turned(-0.3, -0.42, toLeft, near),
-            "animation-timing-function": "cubic-bezier(0.45, 0, 0.55, 1)",
+            "animation-timing-function": "cubic-bezier(0.37, 0, 0.63, 1)",
           },
           "50%": {
             ...turned(0, 0, "0deg", "1"),
-            "animation-timing-function": "cubic-bezier(0.45, 0, 0.55, 1)",
+            "animation-timing-function": "cubic-bezier(0.37, 0, 0.63, 1)",
           },
           "60%": turned(0.3, -0.42, toRight, near),
           "100%": turned(2.7, -0.9, toRight, far),
@@ -735,7 +735,7 @@ export const effectEntries: RegistryEntry[] = [
       {
         name: "device-frame-plain",
         title: "Address bar only",
-        code: `<BrowserFrame controls={false} url="evaui.dev/changelog" className="shadow-none">
+        code: `<BrowserFrame controls={false} url="evaui.tech/changelog" className="shadow-none">
   <Changelog />
 </BrowserFrame>`,
       },
@@ -748,7 +748,7 @@ export const effectEntries: RegistryEntry[] = [
   <RunList />
 </PhoneFrame>
 <PhoneFrame bleed className="max-w-56 text-white">
-  <img src="/lock-screen.jpg" alt="" className="size-full object-cover" />
+  <img src="/canyon-road.jpg" alt="" className="size-full object-cover" />
 </PhoneFrame>`,
       },
     ],
@@ -847,7 +847,7 @@ export const effectEntries: RegistryEntry[] = [
       name: "beam-connector",
       title: "Beam Connector",
       description:
-        "A curved line between two elements with a light travelling along it. It measures its route from refs, follows layout changes, and keeps the line without the light under reduced motion.",
+        "A curved line between two elements with a light travelling along it. It measures its route from refs, follows layout changes, holds the light while off screen, and keeps the line without the light under reduced motion.",
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes beam-connector": {

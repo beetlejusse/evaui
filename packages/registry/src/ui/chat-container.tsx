@@ -204,12 +204,13 @@ const ChatContainer = React.forwardRef<HTMLDivElement, ChatContainerProps>(
           role="log"
           aria-label="Conversation"
           aria-live={streaming ? "off" : "polite"}
-          aria-busy={streaming}
+          aria-busy={streaming || undefined}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area without controls inside is only reachable this way
           tabIndex={0}
           data-slot="chat-container"
           className={cn(
-            "focus-visible:-outline-offset-2 relative overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:outline-ring/50",
+            // An outline, not a ring: it is drawn over the messages that scroll beneath it.
+            "relative overflow-y-auto overscroll-contain outline-hidden focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid focus-visible:-outline-offset-2",
             className
           )}
           {...props}

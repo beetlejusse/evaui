@@ -10,7 +10,17 @@ import { Label } from "@/components/ui/label";
 import type { DemoMap } from "./types";
 
 function InputDemo() {
-  return <Input className="max-w-xs" type="email" placeholder="ada@evaui.dev" aria-label="Email" />;
+  return (
+    <Input
+      className="max-w-xs"
+      type="email"
+      name="email"
+      autoComplete="email"
+      spellCheck={false}
+      placeholder="ada@evaui.tech"
+      aria-label="Email"
+    />
+  );
 }
 
 function InputTypesDemo() {
@@ -18,7 +28,13 @@ function InputTypesDemo() {
     <div className="grid w-full max-w-xs gap-4">
       <div className="grid gap-2">
         <Label htmlFor="input-demo-password">Password</Label>
-        <Input id="input-demo-password" type="password" defaultValue="correct-horse" />
+        <Input
+          id="input-demo-password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          defaultValue="correct-horse"
+        />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="input-demo-file">Avatar</Label>
@@ -42,6 +58,7 @@ function InputStatesDemo() {
           id="input-demo-invalid"
           type="email"
           defaultValue="ada@evaui"
+          spellCheck={false}
           aria-invalid="true"
           aria-describedby="input-demo-invalid-message"
           aria-label="Email"
@@ -61,18 +78,35 @@ function InputWithIconDemo() {
         <HugeiconsIcon
           icon={Search01Icon}
           strokeWidth={2}
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
+          aria-hidden="true"
+          className="-translate-y-1/2 pointer-events-none absolute start-3 top-1/2 size-4 text-muted-foreground"
         />
-        <Input type="search" placeholder="Search components" aria-label="Search" className="pl-9" />
+        <Input
+          type="search"
+          name="q"
+          autoComplete="off"
+          placeholder="Search components…"
+          aria-label="Search components"
+          className="ps-9"
+        />
       </div>
       <form className="flex gap-2" onSubmit={(event) => event.preventDefault()}>
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <HugeiconsIcon
             icon={Mail01Icon}
             strokeWidth={2}
-            className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
+            aria-hidden="true"
+            className="-translate-y-1/2 pointer-events-none absolute start-3 top-1/2 size-4 text-muted-foreground"
           />
-          <Input type="email" placeholder="you@company.com" aria-label="Email" className="pl-9" />
+          <Input
+            type="email"
+            name="email"
+            autoComplete="email"
+            spellCheck={false}
+            placeholder="you@company.com"
+            aria-label="Email"
+            className="ps-9"
+          />
         </div>
         <Button type="submit">Subscribe</Button>
       </form>

@@ -6,17 +6,17 @@ import type { DemoMap } from "./types";
 
 function MeshGradientDemo() {
   return (
-    <div className="relative isolate flex h-[30rem] w-full flex-col justify-between overflow-hidden p-8 text-white sm:p-10">
+    <div className="relative isolate flex h-[30rem] w-full flex-col justify-between overflow-hidden p-8 text-white @lg:p-10">
       <MeshGradient />
       <div
         aria-hidden="true"
-        className="-z-10 absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/20"
+        className="-z-10 absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/50"
       />
       <div className="flex justify-between font-medium text-sm">
         <span>Field Notes</span>
         <span className="tabular-nums">No. 07</span>
       </div>
-      <h3 className="max-w-lg font-display font-semibold text-5xl leading-[0.95] tracking-tighter sm:text-7xl">
+      <h3 className="max-w-lg font-display font-semibold text-5xl leading-[0.95] tracking-tighter @lg:text-7xl">
         Color is a decision
       </h3>
     </div>
@@ -58,7 +58,7 @@ const covers: { title: string; by: string; colors: [string, string, string, stri
 
 function MeshGradientCoversDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-5 sm:grid-cols-3">
+    <div className="grid w-full max-w-3xl gap-5 @lg:grid-cols-3">
       {covers.map((cover, index) => (
         <figure key={cover.title}>
           <div className="relative isolate aspect-square overflow-hidden rounded-xl">

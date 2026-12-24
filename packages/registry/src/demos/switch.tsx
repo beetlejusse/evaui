@@ -93,8 +93,8 @@ function SwitchControlledDemo() {
       </div>
       <p className="text-muted-foreground text-sm" aria-live="polite">
         {enabled
-          ? "On. We will ask for a code from your authenticator app at sign-in."
-          : "Off. Your account is protected by your password only."}
+          ? "On. Signing in also asks for a code from your authenticator app."
+          : "Off. Only your password protects your account."}
       </p>
     </div>
   );

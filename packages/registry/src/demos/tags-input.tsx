@@ -40,7 +40,7 @@ const reasons: Record<TagsInputInvalidReason, (tag: string) => string> = {
 };
 
 function TagsInputValidationDemo() {
-  const [emails, setEmails] = React.useState(["ada@evaui.dev"]);
+  const [emails, setEmails] = React.useState(["ada@evaui.tech"]);
   const [error, setError] = React.useState<string | null>(null);
 
   return (
@@ -49,6 +49,7 @@ function TagsInputValidationDemo() {
       <TagsInput
         id="tags-input-demo-invite"
         inputMode="email"
+        spellCheck={false}
         value={emails}
         onValueChange={(next) => {
           setEmails(next);
@@ -59,7 +60,7 @@ function TagsInputValidationDemo() {
         addOnBlur
         validate={isEmail}
         onInvalid={(tag, reason) => setError(reasons[reason](tag))}
-        placeholder="grace@evaui.dev"
+        placeholder="grace@evaui.tech"
         aria-invalid={error ? "true" : undefined}
         aria-describedby="tags-input-demo-invite-message"
       />
@@ -109,11 +110,13 @@ function TagsInputFormDemo() {
           Reset
         </Button>
       </div>
-      {submitted ? (
-        <pre className="rounded-md bg-muted p-3 font-mono text-xs" aria-live="polite">
-          {submitted}
-        </pre>
-      ) : null}
+      <div aria-live="polite">
+        {submitted ? (
+          <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
+            {submitted}
+          </pre>
+        ) : null}
+      </div>
     </form>
   );
 }

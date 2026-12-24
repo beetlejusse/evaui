@@ -26,6 +26,16 @@ export interface ProximityTextProps extends Omit<React.HTMLAttributes<HTMLElemen
 /** How quickly letters catch up with the pointer, per second. */
 const RATE = 11;
 
+const segmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("en", { granularity: "grapheme" })
+    : null;
+
+/** What a reader would call letters, so an accent or an emoji stays whole. */
+function graphemes(text: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(text), (part) => part.segment) : Array.from(text);
+}
+
 function usePrefersReducedMotion() {
   return React.useSyncExternalStore(
     (notify) => {
@@ -213,13 +223,13 @@ const ProximityText = React.forwardRef<HTMLElement, ProximityTextProps>(
           {text.split(/(\s+)/).map((part, partIndex) => {
             if (part === "" || /^\s+$/.test(part)) return part;
             const key = `${partIndex}-${part}`;
-            const letters = Array.from(part, (letter, i) => ({ letter, key: `${key}-${i}` })).map(
-              (item) => (
+            const letters = graphemes(part)
+              .map((letter, i) => ({ letter, key: `${key}-${i}` }))
+              .map((item) => (
                 <span key={item.key} data-letter="" className={letterClasses[effect]}>
                   {item.letter}
                 </span>
-              )
-            );
+              ));
             return (
               <span key={key} className="relative inline-block whitespace-nowrap">
                 {effect === "weight" ? (

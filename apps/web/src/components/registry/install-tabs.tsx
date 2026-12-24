@@ -2,9 +2,10 @@
 
 import * as Tabs from "@radix-ui/react-tabs";
 
-import { installCommand, type PackageManager, packageManagers } from "@/lib/install";
+import { type PackageManager, installCommand, packageManagers } from "@/lib/install";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
+import { usePackageManager } from "./use-package-manager";
 
 const LABELS: Record<PackageManager, string> = {
   bun: "bun",
@@ -15,14 +16,18 @@ const LABELS: Record<PackageManager, string> = {
 
 /**
  * Install block with a package-manager switcher (bun / npm / pnpm / yarn). Each
- * tab shows the exact `shadcn add` invocation for that runner, with copy.
+ * tab shows the exact `shadcn add` invocation for that runner, with copy. The
+ * choice is shared site-wide (see use-package-manager), so every install
+ * command on the site follows the last one picked.
  */
 export function InstallTabs({ name, className }: { name: string; className?: string }) {
+  const [current, setCurrent] = usePackageManager();
   return (
     <Tabs.Root
-      defaultValue="bun"
+      value={current}
+      onValueChange={(value) => setCurrent(value as PackageManager)}
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-[oklch(0.16_0_0)] text-[oklch(0.92_0_0)]",
+        "overflow-hidden rounded-xl border border-border bg-code text-code-foreground",
         className
       )}
     >
@@ -31,7 +36,7 @@ export function InstallTabs({ name, className }: { name: string; className?: str
           <Tabs.Trigger
             key={pm}
             value={pm}
-            className="relative px-3 py-2.5 font-medium font-mono text-white/50 text-xs transition-colors hover:text-white/80 data-[state=active]:text-white focus-visible:outline-none data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-brand"
+            className="relative rounded-md px-3 py-2.5 font-medium font-mono text-white/50 text-xs transition-colors hover:text-white/80 data-[state=active]:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-[state=active]:after:absolute data-[state=active]:after:inset-x-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:rounded-full data-[state=active]:after:bg-code-foreground"
           >
             {LABELS[pm]}
           </Tabs.Trigger>
@@ -43,7 +48,9 @@ export function InstallTabs({ name, className }: { name: string; className?: str
           <Tabs.Content
             key={pm}
             value={pm}
-            className="flex items-center gap-3 px-4 py-3 focus-visible:outline-none"
+            // The panel holds no control of its own, so it stays out of the tab order.
+            tabIndex={-1}
+            className="flex items-center gap-3 px-4 py-3 focus-visible:outline-hidden"
           >
             <span className="select-none font-mono text-white/30 text-sm">$</span>
             <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[0.8125rem]">

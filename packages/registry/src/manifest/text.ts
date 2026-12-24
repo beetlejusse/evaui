@@ -247,7 +247,8 @@ export const textEntries: RegistryEntry[] = [
         name: "effect",
         type: '"roll" | "flip" | "blur" | "slide"',
         default: '"roll"',
-        description: "How one word replaces the next. Reduced motion fades instead.",
+        description:
+          "How one word replaces the next. Under reduced motion the words do not turn; the current one stays.",
       },
       {
         name: "paused / pauseOnHover",
@@ -281,7 +282,7 @@ Live in <TextRotator effect="slide" words={["minutes", "one command", "an aftern
         name: "text-rotator-synced",
         title: "In step with other content",
         description:
-          "onChange keeps the person below in step with the city. Padding and a background on the rotator make a pill that resizes with the word.",
+          "onChange keeps the person below in step with the city. Padding and a background on the rotator make a pill that resizes with the word, and a Motion Toggle stops it for people who do not use a pointer.",
         code: `const [index, setIndex] = React.useState(0);
 const [paused, setPaused] = React.useState(false);
 
@@ -297,6 +298,7 @@ const [paused, setPaused] = React.useState(false);
     className="rounded-md bg-primary/10 px-2 text-primary"
   />
 </h3>
+<MotionToggle paused={paused} onPausedChange={setPaused} label="cities" />
 <Person {...offices[index]} />`,
       },
     ],
@@ -462,7 +464,7 @@ const [paused, setPaused] = React.useState(false);
         title: "Your own colors",
         description: "One palette per product, with a control that stops all of them.",
         code: `<GradientText
-  colors={["oklch(0.66 0.13 235)", "oklch(0.7 0.13 185)", "oklch(0.68 0.14 160)"]}
+  colors={["oklch(0.6 0.13 235)", "oklch(0.62 0.12 185)", "oklch(0.6 0.14 160)"]}
   duration={8}
   paused={paused}
   className="font-semibold text-5xl tracking-tight"
@@ -782,6 +784,13 @@ Ship when <TextHighlight variant="circle">it feels right</TextHighlight>`,
         name: "children",
         type: "ReactNode",
         description: "What sits still in the middle: an icon, a number, a short word.",
+      },
+      {
+        name: "label",
+        type: "string",
+        default: "the text, read once",
+        description:
+          "What assistive tech reads. By default the separators become pauses, so the dots are not read out.",
       },
     ],
     examples: [

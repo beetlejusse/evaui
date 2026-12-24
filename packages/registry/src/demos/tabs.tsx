@@ -37,7 +37,7 @@ function TabsDemo() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="tabs-demo-email">Email</Label>
-            <Input id="tabs-demo-email" name="email" type="email" defaultValue="ada@evaui.dev" />
+            <Input id="tabs-demo-email" name="email" type="email" defaultValue="ada@evaui.tech" />
           </div>
           <Button type="submit" className="justify-self-start">
             Save changes
@@ -96,7 +96,7 @@ function TabsLineDemo() {
       </TabsContent>
       <TabsContent value="analytics" className="py-3 text-muted-foreground text-sm">
         48,210 page views in the last 30 days, up 12% on the month before. Median response time is
-        86 ms.
+        86&nbsp;ms.
       </TabsContent>
       <TabsContent value="members" className="py-3 text-muted-foreground text-sm">
         Eight people have access. Ada Lovelace and Grace Hopper are owners; everyone else can deploy

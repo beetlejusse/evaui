@@ -3,7 +3,6 @@
 import * as React from "react";
 
 import { ShaderCanvas, type ShaderCanvasProps } from "@/components/ui/shader-canvas";
-import { cn } from "@/lib/utils";
 
 const AURORA = `
 vec2 curtain(vec2 p, float t, float seed, float height) {
@@ -81,7 +80,7 @@ const AuroraBackground = React.forwardRef<HTMLDivElement, AuroraBackgroundProps>
       pixelRatio={pixelRatio}
       offset={offset}
       interactive={interactive}
-      className={cn(className)}
+      className={className}
       {...props}
     />
   )
