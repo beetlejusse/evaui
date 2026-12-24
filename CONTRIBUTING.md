@@ -14,7 +14,7 @@ Thank you for helping to improve EvaUI. This guide takes you from finding someth
 
 ## Ways to contribute
 
-- **Report a bug.** [Open an issue](https://github.com/beetlejusse/EVA-ui/issues) with the component name, the steps to reproduce the problem, what you expected and what happened instead. Include your browser, and a screenshot or recording if the problem is visual.
+- **Report a bug.** [Open an issue](https://github.com/beetlejusse/evaui/issues) with the component name, the steps to reproduce the problem, what you expected and what happened instead. Include your browser, and a screenshot or recording if the problem is visual.
 - **Suggest a component or feature.** Open an issue that describes the problem it solves and how you would use it.
 - **Improve the documentation.** Typos, unclear explanations and missing examples are all worth fixing.
 - **Send code.** Small fixes can go straight to a pull request. For a new component or a larger change, open an issue first so we can agree on the approach before you spend time on it.
@@ -23,13 +23,13 @@ Thank you for helping to improve EvaUI. This guide takes you from finding someth
 
 You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 20 or later and [Bun](https://bun.sh) 1.1.22 or later.
 
-1. [Fork the repository](https://github.com/beetlejusse/EVA-ui/fork) on GitHub.
+1. [Fork the repository](https://github.com/beetlejusse/evaui/fork) on GitHub.
 
 2. Clone your fork, replacing `YOUR-USERNAME` with your GitHub username:
 
    ```bash
-   git clone -c core.autocrlf=false https://github.com/YOUR-USERNAME/EVA-ui.git
-   cd EVA-ui
+   git clone -c core.autocrlf=false https://github.com/YOUR-USERNAME/evaui.git
+   cd evaui
    ```
 
    The `core.autocrlf=false` option keeps line endings as LF. Without it, Git for Windows may convert them to CRLF, and the lint check then reports almost every file.
@@ -37,7 +37,7 @@ You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 20 or later a
 3. Add the original repository as `upstream`, so you can pull in new changes later:
 
    ```bash
-   git remote add upstream https://github.com/beetlejusse/EVA-ui.git
+   git remote add upstream https://github.com/beetlejusse/evaui.git
    ```
 
 4. Install the dependencies and start the development servers:
@@ -252,7 +252,7 @@ Use `feat` for something new, `fix` for a correction and `chore` for maintenance
    git push -u origin fix/dialog-focus
    ```
 
-3. Open a pull request against `main` in `beetlejusse/EVA-ui`. In the description, include:
+3. Open a pull request against `main` in `beetlejusse/evaui`. In the description, include:
 
    - what changed and why
    - a link to the related issue, if there is one

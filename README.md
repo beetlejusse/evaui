@@ -53,8 +53,8 @@ You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 20 or later a
 1. Clone the repository and install its dependencies:
 
    ```bash
-   git clone https://github.com/beetlejusse/EVA-ui.git
-   cd EVA-ui
+   git clone https://github.com/beetlejusse/evaui.git
+   cd evaui
    bun install
    ```
 
