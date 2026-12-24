@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "thumbnails": "bun scripts/thumbnails.ts",
     "clean": "rm -rf .turbo .next public/r *.tsbuildinfo"
   },
   "dependencies": {

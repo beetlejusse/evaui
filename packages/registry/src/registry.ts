@@ -2,6 +2,7 @@ import type { RegistryItem, RegistryItemType } from "@evaui/schema";
 
 import { aiEntries } from "./manifest/ai";
 import { backgroundEntries } from "./manifest/backgrounds";
+import { blockEntries } from "./manifest/blocks";
 import { chartEntries } from "./manifest/charts";
 import { controlEntries } from "./manifest/controls";
 import { coreEntries } from "./manifest/core";
@@ -15,6 +16,7 @@ import { navigationEntries } from "./manifest/navigation";
 import { overlayEntries } from "./manifest/overlays";
 import { pickerEntries } from "./manifest/pickers";
 import { referenceEntries } from "./manifest/reference";
+import { templateEntries } from "./manifest/templates";
 import { textEntries } from "./manifest/text";
 
 export type { EntryKind, ExampleDef, PropDef, RegistryEntry } from "./manifest/define";
@@ -576,6 +578,8 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
   ...backgroundEntries,
   ...aiEntries,
   ...chartEntries,
+  ...blockEntries,
+  ...templateEntries,
 ];
 
 /** All shadcn-spec items, in dependency-friendly order (libs first). */

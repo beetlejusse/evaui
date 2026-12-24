@@ -7,13 +7,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   // Docs live on their own origin (see NEXT_PUBLIC_DOCS_URL) with their own
   // sitemap, so this one covers just the marketing site's routes.
-  const pages = ["", "/components", "/themes"].map((path) => ({
+  const pages = ["", "/components", "/blocks", "/templates", "/themes"].map((path) => ({
     url: `${siteConfig.url}${path}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,
   }));
-  const entries = searchIndex.components.map(({ href }) => ({
+  // Blocks share one page; every component and template has its own.
+  const entries = [...searchIndex.components, ...searchIndex.templates].map(({ href }) => ({
     url: `${siteConfig.url}${href}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
