@@ -56,7 +56,7 @@ describe("buildRegistry", () => {
         for (const [key, inner] of Object.entries(value)) walk(inner, `${path} > ${key}`);
       }
     };
-    for (const item of [...builtItems, ...index.items]) walk(item.css, item.name);
+    for (const item of [...builtItems, ...(index.items ?? [])]) walk(item.css, item.name);
     expect(numbers).toEqual([]);
   });
 

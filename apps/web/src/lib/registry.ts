@@ -44,9 +44,5 @@ function transpileToJavaScript(code: string): string {
       removeComments: false,
     },
   });
-  return (
-    outputText
-      .replace(/\n{3,}/g, "\n\n")
-      .replace(/\s*$/, "\n")
-  );
+  return outputText.replace(/\n{3,}/g, "\n\n").replace(/\s*$/, "\n");
 }
