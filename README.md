@@ -2,11 +2,15 @@
 
 ## Introduction
 
-EvaUI is an open-source collection of more than 100 accessible, animated React components, from buttons, forms and dialogs to charts, animated backgrounds and AI chat interfaces. They are built with TypeScript and Tailwind CSS v4, and many of the interactive ones use Radix UI primitives.
+EvaUI is an open-source UI library for React, built with TypeScript and Tailwind CSS v4. It gives you accessible, animated building blocks at three sizes:
 
-EvaUI is not an npm package. It is a [shadcn registry](https://ui.shadcn.com/docs/registry): when you add a component, the shadcn CLI copies its source code into your project. You can read it, edit it and restyle it like any other file you wrote, and updates never arrive unless you ask for them.
+- **Components:** more than 100 individual pieces, from buttons, forms and dialogs to charts, animated backgrounds and AI chat interfaces.
+- **Blocks:** finished page sections, such as heroes, pricing tables, testimonials and sign-in forms.
+- **Templates:** whole pages, such as a landing page, a dashboard, a portfolio and an AI chat app.
 
-Browse the components at [evaui.tech](https://evaui.tech) and read the documentation at [docs.evaui.tech](https://docs.evaui.tech).
+EvaUI is not an npm package. It is a [shadcn registry](https://ui.shadcn.com/docs/registry): when you add something, the shadcn CLI copies its source code into your project. You can read it, edit it and restyle it like any other file you wrote, and updates never arrive unless you ask for them.
+
+Browse the [components](https://evaui.tech/components), [blocks](https://evaui.tech/blocks) and [templates](https://evaui.tech/templates), or read the [documentation](https://docs.evaui.tech).
 
 ## Setup
 
@@ -46,6 +50,21 @@ You need a React project that uses Tailwind CSS v4. The commands below use Bun. 
    }
    ```
 
+5. Add blocks and templates with the same command. Any components they use are installed with them:
+
+   ```bash
+   bunx shadcn@latest add @evaui/hero-aurora
+   bunx shadcn@latest add @evaui/waitlist
+   ```
+
+   A block is a single file in your `components` folder, ready to import into a page:
+
+   ```tsx
+   import HeroAurora from "@/components/hero-aurora";
+   ```
+
+   In a Next.js project that uses the App Router, a template also adds its own page. The waitlist template, for example, opens at `/waitlist`.
+
 ### Run EvaUI locally
 
 You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 20 or later and [Bun](https://bun.sh) 1.1.22 or later.
@@ -68,7 +87,7 @@ You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 20 or later a
 
    | Site | Address |
    | --- | --- |
-   | Main site and component gallery | [localhost:3000](http://localhost:3000) |
+   | Main site, with components, blocks and templates | [localhost:3000](http://localhost:3000) |
    | Documentation | [localhost:3001](http://localhost:3001) |
 
 No environment variables are required. If you want the documentation links on the main site to open your local copy, create `apps/web/.env.local` with this line and restart the servers:

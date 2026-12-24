@@ -7,17 +7,19 @@ Thank you for helping to improve EvaUI. This guide takes you from finding someth
 - [Find your way around](#find-your-way-around)
 - [Change a component](#change-a-component)
 - [Add a component](#add-a-component)
-- [Component guidelines](#component-guidelines)
+- [Add a block](#add-a-block)
+- [Add a template](#add-a-template)
+- [Code guidelines](#code-guidelines)
 - [Check your work](#check-your-work)
 - [Commit your changes](#commit-your-changes)
 - [Open a pull request](#open-a-pull-request)
 
 ## Ways to contribute
 
-- **Report a bug.** [Open an issue](https://github.com/beetlejusse/evaui/issues) with the component name, the steps to reproduce the problem, what you expected and what happened instead. Include your browser, and a screenshot or recording if the problem is visual.
-- **Suggest a component or feature.** Open an issue that describes the problem it solves and how you would use it.
+- **Report a bug.** [Open an issue](https://github.com/beetlejusse/evaui/issues) with the name of the component, block or template, the steps to reproduce the problem, what you expected and what happened instead. Include your browser, and a screenshot or recording if the problem is visual.
+- **Suggest an addition.** Propose a component, block, template or feature. Open an issue that describes the problem it solves and how you would use it.
 - **Improve the documentation.** Typos, unclear explanations and missing examples are all worth fixing.
-- **Send code.** Small fixes can go straight to a pull request. For a new component or a larger change, open an issue first so we can agree on the approach before you spend time on it.
+- **Send code.** Small fixes can go straight to a pull request. For a new component, block or template, or any larger change, open an issue first so we can agree on the approach before you spend time on it.
 
 ## Set up your copy
 
@@ -61,9 +63,9 @@ EvaUI is a monorepo managed with Bun workspaces and Turborepo.
 
 | Path | What it contains |
 | --- | --- |
-| `apps/web` | The main site: landing page, component gallery and themes |
+| `apps/web` | The main site: landing page, components, blocks, templates and themes |
 | `apps/docs` | The documentation site, written in MDX |
-| `packages/registry` | The components, their demos and their manifest entries |
+| `packages/registry` | The components, blocks and templates, with their demos and manifest entries |
 | `packages/registry-build` | The scripts that build and check the registry |
 | `packages/schema` | The schemas that registry items are validated against |
 
@@ -71,10 +73,12 @@ Most contributions happen in `packages/registry/src`:
 
 | Path | What it contains |
 | --- | --- |
-| `ui/` | Component source, which is what people install |
+| `ui/` | Components, one file each |
 | `demos/` | Live previews shown on each component's page |
-| `manifest/` | Each component's description, dependencies, props and examples |
-| `registry.ts` | The complete list of components, including a few that are defined directly in this file |
+| `blocks/` | Blocks: page sections built from components, one file each |
+| `templates/` | Templates: whole pages, one folder each |
+| `manifest/` | The title, description and dependencies of every item, plus props and examples for components |
+| `registry.ts` | The complete list of items, including a few components that are defined directly in this file |
 
 Two outputs are generated, so do not edit them by hand:
 
@@ -87,6 +91,8 @@ Two outputs are generated, so do not edit them by hand:
 2. If you changed its props, behavior or dependencies, update its manifest entry to match.
 3. If you changed how it is used, update its demos and the example code in the manifest.
 4. Look at the component's page on your local site in both light and dark themes.
+
+Blocks and templates work the same way, without props or demos. Edit the source in `blocks` or `templates`, then update its entry in `manifest/blocks.ts` or `manifest/templates.ts` if its dependencies changed.
 
 ## Add a component
 
@@ -190,14 +196,98 @@ This example adds a component called `status-dot`. Use lowercase words joined by
 
 6. **Look at the result** at `localhost:3000/components/status-dot`.
 
-## Component guidelines
+## Add a block
+
+A block is one page section in one file, such as a hero or a pricing table. This example adds a block called `quote-panel`.
+
+1. **Write the block** in `packages/registry/src/blocks/quote-panel.tsx`. It must be the default export and work without any props:
+
+   ```tsx
+   import { Button } from "@/components/ui/button";
+
+   /** One customer quote with a link to the full story. */
+   export default function QuotePanel() {
+     return (
+       <section aria-labelledby="quote-title" className="bg-background py-16 text-foreground">
+         <div className="mx-auto max-w-3xl px-6">
+           <h2 id="quote-title" className="font-semibold text-2xl">
+             We ship twice as often as we did last year.
+           </h2>
+           <Button asChild className="mt-6">
+             <a href="/customers">Read the story</a>
+           </Button>
+         </div>
+       </section>
+     );
+   }
+   ```
+
+2. **Register it** in `packages/registry/src/blocks/index.ts`, next to similar blocks:
+
+   ```ts
+   "quote-panel": () => import("./quote-panel"),
+   ```
+
+3. **Describe it** in `packages/registry/src/manifest/blocks.ts`. The first value is the category it is listed under:
+
+   ```ts
+   block("testimonials", {
+     name: "quote-panel",
+     title: "Quote panel",
+     description: "One customer quote with a link to the full story.",
+     registryDependencies: ["@evaui/button"],
+   }),
+   ```
+
+4. **Check it** with `bun run --filter=@evaui/registry-build check quote-panel`, then look at it at `localhost:3000/blocks#quote-panel`.
+
+## Add a template
+
+A template is a whole page in its own folder. It has a short `page.tsx` and one or more parts that hold the content. This example adds a template called `press-kit`.
+
+1. **Write the parts** in `packages/registry/src/templates/press-kit`. This example has one, `press-kit-screen.tsx`, which exports `PressKitScreen`.
+
+2. **Write the page** in `packages/registry/src/templates/press-kit/page.tsx`. Import parts by their installed path, `@/components/<template>/<part>`:
+
+   ```tsx
+   import { PressKitScreen } from "@/components/press-kit/press-kit-screen";
+
+   export default function PressKitPage() {
+     return <PressKitScreen />;
+   }
+   ```
+
+3. **Register it** in `packages/registry/src/templates/index.ts`:
+
+   ```ts
+   "press-kit": () => import("./press-kit/page"),
+   ```
+
+4. **Describe it** in `packages/registry/src/manifest/templates.ts`. `route` is the address the page gets in the user's project, and `parts` lists every file in the folder except `page.tsx`:
+
+   ```ts
+   template("marketing", {
+     name: "press-kit",
+     title: "Press kit",
+     description: "Logos, screenshots and company facts for journalists.",
+     route: "press",
+     parts: ["press-kit-screen"],
+     registryDependencies: ["@evaui/button"],
+   }),
+   ```
+
+5. **Check it** with `bun run --filter=@evaui/registry-build check press-kit`, then look at it at `localhost:3000/templates/press-kit`.
+
+A template can also use blocks. Import them from `@/components/<block>` and list them in `registryDependencies`.
+
+## Code guidelines
 
 People copy these files straight into their own projects, so each one has to work outside this repository.
 
-- **Imports.** Import only `react`, `react-dom`, npm packages listed in the manifest, `@/lib/utils` and other components from `@/components/ui`. Relative imports break after installation.
-- **Accessibility.** Components must work with a keyboard, show a visible focus state and have accessible names. Use a Radix UI primitive when one fits the pattern.
+- **Imports.** Import only `react`, `react-dom`, npm packages listed in the manifest, `@/lib/utils` and other EvaUI items through their `@/components` path. Relative imports break after installation.
+- **Accessibility.** Everything must work with a keyboard, show a visible focus state and have accessible names. Use a Radix UI primitive when one fits the pattern.
 - **Motion.** Respect `prefers-reduced-motion`. Define custom keyframes in the `css` field of the manifest entry and use them through an `animate-[name_…]` class, because keyframes used any other way are lost on installation.
-- **Styling.** Use theme tokens such as `bg-primary` and `text-muted-foreground` so components follow the user's theme. Accept a `className` and merge it with `cn`.
+- **Styling.** Use theme tokens such as `bg-primary` and `text-muted-foreground` so everything follows the user's theme. Components should accept a `className` and merge it with `cn`.
 - **Client components.** Add `"use client"` at the top of a file that uses state, effects, event handlers or browser APIs.
 
 ## Check your work
@@ -208,7 +298,7 @@ Run these from the root of the repository before you open a pull request:
 | --- | --- |
 | `bun run lint` | Formatting and code quality, using Biome |
 | `bun run typecheck` | TypeScript types |
-| `bun run test` | The registry build, its dependencies and every demo |
+| `bun run test` | The registry build, its dependencies, and that every demo, block and template renders |
 | `bun run registry:validate` | That every item matches the shadcn registry format |
 
 To fix formatting in the files you changed, pass their paths to Biome:
