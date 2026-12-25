@@ -322,6 +322,13 @@
     }
   }
 }
+@theme inline {
+  @keyframes orbit-trail {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
 
 /* beam-connector */
 @theme inline {
@@ -334,6 +341,22 @@
     66%, 100% {
       offset-distance: 100%;
       opacity: 1;
+    }
+  }
+}
+@theme inline {
+  @keyframes beam-connector-land {
+    0% {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    4% {
+      transform: scale(0.8);
+      opacity: 1;
+    }
+    26%, 100% {
+      transform: scale(1.25);
+      opacity: 0;
     }
   }
 }

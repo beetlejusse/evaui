@@ -18,6 +18,12 @@ export interface BeamConnectorProps
   curvature?: number;
   /** Direction the line leaves and arrives in. Defaults to the longer side of the trip. */
   axis?: "x" | "y";
+  /**
+   * Where the line meets the elements: `center` runs it from middle to middle,
+   * `edge` from the middle of one facing side to the middle of the other.
+   * Use `edge` for elements that are much wider or taller than an icon.
+   */
+  attach?: "center" | "edge";
   /** Shift the start away from the center of `from`, in pixels: `[x, y]`. */
   startOffset?: readonly [x: number, y: number];
   /** Shift the end away from the center of `to`, in pixels: `[x, y]`. */
@@ -32,6 +38,8 @@ export interface BeamConnectorProps
   color?: string;
   /** Length of the light with its tail, in pixels. */
   length?: number;
+  /** Mark where the line meets each element, and light up the spot the light reaches. */
+  ports?: boolean;
   /** Hold the light where it is. */
   paused?: boolean;
 }
@@ -51,10 +59,20 @@ interface Route {
   /** Outlines that keep the light on the line, relative to the box. */
   core: string;
   glow: string;
+  /** Where the line crosses the edge of `from` and of `to`, relative to the container. */
+  ports: readonly [Point, Point];
+  /** When the light gets to the far edge, as a share of `duration`. */
+  arrival: number;
 }
+
+/** Half the width and half the height of an element. */
+type Half = Point;
 
 const SAMPLES = 40;
 const MARGIN = 16;
+/** Share of `duration` the light spends on its way, and its easing. Both match the keyframes. */
+const TRAVEL = 0.66;
+const EASING = [0.4, 0.1, 0.5, 0.95] as const;
 
 /** Cubic Bezier position (`order` 0) or derivative (1) at `t`, for one coordinate. */
 function bezier(a: number, b: number, c: number, d: number, t: number, order: 0 | 1) {
@@ -64,17 +82,33 @@ function bezier(a: number, b: number, c: number, d: number, t: number, order: 0 
     : 3 * s * s * (b - a) + 6 * s * t * (c - b) + 3 * t * t * (d - c);
 }
 
+/** The share of the trip's time after which the light has covered `distance` of it, both 0 to 1. */
+function timeAt(distance: number) {
+  const [x1, y1, x2, y2] = EASING;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 20; i++) {
+    const middle = (low + high) / 2;
+    if (bezier(0, y1, y2, 1, middle, 0) < distance) low = middle;
+    else high = middle;
+  }
+  return bezier(0, x1, x2, 1, low, 0);
+}
+
 function planRoute(
   start: Point,
   end: Point,
+  startHalf: Half,
+  endHalf: Half,
+  startCenter: Point,
+  endCenter: Point,
   curvature: number,
-  axis: "x" | "y" | undefined,
+  sideways: boolean,
   tail: number,
   reverse: boolean
 ): Route {
   const dx = end[0] - start[0];
   const dy = end[1] - start[1];
-  const sideways = axis ? axis === "x" : Math.abs(dx) >= Math.abs(dy);
   // Leave and arrive along the main direction, like a cable between two sockets.
   const bend: Point = sideways ? [dx * curvature, 0] : [0, dy * curvature];
   const c1: Point = [start[0] + bend[0], start[1] + bend[1]];
@@ -95,6 +129,32 @@ function planRoute(
       ny: tx / size,
     };
   });
+
+  // Walk the line to find where it leaves the one element and enters the other.
+  const inside = (x: number, y: number, center: Point, half: Half) =>
+    Math.abs(x - center[0]) <= half[0] && Math.abs(y - center[1]) <= half[1];
+  const fine = Array.from({ length: 241 }, (_, i) => {
+    const t = i / 240;
+    return [
+      bezier(start[0], c1[0], c2[0], end[0], t, 0),
+      bezier(start[1], c1[1], c2[1], end[1], t, 0),
+    ] as const;
+  });
+  let total = 0;
+  const walked = fine.map(([x, y], i) => {
+    const before = fine[i - 1];
+    if (before) total += Math.hypot(x - before[0], y - before[1]);
+    return total;
+  });
+  const leaves = Math.max(
+    0,
+    fine.findIndex(([x, y]) => !inside(x, y, startCenter, startHalf))
+  );
+  const enters = Math.max(
+    leaves,
+    fine.findLastIndex(([x, y]) => !inside(x, y, endCenter, endHalf))
+  );
+  const trip = reverse ? total - (walked[leaves] ?? 0) : (walked[enters] ?? total);
 
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
@@ -129,8 +189,10 @@ function planRoute(
     width: Math.max(...xs) - left + MARGIN,
     height: Math.max(...ys) - top + MARGIN,
     track: `${path(reverse ? stops.toReversed() : stops, left, top)}l${runOut}`,
-    core: outline(0.75),
+    core: outline(1),
     glow: outline(2.25),
+    ports: [fine[leaves] ?? start, fine[enters] ?? end],
+    arrival: timeAt(trip / (total + tail || 1)) * TRAVEL,
   };
 }
 
@@ -138,13 +200,15 @@ function planRoute(
  * A curved line between two elements, with a light travelling along it.
  *
  * Render it inside `container`, which must be positioned, next to the two
- * elements it connects. Lines run from center to center: give the elements an
+ * elements it connects. Lines run from center to center, or between the facing
+ * sides with `attach="edge"`. Either way, give the elements an
  * opaque background and place the connectors before them, or under them with a
  * `z-index`, so the line seems to come out of their edges.
  *
  * The route is measured in the browser and follows size changes of all three
  * elements. It is decoration, hidden from assistive tech: say in the text how
- * the things relate. The light runs in CSS, stops with `paused` and while the
+ * the things relate. Small ports mark where the line meets each element, and
+ * the one the light heads for glows when it gets there. The light runs in CSS, stops with `paused` and while the
  * connector is off screen, and is left out under reduced motion, where the
  * line stays.
  */
@@ -158,6 +222,7 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
       to,
       curvature = 0.5,
       axis,
+      attach = "center",
       startOffset: [startX, startY] = [0, 0],
       endOffset: [endX, endY] = [0, 0],
       duration = 4,
@@ -165,6 +230,7 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
       reverse = false,
       color = "var(--primary)",
       length = 110,
+      ports = true,
       paused = false,
       ...props
     },
@@ -199,22 +265,47 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
         const origin = root.getBoundingClientRect();
         // Undo any scaling of an ancestor, such as a zoomed-out preview.
         const zoom = origin.width / root.offsetWidth || 1;
-        const center = (element: HTMLElement, x: number, y: number): Point => {
+        const place = (element: HTMLElement): readonly [center: Point, half: Half] => {
           const box = element.getBoundingClientRect();
           return [
-            (box.left + box.width / 2 - origin.left) / zoom - root.clientLeft + x,
-            (box.top + box.height / 2 - origin.top) / zoom - root.clientTop + y,
+            [
+              (box.left + box.width / 2 - origin.left) / zoom - root.clientLeft,
+              (box.top + box.height / 2 - origin.top) / zoom - root.clientTop,
+            ],
+            [box.width / 2 / zoom, box.height / 2 / zoom],
           ];
         };
+        const [centerA, halfA] = place(a);
+        const [centerB, halfB] = place(b);
+        const dx = centerB[0] - centerA[0];
+        const dy = centerB[1] - centerA[1];
+        const sideways = axis ? axis === "x" : Math.abs(dx) >= Math.abs(dy);
+        // From the center to the middle of the side that faces the other element.
+        const side = ([halfX, halfY]: Half, sign: 1 | -1): Point => {
+          if (attach === "center") return [0, 0];
+          return sideways ? [Math.sign(dx) * halfX * sign, 0] : [0, Math.sign(dy) * halfY * sign];
+        };
+        const sideA = side(halfA, 1);
+        const sideB = side(halfB, -1);
         const next = planRoute(
-          center(a, startX, startY),
-          center(b, endX, endY),
+          [centerA[0] + sideA[0] + startX, centerA[1] + sideA[1] + startY],
+          [centerB[0] + sideB[0] + endX, centerB[1] + sideB[1] + endY],
+          halfA,
+          halfB,
+          centerA,
+          centerB,
           curvature,
-          axis,
+          sideways,
           length,
           reverse
         );
-        setRoute((last) => (last?.line === next.line && last.track === next.track ? last : next));
+        setRoute((last) =>
+          last?.line === next.line &&
+          last.track === next.track &&
+          String(last.ports) === String(next.ports)
+            ? last
+            : next
+        );
       };
 
       // It reports once as soon as it starts, which is the first measurement.
@@ -223,17 +314,20 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
       return () => observer.disconnect();
     });
 
+    const running = !paused && onScreen;
     const light = route ? (
       <span
         className={cn(
           // The light fades with distance from its head, so it follows bends without a visible end.
           "absolute top-0 left-0 block size-(--beam-length) bg-[radial-gradient(farthest-side_at_100%_50%,var(--beam-head),var(--beam-color)_14%,transparent)] opacity-0 [offset-anchor:100%_50%]",
           "animate-[beam-connector_var(--beam-duration)_linear_var(--beam-delay)_infinite] motion-reduce:hidden",
-          (paused || !onScreen) && "[animation-play-state:paused]"
+          !running && "[animation-play-state:paused]"
         )}
         style={{ offsetPath: `path("${route.track}")` }}
       />
     ) : null;
+
+    const target = route?.ports[reverse ? 0 : 1];
 
     return (
       <div
@@ -260,8 +354,35 @@ const BeamConnector = React.forwardRef<HTMLDivElement, BeamConnectorProps>(
               className="absolute inset-0 size-full overflow-visible"
               fill="none"
             >
-              <path d={route.line} className="stroke-border" />
+              <path d={route.line} className="stroke-foreground/15" />
+              {ports
+                ? route.ports.map(([x, y], index) => (
+                    <circle
+                      key={index === 0 ? "from" : "to"}
+                      cx={x}
+                      cy={y}
+                      r="3.5"
+                      className="fill-background stroke-foreground/25"
+                    />
+                  ))
+                : null}
             </svg>
+            {ports && target ? (
+              <span className="absolute size-0" style={{ left: target[0], top: target[1] }}>
+                <span
+                  className={cn(
+                    "-inset-7 absolute rounded-full bg-[radial-gradient(closest-side,var(--beam-head),var(--beam-color)_14%,color-mix(in_oklab,var(--beam-color)_35%,transparent)_36%,transparent)] opacity-0",
+                    "animate-[beam-connector-land_var(--beam-duration)_ease-out_var(--beam-land)_infinite] motion-reduce:hidden",
+                    !running && "[animation-play-state:paused]"
+                  )}
+                  style={
+                    {
+                      "--beam-land": `${(delay + route.arrival * duration).toFixed(3)}s`,
+                    } as React.CSSProperties
+                  }
+                />
+              </span>
+            ) : null}
             <div
               className="absolute"
               style={{ left: route.left, top: route.top, width: route.width, height: route.height }}

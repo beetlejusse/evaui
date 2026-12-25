@@ -20,6 +20,10 @@ export interface OrbitRingProps extends React.HTMLAttributes<HTMLDivElement> {
   reverse?: boolean;
   /** Draw the ring. */
   path?: boolean;
+  /** Let every item draw a fading light behind it along the ring. */
+  trail?: boolean;
+  /** Color of the trails. Any CSS color. */
+  trailColor?: string;
 }
 
 export type OrbitItemProps = React.HTMLAttributes<HTMLDivElement>;
@@ -67,11 +71,18 @@ const OrbitRing = React.forwardRef<HTMLDivElement, OrbitRingProps>(
       angle = 0,
       reverse = false,
       path = true,
+      trail = false,
+      trailColor = "var(--primary)",
       ...props
     },
     ref
   ) => {
     const items = React.Children.toArray(children);
+    const gap = 360 / Math.max(1, items.length);
+    // One arc per item, brightest where the item sits. The gradient turns with them.
+    const arcs = reverse
+      ? `${trailColor}, transparent ${gap * 0.7}deg ${gap}deg`
+      : `transparent 0deg ${gap * 0.3}deg, ${trailColor} ${gap}deg`;
     return (
       <div
         ref={ref}
@@ -94,13 +105,30 @@ const OrbitRing = React.forwardRef<HTMLDivElement, OrbitRingProps>(
         }
         {...props}
       >
-        {items.map((item, index) =>
-          React.isValidElement<{ style?: React.CSSProperties }>(item)
-            ? React.cloneElement(item, {
-                style: { "--orbit-index": index, ...item.props.style } as React.CSSProperties,
-              })
-            : item
-        )}
+        {trail ? (
+          <span
+            aria-hidden="true"
+            data-slot="orbit-trail"
+            className={cn(
+              "-inset-px absolute rounded-full",
+              "[mask-image:radial-gradient(farthest-side,transparent_calc(100%-2px),#000_calc(100%-1.5px))]",
+              "animate-[orbit-trail_var(--orbit-duration)_linear_infinite] [animation-direction:var(--orbit-direction)] [animation-play-state:var(--orbit-play,running)] motion-reduce:animate-none"
+            )}
+            style={{
+              backgroundImage: `repeating-conic-gradient(from var(--orbit-angle), ${arcs})`,
+            }}
+          />
+        ) : null}
+        {items.map((item, index) => (
+          // The place is inherited, so an item may sit inside a component of your own.
+          <span
+            key={React.isValidElement(item) && item.key !== null ? item.key : index}
+            className="contents"
+            style={{ "--orbit-index": index } as React.CSSProperties}
+          >
+            {item}
+          </span>
+        ))}
       </div>
     );
   }

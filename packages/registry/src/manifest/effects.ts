@@ -769,6 +769,7 @@ export const effectEntries: RegistryEntry[] = [
               "rotate(calc(var(--orbit-start) + 360deg)) translateX(var(--orbit-radius)) rotate(calc((var(--orbit-start) + 360deg) * -1))",
           },
         },
+        "@keyframes orbit-trail": { to: { transform: "rotate(360deg)" } },
       },
     }),
     props: [
@@ -808,6 +809,12 @@ export const effectEntries: RegistryEntry[] = [
         default: "false / true",
         description: "Circle counterclockwise, and draw the ring.",
       },
+      {
+        name: "trail / trailColor (OrbitRing)",
+        type: "boolean / string",
+        default: 'false / "var(--primary)"',
+        description: "Let every item draw a fading light behind it, and the color of that light.",
+      },
     ],
     examples: [
       {
@@ -815,7 +822,7 @@ export const effectEntries: RegistryEntry[] = [
         title: "With a pause control",
         code: `<Orbit paused={paused}>
   <p>7 reading now</p>
-  <OrbitRing radius={104} duration={36} path={false}>
+  <OrbitRing radius={176} duration={80} trail>
     {readers.map((reader) => (
       <OrbitItem key={reader.id}>
         <Avatar {...reader} />
@@ -828,13 +835,13 @@ export const effectEntries: RegistryEntry[] = [
         name: "orbit-horizon",
         title: "Cut in half",
         description: "Clip the box at the center for a backdrop that rises from an edge.",
-        code: `<div className="relative h-60 overflow-hidden border-b">
-  <Orbit className="absolute top-5 left-1/2 -translate-x-1/2">
-    <span className="size-16 rounded-full bg-primary" />
-    <OrbitRing radius={70} duration={24}>…</OrbitRing>
-    <OrbitRing radius={120} duration={36} reverse>…</OrbitRing>
-    <OrbitRing radius={170} duration={48}>…</OrbitRing>
-    <OrbitRing radius={220} duration={60} reverse>…</OrbitRing>
+        code: `<div className="relative h-88 overflow-hidden border-b">
+  <Orbit className="absolute top-10.5 left-1/2 -translate-x-1/2">
+    <OrbitRing radius={130} duration={40} trail>…</OrbitRing>
+    <OrbitRing radius={190} duration={62} trail reverse>…</OrbitRing>
+    <OrbitRing radius={250} duration={84} trail>…</OrbitRing>
+    <OrbitRing radius={310} duration={106} trail reverse>…</OrbitRing>
+    <span className="size-40 rounded-full bg-primary" />
   </Orbit>
 </div>`,
       },
@@ -857,6 +864,11 @@ export const effectEntries: RegistryEntry[] = [
             "animation-timing-function": "cubic-bezier(0.4, 0.1, 0.5, 0.95)",
           },
           "66%, 100%": { "offset-distance": "100%", opacity: 1 },
+        },
+        "@keyframes beam-connector-land": {
+          "0%": { transform: "scale(0.4)", opacity: 0 },
+          "4%": { transform: "scale(0.8)", opacity: 1 },
+          "26%, 100%": { transform: "scale(1.25)", opacity: 0 },
         },
       },
     }),
@@ -885,6 +897,13 @@ export const effectEntries: RegistryEntry[] = [
         description: "Direction the line leaves and arrives in. Defaults to the longer side.",
       },
       {
+        name: "attach",
+        type: '"center" | "edge"',
+        default: '"center"',
+        description:
+          "Run the line from middle to middle, or between the facing sides. Use edge for wide cards.",
+      },
+      {
         name: "startOffset / endOffset",
         type: "[x: number, y: number]",
         default: "[0, 0]",
@@ -901,6 +920,13 @@ export const effectEntries: RegistryEntry[] = [
         type: "string / number",
         default: '"var(--primary)" / 110',
         description: "Color of the light, and its length with the tail in pixels.",
+      },
+      {
+        name: "ports",
+        type: "boolean",
+        default: "true",
+        description:
+          "Mark where the line meets each element, and light up the spot the light reaches.",
       },
       {
         name: "reverse / paused",
@@ -921,15 +947,17 @@ export const effectEntries: RegistryEntry[] = [
     container={stage}
     from={client}
     to={server}
-    startOffset={[0, -10]}
-    endOffset={[0, -10]}
+    attach="edge"
+    startOffset={[0, -14]}
+    endOffset={[0, -14]}
   />
   <BeamConnector
     container={stage}
     from={client}
     to={server}
-    startOffset={[0, 10]}
-    endOffset={[0, 10]}
+    attach="edge"
+    startOffset={[0, 14]}
+    endOffset={[0, 14]}
     color="var(--chart-2)"
     reverse
   />
@@ -939,10 +967,10 @@ export const effectEntries: RegistryEntry[] = [
         name: "beam-connector-vertical",
         title: "Top to bottom",
         description: "Set the axis when a step is as wide as it is tall.",
-        code: `<BeamConnector container={stage} from={push} to={tests} axis="y" curvature={0.7} />
-<BeamConnector container={stage} from={push} to={build} axis="y" curvature={0.7} />
-<BeamConnector container={stage} from={tests} to={live} axis="y" curvature={0.7} delay={2} />
-<BeamConnector container={stage} from={build} to={live} axis="y" curvature={0.7} delay={2} />`,
+        code: `<BeamConnector container={stage} from={push} to={tests} axis="y" attach="edge" curvature={0.7} />
+<BeamConnector container={stage} from={push} to={build} axis="y" attach="edge" curvature={0.7} />
+<BeamConnector container={stage} from={tests} to={live} axis="y" attach="edge" curvature={0.7} delay={2} />
+<BeamConnector container={stage} from={build} to={live} axis="y" attach="edge" curvature={0.7} delay={2} />`,
       },
     ],
   },
