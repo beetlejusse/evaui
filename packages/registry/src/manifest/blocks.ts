@@ -84,7 +84,7 @@ export const blockEntries: RegistryEntry[] = [
     description:
       "Sources on one side, destinations on the other, and light travelling along curved lines through your mark in the middle. The lines are measured, so they hold at any width.",
     dependencies: [...HUGEICONS_DEPS],
-    registryDependencies: ["@evaui/beam-connector", "@evaui/motion-toggle", "@evaui/utils"],
+    registryDependencies: ["@evaui/beam-connector", "@evaui/motion-toggle"],
   }),
   block("content", {
     name: "stats-band",

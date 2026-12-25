@@ -1,172 +1,191 @@
 "use client";
 
-import {
-  Calendar03Icon,
-  ChartLineData01Icon,
-  CloudIcon,
-  CreditCardIcon,
-  DatabaseIcon,
-  File01Icon,
-  GitBranchIcon,
-  Mail01Icon,
-  Message01Icon,
-  PauseIcon,
-  PlayIcon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { MotionToggle } from "@/components/ui/motion-toggle";
 import { Orbit, OrbitItem, OrbitRing } from "@/components/ui/orbit";
+import { cn } from "@/lib/utils";
 
-import { people } from "./photos";
+import { AppIcon, type AppIconName, EvaMark, appLabel } from "./app-icons";
+import { type Person, people } from "./photos";
 import type { DemoMap } from "./types";
 
-const inner = [
-  { icon: Mail01Icon, label: "Mail" },
-  { icon: Calendar03Icon, label: "Calendar" },
-  { icon: Message01Icon, label: "Chat" },
-];
+const inner: AppIconName[] = ["mail", "calendar", "chat"];
+const outer: AppIconName[] = ["database", "code", "payments", "storage", "notes", "analytics"];
 
-const outer = [
-  { icon: DatabaseIcon, label: "Database" },
-  { icon: GitBranchIcon, label: "Repositories" },
-  { icon: CreditCardIcon, label: "Payments" },
-  { icon: CloudIcon, label: "Storage" },
-  { icon: File01Icon, label: "Documents" },
-  { icon: ChartLineData01Icon, label: "Analytics" },
-];
+/** Each ring is a faint disc, so the rings read as layers instead of outlines. */
+const disc =
+  "bg-[radial-gradient(closest-side,transparent_45%,color-mix(in_oklab,var(--foreground)_4%,transparent))]";
 
-const tile = "grid place-items-center rounded-xl border bg-card text-foreground shadow-sm";
+function App({ name }: { name: AppIconName }) {
+  return (
+    <OrbitItem className="group">
+      <AppIcon
+        name={name}
+        className="size-10 transition-[scale] duration-200 ease-out group-hover:scale-110 @lg:size-13"
+      />
+      <span className="-translate-x-1/2 pointer-events-none absolute top-full left-1/2 mt-2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 font-medium text-background text-xs opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+        {appLabel(name)}
+      </span>
+    </OrbitItem>
+  );
+}
 
 function OrbitDemo() {
+  const [paused, setPaused] = React.useState(false);
   return (
-    <div className="grid w-full max-w-3xl items-center gap-10 @2xl:grid-cols-2">
-      <div>
-        <h3 className="max-w-sm text-balance font-display font-semibold text-4xl leading-[1.05] tracking-tight">
-          Everything you already use, in one place
-        </h3>
-        <p className="mt-4 max-w-sm text-muted-foreground">
-          Nine connections are ready to switch on. The rest take an API key and a minute.
-        </p>
+    <div className="@container w-full max-w-5xl">
+      <div className="grid items-center gap-8 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="@max-3xl:text-center">
+          <h3 className="text-balance font-display font-semibold text-4xl leading-[1.05] tracking-tight @3xl:text-5xl">
+            Everything you already use, in one place
+          </h3>
+          <p className="mt-5 max-w-sm text-pretty text-muted-foreground @max-3xl:mx-auto">
+            Nine connections are ready to switch on. The rest take an API key and a minute.
+          </p>
+          <div className="mt-7 flex items-center gap-3 @max-3xl:justify-center">
+            <Button>Connect an app</Button>
+            <MotionToggle paused={paused} onPausedChange={setPaused} label="orbit" />
+          </div>
+        </div>
+        <Orbit paused={paused} pauseOnHover className="@container w-full py-8">
+          <span
+            aria-hidden="true"
+            className="size-[min(22rem,80cqi)] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_26%,transparent),transparent)]"
+          />
+          <OrbitRing
+            radius="min(12.25rem, 42cqi)"
+            duration={60}
+            reverse
+            angle={18}
+            trail
+            trailColor="color-mix(in oklab, var(--foreground) 45%, transparent)"
+            className={disc}
+          >
+            {outer.map((name) => (
+              <App key={name} name={name} />
+            ))}
+          </OrbitRing>
+          <OrbitRing radius="min(6.75rem, 24cqi)" duration={36} trail className={disc}>
+            {inner.map((name) => (
+              <App key={name} name={name} />
+            ))}
+          </OrbitRing>
+          <EvaMark className="size-16 @lg:size-22" />
+        </Orbit>
       </div>
-      <Orbit pauseOnHover className="@container w-full py-6">
-        <span className="grid size-16 place-items-center rounded-2xl bg-primary font-bold font-display text-primary-foreground text-xl tracking-tight shadow-lg">
-          Eva
-        </span>
-        <OrbitRing radius="min(5.75rem, 25cqi)" duration={26}>
-          {inner.map((item) => (
-            <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon
-                icon={item.icon}
-                strokeWidth={1.8}
-                aria-hidden="true"
-                className="size-5"
-              />
-              <span className="sr-only">{item.label}</span>
-            </OrbitItem>
-          ))}
-        </OrbitRing>
-        <OrbitRing radius="min(10rem, 43cqi)" duration={44} reverse angle={18}>
-          {outer.map((item) => (
-            <OrbitItem key={item.label} className={`${tile} size-11`}>
-              <HugeiconsIcon
-                icon={item.icon}
-                strokeWidth={1.8}
-                aria-hidden="true"
-                className="size-5"
-              />
-              <span className="sr-only">{item.label}</span>
-            </OrbitItem>
-          ))}
-        </OrbitRing>
-      </Orbit>
     </div>
   );
 }
 
-const reviewers = [
-  people.maya,
-  people.daniel,
-  people.priya,
-  people.amara,
-  people.lucas,
-  people.elena,
-  people.jonas,
-];
+function Reader({ person, className }: { person: Person; className?: string }) {
+  return (
+    <OrbitItem>
+      <img
+        src={person.avatar}
+        alt={person.name}
+        width={56}
+        height={56}
+        className={cn(
+          "rounded-full bg-muted object-cover shadow-[0_0_0_3px_var(--background),0_0_0_4px_color-mix(in_oklab,var(--foreground)_18%,transparent),0_10px_24px_-6px_rgb(0_0_0/0.5)]",
+          className
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-emerald-500"
+      />
+    </OrbitItem>
+  );
+}
 
 function OrbitPausedDemo() {
   const [paused, setPaused] = React.useState(false);
   return (
-    <div className="flex flex-col items-center gap-6">
-      <Orbit paused={paused} className="p-6">
-        <p className="text-center">
-          <span className="block font-display font-semibold text-4xl tracking-tight">7</span>
-          <span className="text-muted-foreground text-sm">reading now</span>
-        </p>
-        <OrbitRing radius={104} duration={36} path={false}>
-          {reviewers.map((person) => (
-            <OrbitItem
-              key={person.name}
-              className="size-10 overflow-hidden rounded-full bg-muted ring-4 ring-background"
-            >
-              <img
-                src={person.avatar}
-                alt=""
-                width={40}
-                height={40}
-                className="size-full object-cover"
-              />
-            </OrbitItem>
+    <div className="@container relative w-full max-w-lg">
+      <Orbit paused={paused} className="py-8">
+        <OrbitRing
+          radius="min(11rem, 42cqi)"
+          duration={80}
+          trail
+          className={disc}
+          trailColor="color-mix(in oklab, var(--foreground) 40%, transparent)"
+        >
+          {[people.maya, people.daniel, people.priya, people.amara].map((person) => (
+            <Reader key={person.name} person={person} className="size-12 @md:size-14" />
           ))}
         </OrbitRing>
+        <OrbitRing
+          radius="min(6rem, 24cqi)"
+          duration={52}
+          reverse
+          angle={40}
+          trail
+          className={disc}
+          trailColor="color-mix(in oklab, var(--foreground) 40%, transparent)"
+        >
+          {[people.lucas, people.elena, people.jonas].map((person) => (
+            <Reader key={person.name} person={person} className="size-10 @md:size-11" />
+          ))}
+        </OrbitRing>
+        <p className="text-center">
+          <span className="block font-display font-semibold text-5xl leading-none tracking-tight">
+            7
+          </span>
+          <span className="mt-1.5 block text-muted-foreground text-sm">reading now</span>
+        </p>
       </Orbit>
-      <Button variant="outline" size="sm" onClick={() => setPaused((value) => !value)}>
-        <HugeiconsIcon icon={paused ? PlayIcon : PauseIcon} strokeWidth={2} aria-hidden="true" />
-        {paused ? "Play" : "Pause"}
-      </Button>
+      <MotionToggle
+        paused={paused}
+        onPausedChange={setPaused}
+        label="readers"
+        className="absolute end-0 bottom-0"
+      />
     </div>
   );
 }
 
 const rings = [
-  { radius: 70, moons: 2 },
-  { radius: 120, moons: 3 },
-  { radius: 170, moons: 5 },
-  { radius: 220, moons: 6 },
+  { radius: 130, moons: ["size-3"] },
+  { radius: 190, moons: ["size-5", "size-2"] },
+  { radius: 250, moons: ["size-3", "size-7", "size-2"] },
+  { radius: 310, moons: ["size-4", "size-2.5", "size-3"] },
 ];
 
 function OrbitHorizonDemo() {
   return (
     <div
       aria-hidden="true"
-      className="relative h-60 w-full max-w-xl overflow-hidden border-foreground/20 border-b"
+      className="relative h-88 w-full max-w-3xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_14%_86%,transparent)]"
     >
+      <span className="-translate-x-1/2 absolute bottom-0 left-1/2 h-72 w-[42rem] translate-y-1/3 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_34%,transparent),transparent)]" />
       {/* The center sits on the lower edge, so only the upper half shows. */}
-      <Orbit className="-translate-x-1/2 absolute top-5 left-1/2">
-        <span className="size-16 rounded-full bg-primary" />
+      <Orbit className="-translate-x-1/2 absolute top-10.5 left-1/2">
         {rings.map((ring, index) => (
           <OrbitRing
             key={ring.radius}
             radius={ring.radius}
-            duration={24 + index * 12}
+            duration={40 + index * 22}
             reverse={index % 2 === 1}
-            angle={index * 25}
+            angle={index * 47 - 60}
+            trail
+            trailColor="color-mix(in oklab, var(--primary) 80%, transparent)"
           >
-            {Array.from({ length: ring.moons }, (_, moon) => (
+            {ring.moons.map((size) => (
               <OrbitItem
-                // biome-ignore lint/suspicious/noArrayIndexKey: identical dots
-                key={moon}
-                className={
-                  moon === 0
-                    ? "size-3 rounded-full bg-primary"
-                    : "size-2 rounded-full bg-muted-foreground"
-                }
+                key={size}
+                className={cn(
+                  "rounded-full bg-[radial-gradient(circle_at_35%_28%,color-mix(in_oklab,var(--primary)_12%,white),color-mix(in_oklab,var(--primary)_55%,white)_45%,color-mix(in_oklab,var(--primary)_60%,black))] shadow-[0_4px_12px_rgb(0_0_0/0.35)]",
+                  size
+                )}
               />
             ))}
           </OrbitRing>
         ))}
+        <span className="size-40 rounded-full bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklab,var(--primary)_35%,white),var(--primary)_38%,color-mix(in_oklab,var(--primary)_55%,black)_85%)] shadow-[0_0_90px_8px_color-mix(in_oklab,var(--primary)_55%,transparent),inset_0_2px_6px_rgb(255_255_255/0.5)]" />
       </Orbit>
+      <span className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(to_right,transparent,color-mix(in_oklab,var(--primary)_70%,white),transparent)]" />
     </div>
   );
 }
