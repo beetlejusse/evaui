@@ -199,4 +199,97 @@ export const blockEntries: RegistryEntry[] = [
       "A full-page 404 over a landscape of contour lines that keeps redrawing itself, with a scale bar and two ways back.",
     registryDependencies: ["@evaui/button", "@evaui/motion-toggle", "@evaui/topography-background"],
   }),
+  block("hero", {
+    name: "hero-pixel",
+    title: "Pixel hero",
+    description:
+      "A pixel fire, a headline to match, one command to copy, and four figures below. A single button stops everything that moves.",
+    registryDependencies: [
+      "@evaui/command-snippet",
+      "@evaui/halo-button",
+      "@evaui/live-indicator",
+      "@evaui/motion-toggle",
+      "@evaui/pixel-flame",
+      "@evaui/pixel-text",
+      "@evaui/stat-tile",
+    ],
+  }),
+  block("data", {
+    name: "leaderboard-live",
+    title: "Live leaderboard",
+    description:
+      "The top three on a podium, the full ranking and the latest events. Changing the time range moves every row to its new place.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: [
+      "@evaui/activity-feed",
+      "@evaui/leaderboard",
+      "@evaui/live-indicator",
+      "@evaui/pixel-avatar",
+      "@evaui/podium",
+      "@evaui/segmented-control",
+    ],
+  }),
+  block("data", {
+    name: "usage-overview",
+    title: "Usage overview",
+    description:
+      "Headline figures, a dithered month, a year of days, shares by model, and a workload gauge.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: [
+      "@evaui/activity-calendar",
+      "@evaui/bar-list",
+      "@evaui/dither-chart",
+      "@evaui/heat-meter",
+      "@evaui/segmented-control",
+      "@evaui/stat-tile",
+    ],
+  }),
+  block("data", {
+    name: "profile-showcase",
+    title: "Profile",
+    description:
+      "A public profile with a few facts, the tools someone uses, and a wall of pixel badges with progress toward the locked ones.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: [
+      "@evaui/achievement-badge",
+      "@evaui/copy-button",
+      "@evaui/live-indicator",
+      "@evaui/pixel-avatar",
+      "@evaui/stat-tile",
+      "@evaui/tile-pack",
+    ],
+  }),
+  block("data", {
+    name: "compare-duel",
+    title: "Head to head",
+    description: "Two names go in, a side-by-side comparison comes out. The sides can be swapped.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: [
+      "@evaui/button",
+      "@evaui/input",
+      "@evaui/pixel-avatar",
+      "@evaui/pixel-flame",
+      "@evaui/versus",
+    ],
+  }),
+  block("utility", {
+    name: "share-studio",
+    title: "Share card studio",
+    description:
+      "Pick a size, a scene and a color for a card with someone's numbers, and download it as a PNG.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: [
+      "@evaui/button",
+      "@evaui/segmented-control",
+      "@evaui/share-card",
+      "@evaui/swatch-picker",
+    ],
+  }),
+  block("footer", {
+    name: "footer-ascii",
+    title: "ASCII footer",
+    description: "A short footer over a slow light made of characters.",
+    dependencies: [...HUGEICONS_DEPS],
+    registryDependencies: ["@evaui/ascii-aurora", "@evaui/motion-toggle", "@evaui/pixel-flame"],
+  }),
 ];

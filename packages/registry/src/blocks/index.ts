@@ -25,4 +25,11 @@ export const blockLoaders: Record<string, PageLoader> = {
   "contact-form": () => import("./contact-form"),
   "footer-columns": () => import("./footer-columns"),
   "not-found": () => import("./not-found"),
+  "hero-pixel": () => import("./hero-pixel"),
+  "leaderboard-live": () => import("./leaderboard-live"),
+  "usage-overview": () => import("./usage-overview"),
+  "profile-showcase": () => import("./profile-showcase"),
+  "compare-duel": () => import("./compare-duel"),
+  "share-studio": () => import("./share-studio"),
+  "footer-ascii": () => import("./footer-ascii"),
 };
