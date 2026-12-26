@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Delete02Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -8,6 +9,7 @@ import { AsyncButton, type AsyncButtonState } from "@/components/ui/async-button
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 /** Stands in for a request. */
@@ -77,7 +79,12 @@ const states: AsyncButtonState[] = ["idle", "pending", "success", "error"];
 
 function AsyncButtonStatesDemo() {
   return (
-    <div className="grid w-full max-w-lg gap-x-8 gap-y-5 @lg:grid-cols-[auto_1fr_1fr_auto] @lg:items-center">
+    <div
+      className={cn(
+        panel,
+        "grid max-w-xl gap-x-8 gap-y-5 p-6 @lg:grid-cols-[auto_1fr_1fr_auto] @lg:items-center"
+      )}
+    >
       {states.map((state) => (
         <React.Fragment key={state}>
           <p className="font-mono text-muted-foreground text-xs @max-lg:mt-2">{state}</p>

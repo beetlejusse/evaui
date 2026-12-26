@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { AppName } from "@/components/ui/app-logo";
 import { cn } from "@/lib/utils";
 
 const OPENED = 94;
@@ -48,7 +49,7 @@ export default function StatsBand() {
     <section aria-labelledby="stats-title" className="bg-background py-20 text-foreground sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <h2 id="stats-title" className="sr-only">
-          Tideline in numbers
+          <AppName fallback="Your app" /> in numbers
         </h2>
         <div className="grid border-y lg:grid-cols-2">
           <div ref={figureRef} className="py-12 lg:border-e lg:py-16 lg:pe-16">

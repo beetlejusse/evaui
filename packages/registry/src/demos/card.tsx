@@ -1,5 +1,6 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { ArrowDown01Icon, ArrowUp01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -25,8 +26,11 @@ function CardDemo() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
+        <AppLogo variant="tile" className="mb-3 size-11" />
         <CardTitle asChild>
-          <h2>Sign in to evaui</h2>
+          <h2>
+            Sign in to <AppName fallback="your app" />
+          </h2>
         </CardTitle>
         <CardDescription>Enter your email and password to open your workspace.</CardDescription>
       </CardHeader>
@@ -125,7 +129,7 @@ function CardActionDemo() {
     <Card className="w-full max-w-md">
       <CardHeader className="border-b">
         <CardTitle>Team members</CardTitle>
-        <CardDescription>People with access to the evaui registry.</CardDescription>
+        <CardDescription>People with access to this workspace.</CardDescription>
         <CardAction>
           <Button variant="outline" size="sm">
             <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} aria-hidden="true" />

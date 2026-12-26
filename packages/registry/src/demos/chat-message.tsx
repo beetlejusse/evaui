@@ -3,7 +3,6 @@
 import {
   PlayIcon,
   RefreshIcon,
-  SparklesIcon,
   StopIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
@@ -11,6 +10,7 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import {
   ChatMessage,
@@ -75,8 +75,8 @@ function CopyAction({ text }: { text: string }) {
 
 function AssistantAvatar() {
   return (
-    <ChatMessageAvatar className="border-primary/25 bg-primary/10 text-primary">
-      <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
+    <ChatMessageAvatar className="overflow-hidden border-0">
+      <AppLogo variant="tile" className="size-full rounded-[inherit]" />
     </ChatMessageAvatar>
   );
 }
@@ -191,7 +191,7 @@ function ChatMessageStreamingDemo() {
         <ChatMessage from="assistant" streaming={streaming}>
           <AssistantAvatar />
           <ChatMessageMeta>
-            <span className="font-medium text-foreground">Eva</span>
+            <AppName fallback="Assistant" className="font-medium text-foreground" />
             <span>{streaming ? "is writing" : "just now"}</span>
           </ChatMessageMeta>
           <ChatMessageContent>{renderAnswer(count)}</ChatMessageContent>

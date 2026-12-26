@@ -48,9 +48,10 @@ function randomizer(seed: number) {
  * stretch into streaks.
  *
  * Drawn on one canvas in the theme's foreground color, so it becomes dark
- * specks on a light theme. It is a layer: place it first inside an element
- * with `relative isolate`. It stops off screen and in a hidden tab, accepts
- * `paused`, and is a still sky without parallax under reduced motion.
+ * specks on a light theme. Put `dark` on the section to keep it night there.
+ * It is a layer: place it first inside an element with `relative isolate`. It
+ * stops off screen and in a hidden tab, accepts `paused`, and is a still sky
+ * without parallax under reduced motion.
  */
 const Starfield = React.forwardRef<HTMLDivElement, StarfieldProps>(
   (

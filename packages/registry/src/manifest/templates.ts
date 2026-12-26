@@ -20,6 +20,7 @@ export const templateEntries: RegistryEntry[] = [
     parts: ["landing-header"],
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/button",
       "@evaui/cta-panel",
       "@evaui/faq-split",
@@ -43,6 +44,7 @@ export const templateEntries: RegistryEntry[] = [
     parts: ["dashboard-shell", "overview", "orders-table", "data"],
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/animated-number",
       "@evaui/area-chart",
       "@evaui/avatar",
@@ -66,6 +68,7 @@ export const templateEntries: RegistryEntry[] = [
     parts: ["chat-app", "chat-sidebar", "assistant-turn", "use-assistant"],
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/avatar",
       "@evaui/button",
       "@evaui/chat-container",
@@ -121,6 +124,11 @@ export const templateEntries: RegistryEntry[] = [
     route: "changelog",
     parts: ["changelog-feed", "releases", "release-visuals"],
     dependencies: [...HUGEICONS_DEPS],
-    registryDependencies: ["@evaui/button", "@evaui/segmented-control", "@evaui/utils"],
+    registryDependencies: [
+      "@evaui/app-logo",
+      "@evaui/button",
+      "@evaui/segmented-control",
+      "@evaui/utils",
+    ],
   }),
 ];

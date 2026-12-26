@@ -4,13 +4,36 @@ import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppName } from "@/components/ui/app-logo";
 import { AuroraBackground } from "@/components/ui/aurora-background";
-import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MotionToggle } from "@/components/ui/motion-toggle";
 import { TextReveal } from "@/components/ui/text-reveal";
 
-const readers = ["ML", "TH", "IO", "JW"];
+/** Portraits from Unsplash. Use your own readers. */
+const readers = [
+  {
+    initials: "ML",
+    image:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&crop=faces&q=80&auto=format",
+  },
+  {
+    initials: "TH",
+    image:
+      "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&h=96&fit=crop&crop=faces&q=80&auto=format",
+  },
+  {
+    initials: "IO",
+    image:
+      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=96&h=96&fit=crop&crop=faces&q=80&auto=format",
+  },
+  {
+    initials: "JW",
+    image:
+      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=96&h=96&fit=crop&crop=faces&q=80&auto=format",
+  },
+];
 
 /** A centered opening section under slow northern light. */
 export default function HeroAurora() {
@@ -55,8 +78,8 @@ export default function HeroAurora() {
         </TextReveal>
 
         <p className="mt-6 max-w-xl text-pretty text-foreground/80 text-lg leading-relaxed sm:text-xl">
-          Tideline watches the numbers your team already tracks and sends one page every Monday:
-          what moved, what caused it, and what to do next.
+          <AppName fallback="Your app" /> watches the numbers your team already tracks and sends one
+          page every Monday: what moved, what caused it, and what to do next.
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -70,8 +93,9 @@ export default function HeroAurora() {
 
         <div className="mt-14 flex flex-col items-center gap-3 text-muted-foreground text-sm sm:flex-row">
           <AvatarGroup aria-hidden="true">
-            {readers.map((initials) => (
+            {readers.map(({ initials, image }) => (
               <Avatar key={initials}>
+                <AvatarImage src={image} alt="" />
                 <AvatarFallback className="text-[0.65rem]">{initials}</AvatarFallback>
               </Avatar>
             ))}

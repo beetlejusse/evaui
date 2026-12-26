@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
 import type { Turn } from "@/components/ai-chat/use-assistant";
+import { AppLogo } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import {
   ChatMessage,
@@ -52,16 +53,9 @@ export function AssistantTurn({ turn, streaming, onRetry }: AssistantTurnProps) 
   const { reasoning, tool, text } = turn;
 
   return (
-    <ChatMessage from="assistant" streaming={streaming} label="Tideline said:">
-      <ChatMessageAvatar className="border-transparent bg-primary text-primary-foreground">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            d="M4 9c3-4 5-4 8 0s5 4 8 0M4 16c3-4 5-4 8 0s5 4 8 0"
-          />
-        </svg>
+    <ChatMessage from="assistant" streaming={streaming} label="Assistant said:">
+      <ChatMessageAvatar className="overflow-hidden border-0">
+        <AppLogo variant="tile" className="size-full rounded-[inherit]" />
       </ChatMessageAvatar>
 
       {reasoning ? (

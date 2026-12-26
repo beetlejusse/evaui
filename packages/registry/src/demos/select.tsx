@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,21 +16,53 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { people } from "./photos";
+import { SettingRow, panel } from "./scene";
 import type { DemoMap } from "./types";
+
+const members = [
+  { person: people.maya, role: "owner" },
+  { person: people.daniel, role: "admin" },
+  { person: people.amara, role: "member" },
+  { person: people.noah, role: "viewer" },
+];
 
 function SelectDemo() {
   return (
-    <Select defaultValue="member">
-      <SelectTrigger className="w-48" aria-label="Role">
-        <SelectValue placeholder="Select a role" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="owner">Owner</SelectItem>
-        <SelectItem value="admin">Admin</SelectItem>
-        <SelectItem value="member">Member</SelectItem>
-        <SelectItem value="viewer">Viewer</SelectItem>
-      </SelectContent>
-    </Select>
+    <div className={cn(panel, "max-w-lg")}>
+      <div className="border-b px-5 py-4">
+        <p className="font-semibold">Who has access</p>
+        <p className="mt-0.5 text-muted-foreground text-sm">Admins can invite and remove people.</p>
+      </div>
+      <ul>
+        {members.map(({ person, role }) => (
+          <li key={person.name} className="flex items-center gap-3 px-5 py-3 not-last:border-b">
+            <img
+              src={person.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-full bg-muted object-cover"
+            />
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="truncate font-medium">{person.name}</p>
+              <p className="truncate text-muted-foreground max-sm:hidden">{person.email}</p>
+            </div>
+            <Select defaultValue={role} disabled={role === "owner"}>
+              <SelectTrigger size="sm" className="w-28" aria-label={`Role of ${person.name}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="owner">Owner</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="member">Member</SelectItem>
+                <SelectItem value="viewer">Viewer</SelectItem>
+              </SelectContent>
+            </Select>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -69,55 +102,69 @@ const timezones = [
 
 function SelectGroupsDemo() {
   return (
-    <Select defaultValue="europe/london">
-      <SelectTrigger className="w-64" aria-label="Time zone">
-        <SelectValue placeholder="Select a time zone" />
-      </SelectTrigger>
-      <SelectContent className="max-h-72">
-        {timezones.map((group, index) => (
-          <React.Fragment key={group.region}>
-            {index > 0 ? <SelectSeparator /> : null}
-            <SelectGroup>
-              <SelectLabel>{group.region}</SelectLabel>
-              {group.zones.map((zone) => (
-                <SelectItem key={zone.value} value={zone.value}>
-                  {zone.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </React.Fragment>
-        ))}
-      </SelectContent>
-    </Select>
+    <SettingRow title="Daily summary" detail="Arrives at 09:00 in this time zone">
+      <Select defaultValue="europe/london">
+        <SelectTrigger className="w-64" aria-label="Time zone">
+          <SelectValue placeholder="Select a time zone" />
+        </SelectTrigger>
+        <SelectContent className="max-h-72">
+          {timezones.map((group, index) => (
+            <React.Fragment key={group.region}>
+              {index > 0 ? <SelectSeparator /> : null}
+              <SelectGroup>
+                <SelectLabel>{group.region}</SelectLabel>
+                {group.zones.map((zone) => (
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </React.Fragment>
+          ))}
+        </SelectContent>
+      </Select>
+    </SettingRow>
   );
 }
 
 function SelectDisabledDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Select defaultValue="fra1">
-        <SelectTrigger size="sm" className="w-52" aria-label="Region">
-          <SelectValue placeholder="Select a region" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="fra1">Frankfurt</SelectItem>
-          <SelectItem value="iad1">Washington, D.C.</SelectItem>
-          <SelectItem value="sin1" disabled>
-            Singapore (at capacity)
-          </SelectItem>
-          <SelectItem value="syd1" disabled>
-            Sydney (coming soon)
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select disabled defaultValue="postgres">
-        <SelectTrigger size="sm" className="w-40" aria-label="Database">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="postgres">Postgres 17</SelectItem>
-        </SelectContent>
-      </Select>
+    <div className={cn(panel, "max-w-md")}>
+      <p className="border-b px-5 py-4 font-semibold">New database</p>
+      <div className="grid gap-4 p-5 text-sm">
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-medium">Region</span>
+          <Select defaultValue="fra1">
+            <SelectTrigger size="sm" className="w-48" aria-label="Region">
+              <SelectValue placeholder="Select a region" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="fra1">Frankfurt</SelectItem>
+              <SelectItem value="iad1">Washington, D.C.</SelectItem>
+              <SelectItem value="sin1" disabled>
+                Singapore (at capacity)
+              </SelectItem>
+              <SelectItem value="syd1" disabled>
+                Sydney (coming soon)
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-medium">Engine</span>
+          <Select disabled defaultValue="postgres">
+            <SelectTrigger size="sm" className="w-48" aria-label="Engine">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="postgres">Postgres 17</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <p className="border-t px-5 py-3 text-muted-foreground text-xs">
+        Your plan comes with one engine.
+      </p>
     </div>
   );
 }
@@ -136,7 +183,7 @@ function SelectFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-xs gap-4"
+      className={cn(panel, "grid gap-4 max-w-sm p-6")}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

@@ -11,7 +11,7 @@ function TopographyBackgroundDemo() {
       <h3 className="max-w-xl text-balance font-display font-semibold text-4xl tracking-tight @lg:text-6xl">
         Find the high ground
       </h3>
-      <p className="mt-4 max-w-sm text-muted-foreground">
+      <p className="mt-4 max-w-sm text-balance text-muted-foreground">
         Move the pointer and the terrain rises to meet it.
       </p>
     </div>
@@ -47,7 +47,7 @@ function TopographyBackgroundCardDemo() {
 
 function TopographyBackgroundDenseDemo() {
   return (
-    <div className="relative isolate h-72 w-full overflow-hidden rounded-xl border bg-background">
+    <div className="relative isolate flex h-72 w-full flex-col justify-end overflow-hidden rounded-xl border bg-background p-6">
       <TopographyBackground
         colors={["var(--primary)", "var(--foreground)"]}
         lines={34}
@@ -55,6 +55,10 @@ function TopographyBackgroundDenseDemo() {
         speed={2}
         fade={false}
       />
+      <div className="w-fit rounded-xl border bg-card/90 px-5 py-4 shadow-lg backdrop-blur-sm">
+        <p className="font-semibold text-lg tracking-tight">Rondane, sheet 1718</p>
+        <p className="mt-0.5 text-muted-foreground text-sm">A line for every ten meters</p>
+      </div>
     </div>
   );
 }

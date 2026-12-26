@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -20,11 +21,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function FieldDemo() {
   return (
-    <form className="w-full max-w-sm" onSubmit={(event) => event.preventDefault()}>
+    <form className={cn(panel, "max-w-md p-6")} onSubmit={(event) => event.preventDefault()}>
       <FieldSet>
         <FieldLegend>Profile</FieldLegend>
         <FieldDescription>This is how teammates see you across the workspace.</FieldDescription>
@@ -133,7 +135,7 @@ function FieldValidationDemo() {
   }
 
   return (
-    <form className="w-full max-w-sm" noValidate onSubmit={handleSubmit}>
+    <form className={cn(panel, "max-w-md p-6")} noValidate onSubmit={handleSubmit}>
       <FieldGroup>
         <Field invalid={Boolean(errors.name)}>
           <FieldLabel htmlFor="field-demo-signup-name">Full name</FieldLabel>
@@ -186,7 +188,7 @@ function FieldValidationDemo() {
         </Field>
         <Field>
           <Button type="submit">Create account</Button>
-          <output className="text-muted-foreground text-sm" aria-live="polite">
+          <output className="text-muted-foreground text-sm empty:-mt-3" aria-live="polite">
             {createdFor ? `Account created. Check ${createdFor} for a confirmation link.` : null}
           </output>
         </Field>
@@ -197,7 +199,7 @@ function FieldValidationDemo() {
 
 function FieldHorizontalDemo() {
   return (
-    <FieldGroup className="max-w-md">
+    <FieldGroup className={cn(panel, "max-w-lg p-6")}>
       <Field orientation="horizontal">
         <FieldContent>
           <FieldLabel htmlFor="field-demo-preview">Preview deployments</FieldLabel>
@@ -252,7 +254,7 @@ const seats = [
 
 function FieldFieldsetDemo() {
   return (
-    <form className="w-full max-w-sm" onSubmit={(event) => event.preventDefault()}>
+    <form className={cn(panel, "max-w-md p-6")} onSubmit={(event) => event.preventDefault()}>
       <FieldGroup>
         <FieldSet>
           <FieldLegend id="field-demo-seats-legend" variant="label">

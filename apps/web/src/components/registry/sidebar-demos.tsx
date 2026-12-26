@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { people, photo, scenes } from "@evaui/registry/demos/photos";
 import {
   Sidebar,
   SidebarProvider,
@@ -27,18 +28,14 @@ import {
 
 import { ArrowUpRight, X } from "@/components/icons";
 
-/** A portrait from Unsplash, for the signed-in user. */
-const MAYA_AVATAR =
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces&q=80&auto=format";
-
 /*
  * Sidebar demos. Each sidebar is shown exactly as its original standalone app
- * presents it — same shell, same background, same content — first as a blurred
+ * presents it — same shell, same background, same content — first as a still
  * inline preview, then full-size in a floating fullscreen modal so the real
  * layout behavior can be inspected.
  */
 
-/* ─────────────────────── blurred preview → fullscreen ────────────────────── */
+/* ─────────────────────── inline preview → fullscreen ────────────────────── */
 
 function FullscreenFrame({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -65,26 +62,22 @@ function FullscreenFrame({ title, children }: { title: string; children: ReactNo
 
   return (
     <>
-      {/* inline preview: the real demo, blurred, with a single call to action */}
-      <div className="relative h-[26rem] w-full overflow-hidden rounded-2xl border border-border sm:h-[30rem]">
-        {/* inert as well as aria-hidden: the blurred copy holds real buttons that must stay out of the tab order. */}
-        <div
-          aria-hidden
-          inert
-          className="pointer-events-none h-full w-full scale-[1.03] select-none blur-[2px]"
-        >
+      {/* inline preview: the real demo, and the whole of it opens the fullscreen one */}
+      <div className="group relative h-[26rem] w-full overflow-hidden rounded-2xl border border-border sm:h-[37rem]">
+        {/* inert as well as aria-hidden: this copy holds real buttons that must stay out of the tab order. */}
+        <div aria-hidden inert className="pointer-events-none h-full w-full select-none">
           {children}
         </div>
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/25">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-5 py-2.5 font-medium text-sm shadow-lg backdrop-blur transition-colors hover:bg-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            Open fullscreen preview
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="absolute inset-0 z-10 flex items-end justify-end rounded-[inherit] p-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 font-medium text-foreground text-sm shadow-lg transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+            Try it fullscreen
             <ArrowUpRight className="size-4" />
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
 
       {/* floating fullscreen modal — detached from every edge */}
@@ -126,17 +119,124 @@ function FullscreenFrame({ title, children }: { title: string; children: ReactNo
 const cardClasses =
   "rounded-[28px] bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_10px_30px_-12px_rgba(28,25,23,0.08)] dark:bg-[#232120] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]";
 
-function SectionCard({ title }: { title: string }) {
+interface Entry {
+  title: string;
+  detail: string;
+  meta: string;
+  image?: string;
+}
+
+/** What each page of the sidebar opens on, under the same ids as the nav items. */
+const PAGES: Record<string, Entry[]> = {
+  dashboard: [
+    { title: "Refund Oakline", detail: "Field Recordings, bought twice", meta: "$24" },
+    { title: "Answer Sofia Marín", detail: "About icons in client work", meta: "1h ago" },
+    { title: "Price Mobile Templates", detail: "The last thing it needs", meta: "Draft" },
+  ],
+  "product-drafts": [
+    {
+      title: "Mobile Templates",
+      detail: "Needs a price",
+      meta: "Today",
+      image: photo(scenes.duskLake, 44),
+    },
+    {
+      title: "Desk Wallpapers",
+      detail: "Needs a description",
+      meta: "4 December",
+      image: photo(scenes.marble, 44),
+    },
+  ],
+  "product-released": [
+    {
+      title: "Radiant UI Kit",
+      detail: "1,204 sold",
+      meta: "$59",
+      image: photo(scenes.sunsetWalk, 44),
+    },
+    { title: "Analytics Pro", detail: "862 sold", meta: "$89", image: photo(scenes.circuit, 44) },
+    { title: "Icons Pack", detail: "3,410 sold", meta: "$19", image: photo(scenes.concrete, 44) },
+    { title: "Field Recordings", detail: "517 sold", meta: "$24", image: photo(scenes.surf, 44) },
+  ],
+  "product-comments": [
+    {
+      title: people.sofia.name,
+      detail: "Can I use the icons in client work?",
+      meta: "1h ago",
+      image: people.sofia.avatar,
+    },
+    {
+      title: people.jonas.name,
+      detail: "The dark charts saved my week.",
+      meta: "5h ago",
+      image: people.jonas.avatar,
+    },
+    {
+      title: people.priya.name,
+      detail: "Will there be a version for print?",
+      meta: "Yesterday",
+      image: people.priya.avatar,
+    },
+  ],
+  "product-scheduled": [
+    { title: "Icons Pack v2", detail: "Release, 420 more icons", meta: "Monday" },
+    { title: "January letter", detail: "Email to 2,840 readers", meta: "Friday" },
+    { title: "Radiant UI Kit 3", detail: "Release, calmer tables", meta: "5 January" },
+    { title: "Winter sale", detail: "20% off everything", meta: "9 January" },
+    { title: "Analytics Pro 2.4", detail: "Release, weekly reports", meta: "14 January" },
+    { title: "Field Recordings 2", detail: "Release, nine more hours", meta: "20 January" },
+    { title: "Winter sale ends", detail: "Prices go back", meta: "23 January" },
+    { title: "February letter", detail: "Email to 2,840 readers", meta: "6 February" },
+  ],
+  "purchases-orders": [
+    { title: "Harbor Studio", detail: "Radiant UI Kit", meta: "$59" },
+    { title: "Nordlys AS", detail: "Analytics Pro", meta: "$89" },
+    { title: "Kestrel Print", detail: "Icons Pack", meta: "$19" },
+    { title: "Oakline", detail: "Field Recordings, twice", meta: "$48" },
+    { title: "Meridian Rail", detail: "Analytics Pro", meta: "$89" },
+  ],
+  "purchases-refunds": [
+    { title: "Oakline", detail: "Field Recordings, bought twice", meta: "$24" },
+    { title: "Tom Becker", detail: "Icons Pack, the wrong format", meta: "$19" },
+  ],
+  wallet: [
+    { title: "Next payout", detail: "To your bank on 1 January", meta: "$3,962" },
+    { title: "Last payout", detail: "Arrived on 2 December", meta: "$4,180" },
+    { title: "Fees this month", detail: "2.9% of your sales", meta: "$118" },
+  ],
+};
+
+function PageCard({ title, entries }: { title: string; entries: Entry[] }) {
   return (
     <section className={`mt-8 p-6 lg:p-8 ${cardClasses}`}>
       <h2 className="font-semibold text-stone-900 text-xl tracking-tight lg:text-2xl dark:text-stone-100">
-        {title}
+        {title}{" "}
+        <span className="text-stone-500 tabular-nums dark:text-stone-400">{entries.length}</span>
       </h2>
-      <p className="mt-3 max-w-prose text-[15px] text-stone-600 leading-7 dark:text-stone-400">
-        This is the <span className="font-medium text-stone-900 dark:text-stone-100">{title}</span>{" "}
-        section — swap this card for your own content. The heading and this area follow the sidebar
-        selection automatically.
-      </p>
+      <ul className="mt-5 divide-y divide-stone-100 dark:divide-stone-800">
+        {entries.map((entry) => (
+          <li key={entry.title} className="flex items-center gap-3.5 py-3.5">
+            {entry.image ? (
+              <img
+                src={entry.image}
+                alt=""
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-xl bg-stone-200 object-cover dark:bg-stone-800"
+              />
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-[15px] text-stone-900 dark:text-stone-100">
+                {entry.title}
+              </p>
+              <p className="truncate text-sm text-stone-500 dark:text-stone-400">{entry.detail}</p>
+            </div>
+            <span className="font-medium text-sm text-stone-500 tabular-nums dark:text-stone-400">
+              {entry.meta}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -266,19 +366,26 @@ function ActivityCard() {
 }
 
 /** The collapsible sidebar exactly as its original standalone app frames it. */
-export function SidebarAppShell() {
-  const [activeId, setActiveId] = useState("product-dashboard");
+export function SidebarAppShell({
+  page = "product-dashboard",
+  collapsed = false,
+}: {
+  page?: string;
+  collapsed?: boolean;
+}) {
+  const [activeId, setActiveId] = useState(page);
   const entry = findNavItem(defaultNavItems, activeId);
   const dark = entry?.group?.label ?? entry?.item.label ?? "";
   const gray = entry?.group ? entry.item.label.toLowerCase() : "overview";
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultCollapsed={collapsed}>
       <div className="flex h-full w-full overflow-hidden bg-[#f0eeeb] text-stone-900 dark:bg-[#1b1917] dark:text-stone-100 [&_aside]:!static [&_aside]:!block [&_aside]:!h-full">
         <Sidebar
           activeId={activeId}
+          defaultOpenGroups={[page.split("-")[0] ?? "product"]}
           onSelect={setActiveId}
-          user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: MAYA_AVATAR }}
+          user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: people.maya.avatar }}
         />
         <main className="flex h-full min-w-0 flex-1 flex-col">
           <header className="flex shrink-0 items-center gap-2 px-5 pt-6 lg:px-10 lg:pt-5">
@@ -309,7 +416,12 @@ export function SidebarAppShell() {
                       <ActivityCard />
                     </>
                   ) : (
-                    <SectionCard title={entry?.item.label ?? activeId} />
+                    <PageCard
+                      title={
+                        activeId === "dashboard" ? "Needs you today" : (entry?.item.label ?? "")
+                      }
+                      entries={PAGES[activeId] ?? []}
+                    />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -323,18 +435,174 @@ export function SidebarAppShell() {
 
 /* ─────────────── shell 2: rail sidebar (original v2 app) ────────────────── */
 
-const SKELETON_ROWS = [72, 34, 58, 42, 66, 28, 50, 38];
+interface Row {
+  title: string;
+  detail: string;
+  value: string;
+  tag?: string;
+  image?: string;
+  amount?: number;
+}
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+const DEALS: Row[] = [
+  { title: "Kestrel Studio", detail: people.maya.name, tag: "Proposal", amount: 24_000 },
+  { title: "Nordlys AS", detail: people.daniel.name, tag: "First call", amount: 8_400 },
+  { title: "Halden Print", detail: people.amara.name, tag: "Contract", amount: 61_500 },
+  { title: "Fjord & Sons", detail: people.maya.name, tag: "Proposal", amount: 17_200 },
+  { title: "Oakline", detail: people.noah.name, tag: "Contract", amount: 39_900 },
+].map((deal) => ({ ...deal, value: usd.format(deal.amount) }));
+
+const TEAM: Row[] = [
+  { person: people.maya, detail: "Design", value: "Oslo" },
+  { person: people.daniel, detail: "Engineering", value: "Lagos" },
+  { person: people.sofia, detail: "Product", value: "Madrid" },
+  { person: people.noah, detail: "Engineering", value: "Berlin" },
+  { person: people.amara, detail: "Sales", value: "London" },
+  { person: people.lucas, detail: "Engineering", value: "Lyon" },
+  { person: people.priya, detail: "Research", value: "Pune" },
+  { person: people.jonas, detail: "Engineering", value: "Bergen" },
+  { person: people.elena, detail: "Support", value: "Sofia" },
+  { person: people.clara, detail: "Marketing", value: "Prague" },
+  { person: people.tom, detail: "Finance", value: "Hamburg" },
+  { person: people.lena, detail: "People", value: "Vienna" },
+].map(({ person, ...row }) => ({ ...row, title: person.name, image: person.avatar }));
+
+const MESSAGES: Row[] = [
+  "The signed contract is attached.",
+  "Can we move the call to 14:00?",
+  "New prices for spring, please check.",
+  "Two typos on the order page.",
+  "Lunch on Thursday?",
+  "The printer sent new samples.",
+  "Your invoice was paid.",
+  "Photos from the offsite.",
+  "Who has the key to room 4?",
+  "The ferry is cancelled tomorrow.",
+  "Notes from the interview.",
+  "Welcome Lena, who starts on Monday.",
+].map((detail, index) => ({
+  title: TEAM[index]?.title ?? "",
+  image: TEAM[index]?.image,
+  detail,
+  value: index < 4 ? `${index + 1}h ago` : index < 8 ? "Yesterday" : "Monday",
+}));
+
+const DOCUMENTS: Row[] = [
+  { title: "Q3 Pipeline Review", detail: people.daniel.name, value: "Today" },
+  { title: "Onboarding Flow", detail: people.sofia.name, value: "Today" },
+  { title: "Brand Refresh", detail: people.maya.name, value: "Yesterday" },
+  { title: "Contract, Halden Print", detail: people.amara.name, value: "Yesterday" },
+  { title: "Price list, spring", detail: people.tom.name, value: "Monday" },
+  { title: "Interview questions", detail: people.priya.name, value: "Monday" },
+  { title: "Incident on 3 December", detail: people.jonas.name, value: "9 December" },
+  { title: "Holiday calendar", detail: people.lena.name, value: "2 December" },
+];
+
+const REPORTS: Row[] = [
+  { title: "New business", detail: "Signed this quarter", value: usd.format(148_300) },
+  { title: "Renewals", detail: "46 of 49 customers stayed", value: "94%" },
+  { title: "Time to close", detail: "From first call to contract", value: "23 days" },
+  { title: "First reply", detail: "Median, working hours", value: "38 min" },
+  { title: "Calls held", detail: "This month", value: "112" },
+  { title: "Proposals sent", detail: "This month", value: "31" },
+  { title: "Won against a competitor", detail: "Last 90 days", value: "17" },
+  { title: "Customers who left", detail: "Last 90 days", value: "3" },
+];
+
+/** The pages that hold a list, and what one thing in it is called. */
+const LISTS: Record<string, { rows: Row[]; noun: string }> = {
+  home: { rows: DOCUMENTS, noun: "document" },
+  insights: { rows: REPORTS, noun: "report" },
+  opportunities: { rows: DEALS, noun: "deal" },
+  workspace: { rows: TEAM, noun: "person" },
+  inbox: { rows: MESSAGES, noun: "message" },
+  documents: { rows: DOCUMENTS, noun: "document" },
+  members: { rows: TEAM, noun: "person" },
+  integrations: {
+    noun: "integration",
+    rows: [
+      { title: "Calendar", detail: "Calls appear on their own", value: "On" },
+      { title: "Mailbox", detail: "Replies are filed by deal", value: "On" },
+      { title: "Accounting", detail: "Invoices are sent on signing", value: "On" },
+      { title: "Chat", detail: "Asks you to sign in again", value: "Off" },
+    ],
+  },
+};
+
+/** The pages that are read, not counted. */
+const NOTES: Record<string, string[]> = {
+  overview: [
+    "Two deals moved since yesterday. Halden Print is with their lawyers, and Kestrel Studio asked for a shorter contract.",
+    "Nothing is late. The next call is with Nordlys AS at 14:00.",
+  ],
+  "q3-pipeline": [
+    "We signed 14 of the 31 deals we opened, one more than last quarter, and the average deal grew by a fifth.",
+    "Most of what we lost, we lost in the first week. Calling back on the same day is the change to try first.",
+  ],
+  onboarding: [
+    "Six of ten new customers stop at the import step. They have the file, but not in the format we ask for.",
+    "The next version takes any spreadsheet and asks about the columns it does not recognize.",
+  ],
+  "brand-refresh": [
+    "Same name, same color, fewer rules. The logo keeps its shape and loses the outline.",
+    "Print starts using it in February, once the current stock of envelopes runs out.",
+  ],
+  trends: [
+    "Deals that start with a call close eleven days sooner than deals that start with a form.",
+    "The gap has grown every month since June, and it is widest for small teams.",
+  ],
+  general: [
+    "The workspace is named Harbor and its week starts on Monday. Amounts are shown in US dollars.",
+    "Only owners can change these. You are one of two.",
+  ],
+  notifications: [
+    "You get an email when a deal changes hands, and a summary every Friday at 16:00.",
+    "Everything else stays here until you look.",
+  ],
+  billing: [
+    "Twelve seats on the yearly plan, renewed on 1 March.",
+    "Invoices go to Tom Becker, who can also change the card.",
+  ],
+};
+
+const plural = (count: number, noun: string) =>
+  `${count} ${count === 1 ? noun : noun === "person" ? "people" : `${noun}s`}`;
+
+const STAGE_TONES: Record<string, string> = {
+  "First call": "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+  Proposal: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  Contract: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+};
 
 /** The rail + panel sidebar exactly as its original standalone app frames it. */
-export function SidebarV2AppShell() {
+export function SidebarV2AppShell({
+  railId: startRail = "opportunities",
+  itemId: startItem = "all",
+}: {
+  railId?: string;
+  itemId?: string;
+}) {
   const [items, setItems] = useState<SidebarRailItem[]>(defaultSidebarItems);
-  const [selection, setSelection] = useState({ railId: "opportunities", itemId: "all" });
+  const [selection, setSelection] = useState({ railId: startRail, itemId: startItem });
 
   const allRailItems = [...items, ...defaultSidebarFooterItems];
   const activeRail = allRailItems.find((rail) => rail.id === selection.railId);
   const activeItem = activeRail?.panel?.sections
     .flatMap((section) => section.items)
     .find((item) => item.id === selection.itemId);
+
+  const note = NOTES[selection.itemId];
+  const list = LISTS[selection.itemId] ?? LISTS[selection.railId];
+  // As many rows as the number beside the selected item promises, if there are that many.
+  const count = activeItem?.count ?? 0;
+  const rows = note ? [] : (list?.rows.slice(0, count) ?? []);
+  const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
 
   const handleRailSelect = (railId: string) => {
     const rail = allRailItems.find((item) => item.id === railId);
@@ -380,8 +648,8 @@ export function SidebarV2AppShell() {
       <RailSidebar
         items={items}
         footerItems={defaultSidebarFooterItems}
-        defaultRailId="opportunities"
-        defaultItemId="all"
+        defaultRailId={startRail}
+        defaultItemId={startItem}
         showThemeToggle={false}
         showMobileTrigger={false}
         onRailSelect={handleRailSelect}
@@ -402,7 +670,7 @@ export function SidebarV2AppShell() {
             </>
           )}
           <img
-            src={MAYA_AVATAR}
+            src={people.maya.avatar}
             alt=""
             width={28}
             height={28}
@@ -416,16 +684,70 @@ export function SidebarV2AppShell() {
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="flex-1 overflow-y-auto p-4 sm:p-6"
         >
-          <div className="mb-8 h-4 w-32 animate-pulse rounded-full bg-neutral-100 dark:bg-neutral-800" />
-          <div className="space-y-5">
-            {SKELETON_ROWS.map((width, index) => (
-              <div
-                key={width}
-                className="h-3.5 animate-pulse rounded-full bg-neutral-100 dark:bg-neutral-800"
-                style={{ width: `${width}%`, animationDelay: `${index * 120}ms` }}
-              />
-            ))}
-          </div>
+          <h2 className="font-semibold text-2xl text-neutral-900 tracking-tight dark:text-neutral-100">
+            {activeItem?.label ?? activeRail?.label}
+          </h2>
+          {note ? (
+            <div className="mt-4 max-w-prose space-y-4 text-pretty text-neutral-600 leading-relaxed dark:text-neutral-300">
+              {note.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          ) : (
+            <>
+              <p className="mt-1 text-neutral-500 text-sm dark:text-neutral-400">
+                {count > 0 && list ? plural(count, list.noun) : "Nothing here yet"}
+                {total > 0 ? `, ${usd.format(total)} in total` : null}
+              </p>
+              <ul className="mt-6 text-sm">
+                {rows.map((row) => (
+                  <li
+                    key={row.title}
+                    className="flex items-center gap-4 border-neutral-900/8 border-t py-3.5 dark:border-white/8"
+                  >
+                    {row.image ? (
+                      <img
+                        src={row.image}
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="size-9 shrink-0 rounded-full bg-neutral-200 object-cover dark:bg-neutral-700"
+                      />
+                    ) : null}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-neutral-900 dark:text-neutral-100">
+                        {row.title}
+                      </span>
+                      <span className="block truncate text-neutral-500 dark:text-neutral-400">
+                        {row.detail}
+                      </span>
+                    </span>
+                    {row.tag ? (
+                      <span
+                        className={`rounded-full px-2.5 py-1 font-medium text-xs max-sm:hidden ${STAGE_TONES[row.tag]}`}
+                      >
+                        {row.tag}
+                      </span>
+                    ) : null}
+                    <span
+                      className={
+                        row.amount
+                          ? "w-20 text-right font-medium text-neutral-900 tabular-nums dark:text-neutral-100"
+                          : "text-neutral-500 tabular-nums dark:text-neutral-400"
+                      }
+                    >
+                      {row.value}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {count > rows.length ? (
+                <p className="border-neutral-900/8 border-t pt-4 text-neutral-500 text-sm dark:border-white/8 dark:text-neutral-400">
+                  And {count - rows.length} older
+                </p>
+              ) : null}
+            </>
+          )}
         </motion.div>
       </main>
     </div>
@@ -442,10 +764,26 @@ export function SidebarDemo() {
   );
 }
 
+export function SidebarRailDemo() {
+  return (
+    <FullscreenFrame title="Sidebar as a rail">
+      <SidebarAppShell collapsed page="purchases-orders" />
+    </FullscreenFrame>
+  );
+}
+
 export function SidebarV2Demo() {
   return (
     <FullscreenFrame title="Rail Sidebar">
       <SidebarV2AppShell />
+    </FullscreenFrame>
+  );
+}
+
+export function SidebarV2InboxDemo() {
+  return (
+    <FullscreenFrame title="Rail Sidebar on the inbox">
+      <SidebarV2AppShell railId="home" itemId="inbox" />
     </FullscreenFrame>
   );
 }

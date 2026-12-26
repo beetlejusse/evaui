@@ -5,43 +5,44 @@ import { CardStack } from "@/components/ui/card-stack";
 import { people } from "./photos";
 import type { DemoMap } from "./types";
 
+/** Entries from the guest book of a mountain hut. */
 const quotes = [
   {
-    text: "We deleted two internal packages the week we moved over. Nobody has asked where they went.",
+    text: "We came for one night and stayed for three. The stove was lit before our boots were off.",
     name: people.noah.name,
     avatar: people.noah.avatar,
-    role: "Engineering lead, Flowline",
+    role: "Stayed in March",
   },
   {
-    text: "The tokens did most of the work. I changed eleven variables and the whole product looked like ours.",
+    text: "The bread arrives at seven, still warm, and nobody minds if you take the last piece.",
     name: people.sofia.name,
     avatar: people.sofia.avatar,
-    role: "Design engineer, Analytical",
+    role: "Stayed in June",
   },
   {
-    text: "Our customers navigate by keyboard all day. This is the first library I did not have to apologize for.",
+    text: "There is no signal and no clock. By the second morning we had stopped looking for either.",
     name: people.priya.name,
     avatar: people.priya.avatar,
-    role: "Founder, Frequency",
+    role: "Stayed in August",
   },
   {
-    text: "I read the source before I trust anything. It took one coffee, and I would have written it the same way.",
+    text: "I finished the book I have carried around for two years. It was about a lighthouse.",
     name: people.amara.name,
     avatar: people.amara.avatar,
-    role: "Staff engineer, Orbital",
+    role: "Stayed in October",
   },
   {
-    text: "New people ship on their second day now, because the code they need is already in the repository.",
+    text: "The last hour is steep. Then the door opens, and you forget every step of it.",
     name: people.lucas.name,
     avatar: people.lucas.avatar,
-    role: "Platform lead, West Area",
+    role: "Stayed in December",
   },
 ];
 
 function CardStackDemo() {
   return (
     <CardStack
-      aria-label="What teams say"
+      aria-label="From the guest book"
       controls
       className="max-w-md"
       items={quotes}

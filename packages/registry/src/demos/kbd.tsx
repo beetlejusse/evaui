@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -7,6 +8,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 /** A symbol key: the glyph is hidden from screen readers, which get the key name instead. */
@@ -19,27 +21,50 @@ function Key({ symbol, name, className }: { symbol: string; name: string; classN
   );
 }
 
+const cheatSheet = [
+  { action: "Open the command menu", keys: ["Ctrl", "K"] },
+  { action: "Find in this page", keys: ["Ctrl", "F"] },
+  { action: "Go back", keys: ["Alt", "←"] },
+  { action: "Show this list", keys: ["?"] },
+];
+
 function KbdDemo() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <Key symbol="⌘" name="Command" />
-        <Key symbol="⇧" name="Shift" />
-        <Key symbol="⌥" name="Option" />
-        <Key symbol="⌃" name="Control" />
-        <Kbd>Tab</Kbd>
-        <Kbd>Esc</Kbd>
-        <Kbd>Enter</Kbd>
+    <div className={cn(panel, "grid max-w-2xl overflow-hidden sm:grid-cols-[1fr_1.4fr]")}>
+      <div className="grid place-content-center justify-items-center gap-5 border-b bg-muted/30 p-8 text-center sm:border-e sm:border-b-0">
+        <KbdGroup className="gap-2">
+          <Kbd className="h-14 min-w-16 rounded-xl px-4 text-xl shadow-[inset_0_-3px_0_var(--border)]">
+            Ctrl
+          </Kbd>
+          <Kbd className="h-14 min-w-14 rounded-xl text-xl shadow-[inset_0_-3px_0_var(--border)]">
+            K
+          </Kbd>
+        </KbdGroup>
+        <p className="text-balance text-muted-foreground text-sm">
+          One shortcut finds everything else
+        </p>
       </div>
-      <p className="text-muted-foreground text-sm">
-        Press{" "}
-        <KbdGroup>
-          <Kbd>Ctrl</Kbd>
-          <span>+</span>
-          <Kbd>K</Kbd>
-        </KbdGroup>{" "}
-        to open the command menu.
-      </p>
+      <div className="p-5">
+        <p className="font-semibold">Keyboard shortcuts</p>
+        <ul className="mt-2 text-sm">
+          {cheatSheet.map(({ action, keys }) => (
+            <li
+              key={action}
+              className="flex items-center justify-between gap-4 py-2.5 not-last:border-b"
+            >
+              {action}
+              <KbdGroup>
+                {keys.map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
+              </KbdGroup>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 flex items-center gap-1.5 text-muted-foreground text-xs">
+          On a Mac, use <Key symbol="⌘" name="Command" /> for Ctrl
+        </p>
+      </div>
     </div>
   );
 }
@@ -53,7 +78,7 @@ const shortcuts = [
 
 function KbdGroupDemo() {
   return (
-    <dl className="grid w-full max-w-xs gap-3 text-sm">
+    <dl className={cn(panel, "grid gap-3 text-sm max-w-sm p-6")}>
       {shortcuts.map((shortcut) => (
         <div key={shortcut.action} className="flex items-center justify-between gap-4">
           <dt className="min-w-0 truncate">{shortcut.action}</dt>
@@ -75,8 +100,8 @@ function KbdGroupDemo() {
 
 function KbdButtonDemo() {
   return (
-    <div className="flex flex-col items-center gap-5">
-      <div className="flex flex-wrap items-center justify-center gap-3">
+    <div className={cn(panel, "max-w-lg")}>
+      <div className="flex flex-wrap items-center justify-center gap-3 p-8">
         <Button variant="outline" className="justify-between gap-6 text-muted-foreground">
           <span className="inline-flex items-center gap-2">
             <HugeiconsIcon icon={Search01Icon} strokeWidth={2} aria-hidden="true" />
@@ -98,7 +123,7 @@ function KbdButtonDemo() {
           </KbdGroup>
         </Button>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-md border bg-popover px-3 py-2 text-popover-foreground text-xs shadow-md">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t px-5 py-3 text-muted-foreground text-xs">
         <span className="inline-flex items-center gap-1.5">
           <KbdGroup>
             <Key symbol="↑" name="Up arrow" />

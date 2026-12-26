@@ -1,5 +1,7 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,15 +15,54 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { people } from "./photos";
+import { SettingRow, compass, panel } from "./scene";
 
 import type { DemoMap } from "./types";
 
 function SheetDemo() {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline">Workspace settings</Button>
-      </SheetTrigger>
+      <div className={cn(panel, "max-w-md")}>
+        <div className="flex items-center gap-4 p-5">
+          <AppLogo variant="tile" className="size-14" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-lg leading-tight">
+              <AppName fallback="Your app" />
+            </p>
+            <p className="mt-0.5 truncate text-muted-foreground text-sm">Team plan, 12 people</p>
+          </div>
+          <AvatarGroup max={3} total={12} className="max-sm:hidden">
+            {[people.maya, people.daniel, people.amara].map((person) => (
+              <Avatar key={person.name}>
+                <AvatarImage src={person.avatar} alt={person.name} />
+                <AvatarFallback>{person.initials}</AvatarFallback>
+              </Avatar>
+            ))}
+          </AvatarGroup>
+        </div>
+        <dl className="grid grid-cols-3 border-y text-sm">
+          {[
+            ["Projects", "24"],
+            ["Storage", "61%"],
+            ["Renews", "12 Jan"],
+          ].map(([term, value]) => (
+            <div key={term} className="px-5 py-4 not-first:border-l">
+              <dt className="text-muted-foreground text-xs">{term}</dt>
+              <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex items-center justify-between gap-4 px-5 py-4">
+          <p className="text-muted-foreground text-sm">Name, address and billing</p>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="sm">
+              Workspace settings
+            </Button>
+          </SheetTrigger>
+        </div>
+      </div>
       <SheetContent>
         <form
           className="flex min-h-0 flex-1 flex-col gap-4"
@@ -72,11 +113,11 @@ const sides = ["top", "right", "bottom", "left"] as const;
 
 function SheetSidesDemo() {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={compass.root}>
       {sides.map((side) => (
         <Sheet key={side}>
           <SheetTrigger asChild>
-            <Button variant="outline" className="capitalize">
+            <Button variant="outline" className={cn("capitalize", compass[side])}>
               {side}
             </Button>
           </SheetTrigger>
@@ -141,9 +182,11 @@ const activity = [
 function SheetScrollDemo() {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline">View activity</Button>
-      </SheetTrigger>
+      <SettingRow title="Activity" detail="9 changes in the last week">
+        <SheetTrigger asChild>
+          <Button variant="outline">View activity</Button>
+        </SheetTrigger>
+      </SettingRow>
       <SheetContent className="gap-0">
         <SheetHeader>
           <SheetTitle>Activity</SheetTitle>

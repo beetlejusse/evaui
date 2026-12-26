@@ -1,27 +1,77 @@
 "use client";
 
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
+const launchTasks = [
+  { id: "copy", label: "Proofread the announcement", detail: "Maya, done Tuesday" },
+  {
+    id: "pricing",
+    label: "Switch on the new prices",
+    detail: "Daniel, needs a second pair of eyes",
+  },
+  { id: "backup", label: "Take a backup", detail: "Runs by itself at 07:00" },
+  { id: "coffee", label: "Order far too much coffee", detail: "Unassigned" },
+];
+
 function CheckboxDemo() {
+  const [done, setDone] = React.useState<string[]>(["copy", "backup"]);
+
   return (
-    <div className="flex items-start gap-3">
-      <Checkbox
-        id="checkbox-demo-updates"
-        defaultChecked
-        aria-describedby="checkbox-demo-updates-hint"
-      />
-      <div className="grid gap-1.5">
-        <Label htmlFor="checkbox-demo-updates">Email me product updates</Label>
-        <p id="checkbox-demo-updates-hint" className="text-muted-foreground text-sm">
-          One short email a month. Unsubscribe at any time.
-        </p>
+    <div className={cn(panel, "max-w-md")}>
+      <div className="p-5 pb-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <p id="checkbox-demo-title" className="font-semibold">
+            Launch day
+          </p>
+          <p className="text-muted-foreground text-sm tabular-nums">
+            {done.length} of {launchTasks.length} done
+          </p>
+        </div>
+        <Progress
+          value={done.length}
+          max={launchTasks.length}
+          aria-labelledby="checkbox-demo-title"
+          className="mt-3 h-1.5"
+        />
       </div>
+      <ul className="border-t">
+        {launchTasks.map((task) => {
+          const checked = done.includes(task.id);
+          return (
+            <li key={task.id} className="flex items-start gap-3 px-5 py-3.5 not-last:border-b">
+              <Checkbox
+                id={`checkbox-demo-${task.id}`}
+                className="mt-0.5"
+                checked={checked}
+                onCheckedChange={(next) =>
+                  setDone((all) => (next ? [...all, task.id] : all.filter((id) => id !== task.id)))
+                }
+                aria-describedby={`checkbox-demo-${task.id}-detail`}
+              />
+              <div className="grid gap-1">
+                <Label
+                  htmlFor={`checkbox-demo-${task.id}`}
+                  className={cn(checked && "text-muted-foreground line-through")}
+                >
+                  {task.label}
+                </Label>
+                <p id={`checkbox-demo-${task.id}-detail`} className="text-muted-foreground text-sm">
+                  {task.detail}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -39,7 +89,7 @@ function CheckboxIndeterminateDemo() {
   const parentState = allChecked ? true : granted.length > 0 ? "indeterminate" : false;
 
   return (
-    <div className="grid w-full max-w-xs gap-3">
+    <div className={cn(panel, "grid gap-3 max-w-sm p-6")}>
       <div className="flex items-center gap-3">
         <Checkbox
           id="checkbox-demo-all"
@@ -79,7 +129,7 @@ function CheckboxIndeterminateDemo() {
 
 function CheckboxStatesDemo() {
   return (
-    <div className="grid gap-4">
+    <div className={cn(panel, "grid gap-4 max-w-sm p-6")}>
       <div className="flex items-center gap-3">
         <Checkbox id="checkbox-demo-disabled" disabled />
         <Label htmlFor="checkbox-demo-disabled">Disabled</Label>
@@ -116,7 +166,7 @@ function CheckboxFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-xs gap-4"
+      className={cn(panel, "grid gap-4 max-w-sm p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);

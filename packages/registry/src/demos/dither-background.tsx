@@ -11,7 +11,7 @@ function DitherBackgroundDemo() {
       <h3 className="mx-auto max-w-2xl text-balance font-display font-semibold text-4xl tracking-tight @lg:text-6xl">
         One bit at a time
       </h3>
-      <p className="mx-auto mt-4 max-w-md text-muted-foreground">
+      <p className="mx-auto mt-4 max-w-md text-balance text-muted-foreground">
         Every tone you see is made of pixels that are either on or off.
       </p>
     </div>

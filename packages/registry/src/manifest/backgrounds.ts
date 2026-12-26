@@ -348,7 +348,7 @@ export const backgroundEntries: RegistryEntry[] = [
     item: uiItem({
       name: "starfield",
       title: "Starfield",
-      description: `A night sky with real depth and pointer parallax, or a flight through it in warp mode. One canvas, themed, with no dependencies. ${LAYER_NOTE}`,
+      description: `A night sky with real depth and pointer parallax, or a flight through it in warp mode. One canvas, themed, with no dependencies. Put the dark class on the section to keep it night on a light page. ${LAYER_NOTE}`,
       registryDependencies: ["@evaui/utils"],
     }),
     props: [
@@ -396,7 +396,7 @@ export const backgroundEntries: RegistryEntry[] = [
         description: "Speed can change at any time; stars stretch into streaks as it rises.",
         code: `const [fast, setFast] = React.useState(false);
 
-<div className="relative isolate h-80 overflow-hidden">
+<div className="dark relative isolate h-80 overflow-hidden bg-background text-foreground">
   <Starfield mode="warp" density={4} speed={fast ? 6 : 1} />
   <Button onClick={() => setFast((value) => !value)}>Engage</Button>
 </div>`,
@@ -404,8 +404,8 @@ export const backgroundEntries: RegistryEntry[] = [
       {
         name: "starfield-card",
         title: "Inside a card",
-        code: `<div className="relative isolate overflow-hidden rounded-xl border bg-card p-6">
-  <Starfield color="var(--primary)" density={5} parallax={8} speed={0.6} />
+        code: `<div className="dark relative isolate overflow-hidden rounded-xl border bg-card p-6 text-foreground">
+  <Starfield color="var(--primary)" density={7} parallax={8} speed={0.6} />
   Night shift
 </div>`,
       },

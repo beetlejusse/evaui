@@ -12,6 +12,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { BeamConnector } from "@/components/ui/beam-connector";
 import { MotionToggle } from "@/components/ui/motion-toggle";
 
@@ -117,18 +118,10 @@ export default function IntegrationsBeams() {
               />
               <div
                 ref={hubRef}
-                className="relative z-10 grid size-18 place-items-center rounded-[26%] bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_72%,white),var(--primary)_45%,color-mix(in_oklab,var(--primary)_68%,black))] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_0_0_1px_rgb(255_255_255/0.12),0_0_0_6px_var(--card),0_0_0_7px_color-mix(in_oklab,var(--foreground)_12%,transparent),0_24px_60px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)] sm:size-28"
+                className="relative z-10 rounded-[26%] shadow-[0_0_0_6px_var(--card),0_0_0_7px_color-mix(in_oklab,var(--foreground)_12%,transparent),0_24px_60px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)]"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-9 sm:size-12">
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    d="M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0"
-                  />
-                </svg>
-                <span className="sr-only">Tideline</span>
+                <AppLogo variant="tile" className="block size-18 sm:size-28" />
+                <AppName fallback="Your app" className="sr-only" />
               </div>
             </div>
             <Column items={outputs} refs={outputRefs} />

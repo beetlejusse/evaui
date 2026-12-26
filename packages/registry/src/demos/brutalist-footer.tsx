@@ -19,83 +19,85 @@ const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 900));
 function BrutalistFooterDemo() {
   return (
     <BrutalistFooter
-      brand="Loud & Co"
-      tagline="A print shop for people who think the internet got too quiet."
+      tagline="For people who think the internet got too quiet."
       ticker={[
         "Design louder",
         "Ship the weird one",
         "No gradients were harmed",
-        "Print is not dead",
+        "Corners stay sharp",
       ]}
       newsletter={{ title: "One loud email a month", button: "Join", onSubmit: wait }}
       socials={socials}
-      legal="© 2026 Loud & Co · No cookies, no trackers"
     />
   );
 }
 
 function BrutalistFooterColorsDemo() {
   return (
-    <BrutalistFooter
-      brand="Tofu"
-      accent="oklch(0.8 0.17 45)"
-      tagline="Plant-based lunch, delivered before noon."
-      columns={[
-        {
-          title: "Menu",
-          color: "oklch(0.9 0.12 125)",
-          links: [
-            { label: "This week", href: "#week" },
-            { label: "Bowls", href: "#bowls" },
-            { label: "Sides", href: "#sides" },
-          ],
-        },
-        {
-          title: "Help",
-          color: "oklch(0.85 0.09 200)",
-          links: [
-            { label: "Delivery areas", href: "#areas" },
-            { label: "Allergens", href: "#allergens" },
-            { label: "Contact", href: "#contact" },
-          ],
-        },
-      ]}
-      socials={socials.slice(2)}
-      backToTop="Up"
-    />
+    <div className="w-full overflow-hidden rounded-xl border">
+      <BrutalistFooter
+        brand="Tofu"
+        accent="oklch(0.8 0.17 45)"
+        tagline="Plant-based lunch, delivered before noon."
+        columns={[
+          {
+            title: "Menu",
+            color: "oklch(0.9 0.12 125)",
+            links: [
+              { label: "This week", href: "#week" },
+              { label: "Bowls", href: "#bowls" },
+              { label: "Sides", href: "#sides" },
+            ],
+          },
+          {
+            title: "Help",
+            color: "oklch(0.85 0.09 200)",
+            links: [
+              { label: "Delivery areas", href: "#areas" },
+              { label: "Allergens", href: "#allergens" },
+              { label: "Contact", href: "#contact" },
+            ],
+          },
+        ]}
+        socials={socials.slice(2)}
+        backToTop="Up"
+      />
+    </div>
   );
 }
 
 function BrutalistFooterPlainDemo() {
   return (
-    <BrutalistFooter
-      brand="Index"
-      accent="oklch(0.7 0 0)"
-      ticker={["Issue 14 out now", "Essays on tools", "Printed in two colors"]}
-      columns={[
-        {
-          title: "Read",
-          links: [
-            { label: "Latest issue", href: "#latest" },
-            { label: "Archive", href: "#archive" },
-          ],
-        },
-        {
-          title: "Write",
-          links: [
-            { label: "Pitch us", href: "#pitch" },
-            { label: "Style guide", href: "#style" },
-          ],
-        },
-        {
-          title: "Follow",
-          links: [
-            { label: "RSS", href: "#rss" },
-            { label: "Mastodon", href: "https://mastodon.social", external: true },
-          ],
-        },
-      ]}
-    />
+    <div className="w-full overflow-hidden rounded-xl border">
+      <BrutalistFooter
+        brand="Index"
+        accent="oklch(0.7 0 0)"
+        ticker={["Issue 14 out now", "Essays on tools", "Printed in two colors"]}
+        columns={[
+          {
+            title: "Read",
+            links: [
+              { label: "Latest issue", href: "#latest" },
+              { label: "Archive", href: "#archive" },
+            ],
+          },
+          {
+            title: "Write",
+            links: [
+              { label: "Pitch us", href: "#pitch" },
+              { label: "Style guide", href: "#style" },
+            ],
+          },
+          {
+            title: "Follow",
+            links: [
+              { label: "RSS", href: "#rss" },
+              { label: "Mastodon", href: "https://mastodon.social", external: true },
+            ],
+          },
+        ]}
+      />
+    </div>
   );
 }
 

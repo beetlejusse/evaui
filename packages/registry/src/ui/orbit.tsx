@@ -40,18 +40,24 @@ export type OrbitItemProps = React.HTMLAttributes<HTMLDivElement>;
  * or `paused`. Under reduced motion the items stay put, evenly spaced.
  */
 const Orbit = React.forwardRef<HTMLDivElement, OrbitProps>(
-  ({ className, paused = false, pauseOnHover = false, ...props }, ref) => (
+  ({ className, children, paused = false, pauseOnHover = false, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="orbit"
       className={cn(
         "relative grid place-items-center *:[grid-area:1/1]",
+        // Nothing moves until the last element is here. Otherwise a page that
+        // arrives slowly starts some items before others, and they stay uneven.
+        "not-has-[>[data-slot=orbit-end]]:[--orbit-play:paused]",
         paused && "[--orbit-play:paused]",
         pauseOnHover && "focus-within:[--orbit-play:paused] hover:[--orbit-play:paused]",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      <span hidden data-slot="orbit-end" />
+    </div>
   )
 );
 Orbit.displayName = "Orbit";

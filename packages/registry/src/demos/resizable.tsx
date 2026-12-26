@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import {
@@ -9,36 +11,87 @@ import {
   type ResizablePanelHandle,
 } from "@/components/ui/resizable";
 
+import { people, photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
-const folders = ["Inbox", "Drafts", "Sent", "Archive"];
+const mail = [
+  {
+    person: people.maya,
+    subject: "The line between us",
+    time: "09:12",
+    body: "Drag it, or focus it and press the arrow keys. The list always keeps a quarter of the window, so nobody gets squeezed out.",
+  },
+  {
+    person: people.daniel,
+    subject: "Lunch on Friday",
+    time: "08:40",
+    body: "The place by the harbor has a table for nine at half past twelve. I said yes before somebody else did.",
+  },
+  {
+    person: people.amara,
+    subject: "Interview notes",
+    time: "Tue",
+    body: "Six people, one complaint: they could not find the invoice. In the draft it is the first thing on the order page.",
+  },
+  {
+    person: people.noah,
+    subject: "Photos from Lofoten",
+    time: "Mon",
+    body: "All 214 of them. The first ten are good and the rest are of the same gull.",
+  },
+] as const;
 const files = ["app.tsx", "routes.ts", "theme.css"];
 
 function ResizableDemo() {
+  const [open, setOpen] = React.useState(0);
+  const message = mail[open] ?? mail[0];
+
   return (
-    <div className="h-56 w-full max-w-lg">
-      <ResizablePanelGroup className="rounded-lg border bg-card text-card-foreground">
-        <ResizablePanel defaultSize="35%" minSize="20%" maxSize="50%">
-          <ul aria-label="Folders" className="grid gap-1 p-3 text-sm">
-            {folders.map((folder, index) => (
-              <li
-                key={folder}
-                aria-current={index === 0 ? "true" : undefined}
-                className="truncate rounded-sm px-2 py-1.5 aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground"
-              >
-                {folder}
+    <div className="h-84 w-full max-w-3xl">
+      <ResizablePanelGroup className={cn(panel, "overflow-hidden")}>
+        <ResizablePanel defaultSize="40%" minSize="26%" maxSize="60%">
+          <ul aria-label="Messages" className="grid gap-0.5 p-2">
+            {mail.map(({ person, subject, time }, index) => (
+              <li key={subject}>
+                <button
+                  type="button"
+                  aria-current={index === open}
+                  onClick={() => setOpen(index)}
+                  className="flex w-full items-center gap-3 rounded-lg p-2.5 text-start text-sm outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-muted"
+                >
+                  <img
+                    src={person.avatar}
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="size-9 shrink-0 rounded-full bg-muted object-cover"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className="flex-1 truncate font-medium">{person.name}</span>
+                      <span className="shrink-0 text-muted-foreground text-xs tabular-nums max-sm:hidden">
+                        {time}
+                      </span>
+                    </span>
+                    <span className="block truncate text-muted-foreground">{subject}</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
         </ResizablePanel>
-        <ResizableHandle withHandle aria-label="Resize folder list" />
-        <ResizablePanel defaultSize="65%" minSize="30%">
-          <div className="grid gap-1 p-4">
-            <p className="font-medium text-sm">Grace Hopper</p>
-            <p className="text-pretty text-muted-foreground text-sm">
-              The compiler notes are attached. Drag the handle, or focus it and press the arrow
-              keys, to give this pane more room.
+        <ResizableHandle withHandle aria-label="Resize message list" />
+        <ResizablePanel defaultSize="60%" minSize="40%">
+          <div className="flex h-full flex-col p-5">
+            <p className="text-balance font-semibold text-xl tracking-tight">{message.subject}</p>
+            <p className="mt-1 text-muted-foreground text-sm">
+              {message.person.name}, {message.time}
             </p>
+            <p className="mt-4 text-pretty text-sm leading-relaxed">{message.body}</p>
+            <Button variant="outline" size="sm" className="mt-auto self-start">
+              Reply
+            </Button>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -48,20 +101,26 @@ function ResizableDemo() {
 
 function ResizableVerticalDemo() {
   return (
-    <div className="h-64 w-full max-w-sm">
+    <div className="h-80 w-full max-w-md">
       <ResizablePanelGroup
         orientation="vertical"
-        className="rounded-lg border bg-card text-card-foreground"
+        className="overflow-hidden rounded-lg border bg-card text-card-foreground"
       >
-        <ResizablePanel defaultSize="30%" minSize="20%">
-          <div className="flex h-full items-center justify-center p-4 font-medium text-sm">
-            Header
-          </div>
+        <ResizablePanel defaultSize="55%" minSize="25%">
+          <img
+            src={photo(scenes.skyline, 448, 300)}
+            alt="A city skyline at dusk"
+            className="size-full bg-muted object-cover"
+          />
         </ResizablePanel>
-        <ResizableHandle aria-label="Resize header" />
-        <ResizablePanel defaultSize="70%" minSize="30%">
-          <div className="flex h-full items-center justify-center p-4 text-muted-foreground text-sm">
-            Content
+        <ResizableHandle withHandle aria-label="Resize photo" />
+        <ResizablePanel defaultSize="45%" minSize="25%">
+          <div className="p-4 text-sm">
+            <p className="font-medium">Notes</p>
+            <p className="mt-1 text-pretty text-muted-foreground">
+              Blue hour, from the roof of the parking garage. Drag the line to give the picture or
+              the notes more room.
+            </p>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>

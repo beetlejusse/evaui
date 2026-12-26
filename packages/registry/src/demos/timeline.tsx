@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   Alert02Icon,
   Comment01Icon,
@@ -20,6 +21,7 @@ import {
   TimelineTitle,
 } from "@/components/ui/timeline";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const activity = [
@@ -63,7 +65,7 @@ const activity = [
 
 function TimelineDemo() {
   return (
-    <Timeline className="w-full max-w-md" aria-label="Recent activity">
+    <Timeline className={cn(panel, "max-w-lg p-6")} aria-label="Recent activity">
       {activity.map((event) => (
         <TimelineItem key={event.id}>
           <TimelineIndicator variant={event.variant}>
@@ -124,7 +126,7 @@ const stateLabel = {
 
 function TimelineOrderDemo() {
   return (
-    <Timeline className="w-full max-w-sm" aria-label="Order status">
+    <Timeline className={cn(panel, "max-w-md p-6")} aria-label="Order status">
       {orderSteps.map((step) => (
         <TimelineItem key={step.title} aria-current={step.state === "current" ? "step" : undefined}>
           {step.state === "completed" ? (
@@ -172,7 +174,10 @@ function TimelineHorizontalDemo() {
       aria-label="Release plan, scrollable"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region of plain text has to take focus to be scrolled from the keyboard.
       tabIndex={0}
-      className="w-full max-w-2xl overflow-x-auto rounded-md p-1 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+      className={cn(
+        panel,
+        "max-w-2xl overflow-x-auto px-6 py-7 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+      )}
     >
       <Timeline orientation="horizontal" className="min-w-md" aria-label="Release plan">
         {milestones.map((milestone) => (

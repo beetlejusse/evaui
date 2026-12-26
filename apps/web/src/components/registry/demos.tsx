@@ -1,11 +1,17 @@
 import { ArrowRight, Download, Heart, Loader2 } from "@/components/icons";
+import { SettingRow, Specimen, Specimens } from "@evaui/registry/demos/scene";
 import { Button } from "@evaui/registry/ui/button";
 import { ShimmerButton } from "@evaui/registry/ui/shimmer-button";
 import type { ReactNode } from "react";
 
-import { MarqueeCardsDemo, MarqueeRowsDemo, MarqueeVerticalDemo } from "./marquee-demos";
-import { NavbarCustomGroupsDemo, NavbarDemo } from "./navbar-demos";
-import { SidebarDemo, SidebarV2Demo } from "./sidebar-demos";
+import {
+  MarqueeCardsDemo,
+  MarqueeDemo,
+  MarqueeRowsDemo,
+  MarqueeVerticalDemo,
+} from "./marquee-demos";
+import { NavbarCustomGroupsDemo, NavbarDemo, NavbarPhotoDemo } from "./navbar-demos";
+import { SidebarDemo, SidebarRailDemo, SidebarV2Demo, SidebarV2InboxDemo } from "./sidebar-demos";
 
 /**
  * Live demos keyed by the `name` used in the registry manifest's `examples`.
@@ -15,40 +21,74 @@ import { SidebarDemo, SidebarV2Demo } from "./sidebar-demos";
 export const demos: Record<string, ReactNode> = {
   // Button -------------------------------------------------------------------
   button: (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button>Button</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="outline">
-        <Download /> Download
-      </Button>
+    <div className="grid justify-items-center text-center">
+      <p className="text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
+        Ready when you are
+      </p>
+      <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
+        Everything is saved. Publish now, or take the file with you and sleep on it.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Button size="lg">
+          Publish <ArrowRight />
+        </Button>
+        <Button size="lg" variant="outline">
+          <Download /> Download
+        </Button>
+        <Button size="lg" variant="ghost">
+          Not now
+        </Button>
+      </div>
     </div>
   ),
   "button-variants": (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button>Default</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="link">Link</Button>
-    </div>
+    <Specimens>
+      <Specimen name="default" className="basis-48">
+        <Button>Publish</Button>
+      </Specimen>
+      <Specimen name="secondary" className="basis-48">
+        <Button variant="secondary">Save draft</Button>
+      </Specimen>
+      <Specimen name="outline" className="basis-48">
+        <Button variant="outline">Preview</Button>
+      </Specimen>
+      <Specimen name="ghost" className="basis-48">
+        <Button variant="ghost">Cancel</Button>
+      </Specimen>
+      <Specimen name="link" className="basis-48">
+        <Button variant="link">Learn more</Button>
+      </Specimen>
+      <Specimen name="destructive" className="basis-48">
+        <Button variant="destructive">Delete</Button>
+      </Specimen>
+    </Specimens>
   ),
   "button-sizes": (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button size="sm">Small</Button>
-      <Button size="default">Default</Button>
-      <Button size="lg">Large</Button>
-      <Button size="icon" aria-label="Like">
-        <Heart />
-      </Button>
-    </div>
+    <Specimens>
+      <Specimen name="sm">
+        <Button size="sm">Follow</Button>
+      </Specimen>
+      <Specimen name="default">
+        <Button>Follow</Button>
+      </Specimen>
+      <Specimen name="lg">
+        <Button size="lg">Follow</Button>
+      </Specimen>
+      <Specimen name="icon">
+        <Button size="icon" aria-label="Like">
+          <Heart />
+        </Button>
+      </Specimen>
+    </Specimens>
   ),
   "button-as-child": (
-    <Button asChild>
-      <a href="/docs">
-        Read the docs <ArrowRight />
-      </a>
-    </Button>
+    <SettingRow title="New here?" detail="The guide takes about five minutes.">
+      <Button asChild>
+        <a href="/docs">
+          Read the docs <ArrowRight />
+        </a>
+      </Button>
+    </SettingRow>
   ),
   "button-loading": (
     <Button disabled>
@@ -57,35 +97,51 @@ export const demos: Record<string, ReactNode> = {
   ),
 
   // Shimmer Button -----------------------------------------------------------
-  "shimmer-button": <ShimmerButton>Get started</ShimmerButton>,
+  "shimmer-button": (
+    <div className="grid justify-items-center text-center">
+      <p className="text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
+        The good part starts here
+      </p>
+      <p className="mt-4 max-w-sm text-pretty text-muted-foreground">
+        Two minutes to set up, and nothing to pay until you invite someone.
+      </p>
+      <ShimmerButton size="lg" className="mt-8">
+        Get started <ArrowRight />
+      </ShimmerButton>
+    </div>
+  ),
   "shimmer-button-default": (
-    <ShimmerButton>
-      Get started <ArrowRight />
-    </ShimmerButton>
+    <SettingRow title="Ready in two minutes" detail="No card, and no call with sales.">
+      <ShimmerButton>
+        Get started <ArrowRight />
+      </ShimmerButton>
+    </SettingRow>
   ),
   "shimmer-button-custom": (
-    <ShimmerButton
-      variant="secondary"
-      shimmerColor="oklch(0.7 0.2 200 / 0.6)"
-      shimmerDuration={1.6}
-    >
-      Faster shimmer
-    </ShimmerButton>
+    <SettingRow title="Turbo builds" detail="Eight cores, for when it is already late.">
+      <ShimmerButton
+        variant="secondary"
+        shimmerColor="oklch(0.7 0.2 200 / 0.6)"
+        shimmerDuration={1.6}
+      >
+        Turn on turbo
+      </ShimmerButton>
+    </SettingRow>
   ),
 
   // Navbar -------------------------------------------------------------------
   navbar: <NavbarDemo />,
-  "navbar-default": <NavbarDemo />,
+  "navbar-default": <NavbarPhotoDemo />,
   "navbar-custom-groups": <NavbarCustomGroupsDemo />,
 
   // Sidebars -----------------------------------------------------------------
   sidebar: <SidebarDemo />,
-  "sidebar-preview": <SidebarDemo />,
+  "sidebar-preview": <SidebarRailDemo />,
   "sidebar-v2": <SidebarV2Demo />,
-  "sidebar-v2-preview": <SidebarV2Demo />,
+  "sidebar-v2-preview": <SidebarV2InboxDemo />,
 
   // Marquee ------------------------------------------------------------------
-  marquee: <MarqueeRowsDemo />,
+  marquee: <MarqueeDemo />,
   "marquee-rows": <MarqueeRowsDemo />,
   "marquee-cards": <MarqueeCardsDemo />,
   "marquee-vertical": <MarqueeVerticalDemo />,

@@ -1,32 +1,66 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { DatePicker, type DateRange, DateRangePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 
+import { people } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
+
+const dayName = new Intl.DateTimeFormat("en-US", { weekday: "long" });
 
 function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | null>(null);
 
   return (
-    <div className="grid w-full max-w-xs gap-2">
-      <Label id="date-picker-demo-due-label" htmlFor="date-picker-demo-due">
-        Due date
-      </Label>
-      <DatePicker
-        id="date-picker-demo-due"
-        aria-labelledby="date-picker-demo-due-label date-picker-demo-due"
-        aria-describedby="date-picker-demo-due-hint"
-        value={date}
-        onValueChange={setDate}
-        placeholder="Pick a due date"
-      />
-      <p id="date-picker-demo-due-hint" className="text-muted-foreground text-sm">
-        {date ? "Pick the same day again to clear it." : "No due date yet."}
-      </p>
+    <div className={cn(panel, "max-w-md")}>
+      <div className="p-5">
+        <Badge variant="info">In review</Badge>
+        <p className="mt-3 font-semibold text-lg leading-tight">Rewrite the welcome email</p>
+        <p className="mt-1.5 text-pretty text-muted-foreground text-sm">
+          Half as long, one link, and it should sound like a person wrote it.
+        </p>
+      </div>
+      <dl className="grid grid-cols-[6rem_1fr] items-center gap-y-3 border-t p-5 text-sm">
+        <dt className="text-muted-foreground">Assignee</dt>
+        <dd className="flex items-center gap-2 font-medium">
+          <img
+            src={people.sofia.avatar}
+            alt=""
+            width={24}
+            height={24}
+            className="size-6 rounded-full bg-muted object-cover"
+          />
+          {people.sofia.name}
+        </dd>
+        <dt>
+          <Label
+            id="date-picker-demo-due-label"
+            htmlFor="date-picker-demo-due"
+            className="font-normal text-muted-foreground"
+          >
+            Due date
+          </Label>
+        </dt>
+        <dd>
+          <DatePicker
+            id="date-picker-demo-due"
+            aria-labelledby="date-picker-demo-due-label date-picker-demo-due"
+            aria-describedby="date-picker-demo-due-hint"
+            value={date}
+            onValueChange={setDate}
+            placeholder="Pick a due date"
+          />
+        </dd>
+        <dd id="date-picker-demo-due-hint" className="col-start-2 text-muted-foreground text-xs">
+          {date ? `Due on a ${dayName.format(date)}. Pick it again to clear.` : "No due date yet"}
+        </dd>
+      </dl>
     </div>
   );
 }
@@ -44,7 +78,7 @@ function DatePickerRangeDemo() {
   const nights = nightsBetween(stay);
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className={cn(panel, "grid gap-2 max-w-md p-6")}>
       <Label
         id="date-picker-demo-stay-label"
         htmlFor="date-picker-demo-stay"
@@ -75,7 +109,7 @@ const weekdayDate = new Intl.DateTimeFormat("en-US", {
 
 function DatePickerConstraintsDemo() {
   return (
-    <div className="grid w-full max-w-xs gap-4">
+    <div className={cn(panel, "grid gap-4 max-w-sm p-6")}>
       <div className="grid gap-2">
         <Label id="date-picker-demo-birth-label" htmlFor="date-picker-demo-birth">
           Date of birth
@@ -112,7 +146,7 @@ function DatePickerFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-4"
+      className={cn(panel, "flex flex-col gap-4 max-w-md p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(event.currentTarget));
@@ -147,7 +181,7 @@ function DatePickerFormDemo() {
           Reset
         </Button>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="empty:-mt-4">
         {submitted ? (
           <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
             {submitted}

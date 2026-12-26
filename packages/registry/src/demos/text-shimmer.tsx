@@ -1,15 +1,43 @@
 "use client";
 
-import { SparklesIcon } from "@hugeicons/core-free-icons";
+import { cn } from "@/lib/utils";
+import { SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { TextShimmer } from "@/components/ui/text-shimmer";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function TextShimmerDemo() {
   return (
-    <TextShimmer className="font-medium text-lg">Reading 14 files in your project…</TextShimmer>
+    <div className={cn(panel, "max-w-md p-5")}>
+      <p className="ml-auto w-fit rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-sm">
+        Why did sign-ups dip last week?
+      </p>
+      <ul className="mt-6 grid gap-3 text-sm">
+        {["Read 14 files", "Compared six weeks of sign-ups"].map((step) => (
+          <li key={step} className="flex items-center gap-3 text-muted-foreground">
+            <HugeiconsIcon
+              icon={Tick02Icon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="size-4"
+            />
+            {step}
+          </li>
+        ))}
+        <li className="flex items-center gap-3">
+          <HugeiconsIcon
+            icon={SparklesIcon}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="size-4 text-primary"
+          />
+          <TextShimmer className="font-medium text-base">Checking Wednesday’s release…</TextShimmer>
+        </li>
+      </ul>
+    </div>
   );
 }
 

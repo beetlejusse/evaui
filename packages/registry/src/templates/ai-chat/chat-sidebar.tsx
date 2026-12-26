@@ -3,7 +3,8 @@
 import { PencilEdit02Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,8 @@ export function ChatSidebar({ current, onNewChat, className }: ChatSidebarProps)
   return (
     <div className={cn("flex h-full flex-col", className)}>
       <div className="flex h-14 shrink-0 items-center gap-2 px-4">
-        <span className="font-semibold tracking-tight">Tideline</span>
+        <AppLogo className="size-6" />
+        <AppName fallback="Your app" className="truncate font-semibold tracking-tight" />
       </div>
 
       <div className="space-y-0.5 px-2">
@@ -73,6 +75,10 @@ export function ChatSidebar({ current, onNewChat, className }: ChatSidebarProps)
 
       <div className="flex items-center gap-3 border-t px-4 py-3">
         <Avatar>
+          <AvatarImage
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&crop=faces&q=80&auto=format"
+            alt=""
+          />
           <AvatarFallback className="text-xs">ML</AvatarFallback>
         </Avatar>
         <p className="min-w-0 text-sm leading-tight">

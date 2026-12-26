@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   Copy01Icon,
   Delete02Icon,
@@ -26,53 +27,74 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
+import { photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
-const targetClasses =
-  "flex h-36 w-full max-w-sm select-none flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 text-center text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=open]:bg-accent/40";
-
 function ContextMenuDemo() {
+  const [favorite, setFavorite] = React.useState(false);
+
   return (
     <ContextMenu>
-      <ContextMenuTrigger tabIndex={0} className={targetClasses}>
-        <span>Right-click or long-press here</span>
-        <span className="text-muted-foreground text-xs">
-          With a keyboard, focus the area and press Shift + F10
+      <ContextMenuTrigger
+        tabIndex={0}
+        aria-label="Photo of a mountain lake, press Shift + F10 for its menu"
+        className="group relative block w-full max-w-lg select-none overflow-hidden rounded-2xl shadow-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <img
+          src={photo(scenes.lake, 512, 288)}
+          alt=""
+          width={512}
+          height={288}
+          draggable={false}
+          className="aspect-video w-full bg-muted object-cover"
+        />
+        <span className="absolute inset-0 rounded-[inherit] bg-linear-to-t from-black/70 to-transparent to-50% outline-1 outline-white/10 -outline-offset-1" />
+        <span className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-4 text-white">
+          <span>
+            <span className="block font-semibold">Lago di Braies</span>
+            <span className="block text-sm text-white/80">Right-click or long-press the photo</span>
+          </span>
+          {favorite ? (
+            <span className="rounded-full bg-white/20 px-2.5 py-1 font-medium text-xs backdrop-blur-sm">
+              Favorite
+            </span>
+          ) : null}
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56">
         <ContextMenuItem>
-          Back
-          <ContextMenuShortcut>⌘[</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuItem disabled>
-          Forward
-          <ContextMenuShortcut>⌘]</ContextMenuShortcut>
+          <HugeiconsIcon icon={FolderOpenIcon} strokeWidth={2} aria-hidden="true" />
+          Open
+          <ContextMenuShortcut>⌘O</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem>
-          Reload
-          <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+          <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} aria-hidden="true" />
+          Copy photo
+          <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem>
+          <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={2} aria-hidden="true" />
+          Rename…
         </ContextMenuItem>
         <ContextMenuSeparator />
+        <ContextMenuCheckboxItem checked={favorite} onCheckedChange={setFavorite}>
+          Favorite
+        </ContextMenuCheckboxItem>
         <ContextMenuSub>
-          <ContextMenuSubTrigger>More tools</ContextMenuSubTrigger>
-          <ContextMenuSubContent className="w-52">
-            <ContextMenuItem>
-              Save page as…
-              <ContextMenuShortcut>⇧⌘S</ContextMenuShortcut>
-            </ContextMenuItem>
-            <ContextMenuItem>Create shortcut…</ContextMenuItem>
-            <ContextMenuItem>Name window…</ContextMenuItem>
+          <ContextMenuSubTrigger inset>Add to album</ContextMenuSubTrigger>
+          <ContextMenuSubContent className="w-44">
+            <ContextMenuItem>Dolomites 2026</ContextMenuItem>
+            <ContextMenuItem>Water</ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuItem>Developer tools</ContextMenuItem>
+            <ContextMenuItem>New album…</ContextMenuItem>
           </ContextMenuSubContent>
         </ContextMenuSub>
         <ContextMenuSeparator />
-        <ContextMenuItem>
-          Print…
-          <ContextMenuShortcut>⌘P</ContextMenuShortcut>
+        <ContextMenuItem variant="destructive">
+          <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} aria-hidden="true" />
+          Move to trash
         </ContextMenuItem>
-        <ContextMenuItem>View page source</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -82,13 +104,41 @@ function ContextMenuOptionsDemo() {
   const [showGrid, setShowGrid] = React.useState(true);
   const [snapToGrid, setSnapToGrid] = React.useState(false);
   const [zoom, setZoom] = React.useState("100");
+  const scale = Number(zoom) / 100;
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger tabIndex={0} className={targetClasses}>
-        <span>Canvas at {zoom}%</span>
-        <span className="text-muted-foreground text-xs">
-          Grid {showGrid ? "visible" : "hidden"} · Snapping {snapToGrid ? "on" : "off"}
+      <ContextMenuTrigger
+        tabIndex={0}
+        className={cn(
+          panel,
+          "relative block h-72 max-w-xl select-none overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 bg-[radial-gradient(var(--muted-foreground)_1px,transparent_1px)] bg-center opacity-0 transition-opacity",
+            showGrid && "opacity-40"
+          )}
+          style={{ backgroundSize: `${24 * scale}px ${24 * scale}px` }}
+        />
+        <span aria-hidden="true" className="absolute inset-0 bottom-9 grid place-items-center">
+          <span
+            className="relative h-28 w-52 transition-transform duration-300 ease-out motion-reduce:transition-none"
+            style={{ transform: `scale(${scale})` }}
+          >
+            <span className="absolute inset-y-2 start-0 w-28 rounded-2xl bg-primary shadow-lg" />
+            <span className="absolute end-0 bottom-0 size-20 rounded-full bg-sky-500 shadow-lg" />
+            <span className="absolute end-14 top-0 size-12 rotate-12 rounded-lg bg-amber-400 shadow-lg" />
+          </span>
+        </span>
+        <span className="absolute inset-x-0 bottom-0 flex h-9 items-center justify-between gap-4 border-t bg-card px-4 text-muted-foreground text-xs">
+          <span>Right-click or long-press the canvas</span>
+          <span className="tabular-nums">
+            {snapToGrid ? "Snapping, " : ""}
+            {zoom}%
+          </span>
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">

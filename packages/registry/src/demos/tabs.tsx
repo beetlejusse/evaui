@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   Analytics01Icon,
   CreditCardIcon,
@@ -17,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function TabsDemo() {
@@ -68,7 +70,7 @@ function TabsDemo() {
 
 function TabsLineDemo() {
   return (
-    <Tabs defaultValue="overview" className="w-full max-w-lg">
+    <Tabs defaultValue="overview" className={cn(panel, "max-w-xl px-5 pt-3 pb-4")}>
       <TabsList variant="line" aria-label="Project">
         <TabsTrigger value="overview">
           <HugeiconsIcon icon={Home01Icon} strokeWidth={2} aria-hidden="true" />
@@ -135,7 +137,7 @@ const settings = [
 
 function TabsVerticalDemo() {
   return (
-    <Tabs defaultValue="profile" orientation="vertical" className="w-full max-w-lg">
+    <Tabs defaultValue="profile" orientation="vertical" className={cn(panel, "max-w-xl p-6")}>
       <TabsList variant="line" aria-label="Settings">
         {settings.map((section) => (
           <TabsTrigger key={section.value} value={section.value}>
@@ -145,7 +147,11 @@ function TabsVerticalDemo() {
         ))}
       </TabsList>
       {settings.map((section) => (
-        <TabsContent key={section.value} value={section.value} className="grid content-start gap-1">
+        <TabsContent
+          key={section.value}
+          value={section.value}
+          className="grid content-start gap-1 ps-2"
+        >
           <h3 className="font-medium text-sm">{section.title}</h3>
           <p className="text-muted-foreground text-sm">{section.body}</p>
         </TabsContent>

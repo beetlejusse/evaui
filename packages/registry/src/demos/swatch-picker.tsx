@@ -5,6 +5,7 @@ import * as React from "react";
 import { PixelFlame } from "@/components/ui/pixel-flame";
 import { SwatchPicker } from "@/components/ui/swatch-picker";
 
+import { SettingRow } from "./scene";
 import type { DemoMap } from "./types";
 
 const swatches = [
@@ -34,7 +35,9 @@ function SwatchPickerDemo() {
 
 function SwatchPickerDisabledDemo() {
   return (
-    <SwatchPicker aria-label="Accent, locked" swatches={swatches} defaultValue="rose" disabled />
+    <SettingRow title="Accent color" detail="Set by the owner">
+      <SwatchPicker aria-label="Accent, locked" swatches={swatches} defaultValue="rose" disabled />
+    </SettingRow>
   );
 }
 

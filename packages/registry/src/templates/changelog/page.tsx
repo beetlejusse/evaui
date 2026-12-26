@@ -2,6 +2,7 @@ import { ArrowLeft02Icon, RssIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { ChangelogFeed } from "@/components/changelog/changelog-feed";
+import { AppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 
 export default function ChangelogPage() {
@@ -18,7 +19,7 @@ export default function ChangelogPage() {
             aria-hidden="true"
             className="size-4 rtl:rotate-180"
           />
-          Tideline
+          <AppName fallback="Your app" />
         </a>
         <Button asChild variant="outline" size="sm">
           <a href="/changelog.xml">
@@ -34,8 +35,8 @@ export default function ChangelogPage() {
             Changelog
           </h1>
           <p className="mt-6 max-w-lg text-pretty text-lg text-muted-foreground leading-relaxed">
-            What changed in Tideline, about every three weeks. We write it the way we write briefs:
-            the part you need first.
+            What changed in <AppName fallback="your app" />, about every three weeks. We write it
+            the way we write briefs: the part you need first.
           </p>
         </div>
         <ChangelogFeed />

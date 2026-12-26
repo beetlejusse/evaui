@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp01Icon } from "@hugeicons/core-free-icons";
+import { ArrowUp01Icon, LaptopIcon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -29,10 +29,25 @@ function BorderBeamDemo() {
   );
 }
 
+const devices = [
+  { name: "Studio laptop", left: "312 files left", icon: LaptopIcon },
+  { name: "Phone", left: "48 photos left", icon: SmartPhone01Icon },
+];
+
 function BorderBeamPairDemo() {
   return (
-    <div className="relative grid h-44 w-full max-w-md place-items-center rounded-lg border bg-card">
-      <p className="font-medium text-sm">Two lights, half a lap apart</p>
+    <div className="relative w-full max-w-md rounded-lg border bg-card p-6 pb-3">
+      <p className="font-semibold text-lg tracking-tight">Syncing two devices</p>
+      <p className="mt-1 text-muted-foreground text-sm">A light for each, half a lap apart.</p>
+      <ul className="mt-4 divide-y text-sm">
+        {devices.map(({ name, left, icon }) => (
+          <li key={name} className="flex items-center gap-3 py-3">
+            <HugeiconsIcon icon={icon} strokeWidth={1.8} aria-hidden="true" className="size-5" />
+            {name}
+            <span className="ms-auto text-muted-foreground tabular-nums">{left}</span>
+          </li>
+        ))}
+      </ul>
       <BorderBeam beams={2} duration={10} length={200} thickness={1.5} />
     </div>
   );

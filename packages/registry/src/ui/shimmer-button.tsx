@@ -1,7 +1,7 @@
 "use client";
 
 import { Slot, Slottable } from "@radix-ui/react-slot";
-import { type HTMLMotionProps, motion, useReducedMotion } from "motion/react";
+import { type HTMLMotionProps, motion } from "motion/react";
 import * as React from "react";
 
 import { type ButtonProps, buttonVariants } from "@/components/ui/button";
@@ -26,6 +26,23 @@ export interface ShimmerButtonProps
 
 /** Seconds the shimmer rests off the trailing edge before sweeping again. */
 const SHIMMER_REST = 0.4;
+
+/**
+ * The server cannot know the preference, so hydration starts from `false` and
+ * the real value follows at once. Reading it straight away (as Motion's own
+ * hook does) would render different markup than the server sent.
+ */
+function usePrefersReducedMotion() {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
+}
 
 /**
  * A button with a continuously sweeping shimmer, animated with Motion.
@@ -66,7 +83,7 @@ const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
     const cycle = shimmerDuration + SHIMMER_REST;
     // A native transform track bypasses MotionConfig's reducedMotion (which
     // only covers x, y, scale and friends), so the loop is gated here.
-    const reduceMotion = useReducedMotion();
+    const reduceMotion = usePrefersReducedMotion();
     const sweeping = !paused && !reduceMotion;
 
     // `isolate` makes the button a stacking context, so the sweep can sit at a

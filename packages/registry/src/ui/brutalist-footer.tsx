@@ -4,6 +4,7 @@ import { ArrowRight01Icon, ArrowUp01Icon, ArrowUpRight01Icon } from "@hugeicons/
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { Marquee } from "@/components/ui/marquee";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export type BrutalistFooterNewsletter = {
 };
 
 export interface BrutalistFooterProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
-  /** The brand name, set large in the first cell. */
+  /** The brand, set large in the first cell. Defaults to your app's icon and name. */
   brand?: React.ReactNode;
   /** A sentence under the brand name. */
   tagline?: React.ReactNode;
@@ -105,7 +106,8 @@ const focusRing =
 
 /**
  * A neo-brutalist page footer: thick rules, flat blocks of color, and hard
- * shadows with no blur.
+ * shadows with no blur. The logo and the name in it come from the app it is
+ * installed in.
  *
  * A ticker runs across the top. Below it the brand name, an optional
  * newsletter field and social links sit beside link columns, each in its own
@@ -122,7 +124,7 @@ const BrutalistFooter = React.forwardRef<HTMLElement, BrutalistFooterProps>(
     {
       className,
       style,
-      brand = "Acme",
+      brand,
       tagline,
       columns = defaultBrutalistFooterColumns,
       socials,
@@ -202,7 +204,14 @@ const BrutalistFooter = React.forwardRef<HTMLElement, BrutalistFooterProps>(
               className="font-black @2xl:text-7xl text-5xl uppercase leading-[0.85] tracking-tighter"
               style={{ textShadow: "0.05em 0.05em 0 var(--brutal-accent)" }}
             >
-              {brand}
+              {brand ?? (
+                <span className="flex flex-wrap items-center gap-[0.22em]">
+                  <span className="grid place-items-center border-(--brutal-line) border-2 bg-(--brutal-accent) p-[0.1em] shadow-[4px_4px_0_0_var(--brutal-line)]">
+                    <AppLogo className="size-[0.8em]" />
+                  </span>
+                  <AppName fallback="Your app" className="min-w-0 [overflow-wrap:anywhere]" />
+                </span>
+              )}
             </div>
             {tagline ? (
               <p className="mt-5 max-w-sm text-pretty font-medium text-base">{tagline}</p>

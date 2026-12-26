@@ -1,22 +1,68 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import { people } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function TextareaDemo() {
+  const [draft, setDraft] = React.useState("");
+  const [replies, setReplies] = React.useState<string[]>([]);
+
   return (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="textarea-demo-message">Message</Label>
-      <Textarea
-        id="textarea-demo-message"
-        name="message"
-        placeholder="Tell us what you are building…"
-      />
+    <div className={cn(panel, "max-w-lg p-5")}>
+      <ul className="grid gap-5">
+        {[
+          {
+            person: people.daniel,
+            text: "Can we ship the shorter version? I read it on the train and never had to scroll.",
+          },
+          ...replies.slice(-1).map((text) => ({ person: people.maya, text })),
+        ].map(({ person, text }) => (
+          <li key={person.name} className="flex gap-3 text-sm">
+            <img
+              src={person.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-full bg-muted object-cover"
+            />
+            <div className="min-w-0">
+              <p className="font-medium">{person.name}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground leading-relaxed">
+                {text}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="mt-5 grid gap-3 border-t pt-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!draft.trim()) return;
+          setReplies((all) => [...all, draft.trim()]);
+          setDraft("");
+        }}
+      >
+        <Label htmlFor="textarea-demo-message">Reply to Daniel</Label>
+        <Textarea
+          id="textarea-demo-message"
+          name="message"
+          placeholder="It grows as you write…"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <Button type="submit" size="sm" className="justify-self-end" disabled={!draft.trim()}>
+          Reply
+        </Button>
+      </form>
     </div>
   );
 }
@@ -26,7 +72,7 @@ function TextareaMaxHeightDemo() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-2"
+      className={cn(panel, "grid gap-2 max-w-md p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         setComment("");
@@ -60,7 +106,7 @@ function TextareaCounterDemo() {
   const remaining = BIO_LIMIT - bio.length;
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className={cn(panel, "grid gap-2 max-w-md p-6")}>
       <Label htmlFor="textarea-demo-bio">Bio</Label>
       <Textarea
         id="textarea-demo-bio"
@@ -82,7 +128,7 @@ function TextareaCounterDemo() {
 
 function TextareaStatesDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className={cn(panel, "grid gap-4 max-w-md p-6")}>
       <Textarea placeholder="Disabled" disabled aria-label="Disabled textarea" />
       <Textarea
         defaultValue="Read only: this release note has been published."

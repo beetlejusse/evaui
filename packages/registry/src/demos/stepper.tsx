@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -17,18 +18,51 @@ import {
   StepperTrigger,
 } from "@/components/ui/stepper";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const checkout = [
-  { step: 1, title: "Cart", body: "Two items in your cart: a mechanical keyboard and a desk mat." },
-  { step: 2, title: "Shipping", body: "Standard delivery to London, arriving in 3 to 5 days." },
-  { step: 3, title: "Payment", body: "Pay by card, or with the wallet saved on this device." },
-  { step: 4, title: "Review", body: "Check the order, then place it. You can still go back." },
+  {
+    step: 1,
+    title: "Cart",
+    body: "Two things, both in stock.",
+    lines: [
+      ["Mechanical keyboard", "£129"],
+      ["Desk mat", "£24"],
+    ],
+  },
+  {
+    step: 2,
+    title: "Shipping",
+    body: "Sending to 12 St James’s Square, London.",
+    lines: [
+      ["Standard, 3 to 5 days", "Free"],
+      ["Next day before noon", "£9"],
+    ],
+  },
+  {
+    step: 3,
+    title: "Payment",
+    body: "Nothing is charged until you place the order.",
+    lines: [
+      ["Card ending 4242", "Expires 08/29"],
+      ["Gift balance", "£15"],
+    ],
+  },
+  {
+    step: 4,
+    title: "Review",
+    body: "One last look. You can still go back.",
+    lines: [
+      ["Two items", "£153"],
+      ["Total with shipping", "£153"],
+    ],
+  },
 ];
 
 function StepperDemo() {
   return (
-    <Stepper defaultValue={2} className="@container max-w-xl">
+    <Stepper defaultValue={2} className={cn(panel, "@container max-w-2xl p-6")}>
       <StepperList aria-label="Checkout">
         {checkout.map(({ step, title }) => (
           <StepperItem key={step} step={step}>
@@ -40,14 +74,18 @@ function StepperDemo() {
           </StepperItem>
         ))}
       </StepperList>
-      {checkout.map(({ step, title, body }) => (
-        <StepperContent
-          key={step}
-          step={step}
-          className="rounded-lg border border-dashed p-6 text-center"
-        >
-          <p className="font-medium text-sm">{title}</p>
+      {checkout.map(({ step, title, body, lines }) => (
+        <StepperContent key={step} step={step} className="mt-6 border-t pt-6">
+          <p className="font-semibold text-lg tracking-tight">{title}</p>
           <p className="mt-1 text-muted-foreground text-sm">{body}</p>
+          <dl className="mt-5 grid gap-px overflow-hidden rounded-xl border bg-border text-sm">
+            {lines.map(([term, value]) => (
+              <div key={term} className="flex justify-between gap-4 bg-card px-4 py-3">
+                <dt>{term}</dt>
+                <dd className="text-muted-foreground tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </StepperContent>
       ))}
     </Stepper>
@@ -67,7 +105,7 @@ const onboarding = [
 
 function StepperVerticalDemo() {
   return (
-    <Stepper defaultValue={2} orientation="vertical" className="max-w-sm">
+    <Stepper defaultValue={2} orientation="vertical" className={cn(panel, "max-w-md p-6")}>
       <StepperList aria-label="Onboarding">
         {onboarding.map(({ step, title, description }) => (
           <StepperItem key={step} step={step}>

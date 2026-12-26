@@ -21,6 +21,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "alert-dialog": () => import("./alert-dialog"),
   "animated-list": () => import("./animated-list"),
   "animated-number": () => import("./animated-number"),
+  "app-logo": () => import("./app-logo"),
   "area-chart": () => import("./area-chart"),
   "ascii-aurora": () => import("./ascii-aurora"),
   "aspect-ratio": () => import("./aspect-ratio"),

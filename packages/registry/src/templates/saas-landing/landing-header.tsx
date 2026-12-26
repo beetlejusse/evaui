@@ -4,6 +4,7 @@ import { Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -34,15 +35,8 @@ export function LandingHeader() {
           href="#top"
           className="flex items-center gap-2 rounded-sm font-semibold text-lg tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="size-6 text-primary">
-            <path
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              d="M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0"
-            />
-          </svg>
-          Tideline
+          <AppLogo className="size-7" />
+          <AppName fallback="Your app" />
         </a>
 
         <nav aria-label="Main" className="hidden md:block">

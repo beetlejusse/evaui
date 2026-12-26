@@ -1,9 +1,10 @@
 "use client";
 
-import { PlayIcon, SparklesIcon, StopIcon } from "@hugeicons/core-free-icons";
+import { PlayIcon, StopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import {
   ChatContainer,
@@ -83,8 +84,8 @@ function Conversation({ turns, streaming }: { turns: Turn[]; streaming: boolean 
           <ChatMessageContent>{turn.question}</ChatMessageContent>
         </ChatMessage>
         <ChatMessage from="assistant" streaming={streaming && index === turns.length - 1}>
-          <ChatMessageAvatar className="border-primary/25 bg-primary/10 text-primary">
-            <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
+          <ChatMessageAvatar className="overflow-hidden border-0">
+            <AppLogo variant="tile" className="size-full rounded-[inherit]" />
           </ChatMessageAvatar>
           <ChatMessageContent>
             {paragraphs
@@ -212,7 +213,7 @@ function ChatContainerComposerDemo() {
         onStop={stop}
         className="m-3 w-auto"
       >
-        <PromptInputTextarea placeholder="Reply to Eva…" maxRows={4} />
+        <PromptInputTextarea placeholder="Write a reply…" maxRows={4} />
         <PromptInputActions>
           <PromptInputSubmit />
         </PromptInputActions>

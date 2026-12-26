@@ -4,9 +4,9 @@ import { GithubIcon, Linkedin01Icon, NewTwitterIcon } from "@hugeicons/core-free
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { AsciiAurora } from "@/components/ui/ascii-aurora";
 import { MotionToggle } from "@/components/ui/motion-toggle";
-import { PixelFlame } from "@/components/ui/pixel-flame";
 
 const links = [
   "Leaderboard",
@@ -37,9 +37,9 @@ export default function FooterAscii() {
       <div className="mx-auto max-w-6xl px-6 pt-14 pb-56">
         <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div>
-            <div className="flex items-end gap-3">
-              <PixelFlame paused={paused} className="w-8" />
-              <span className="font-medium text-2xl leading-none tracking-tight">Cinder</span>
+            <div className="flex items-center gap-3">
+              <AppLogo className="size-10" />
+              <AppName fallback="Your app" className="font-medium text-2xl tracking-tight" />
             </div>
             <p className="mt-4 max-w-xs text-pretty text-muted-foreground text-sm">
               Only daily totals leave your machine. Never prompts, never code.

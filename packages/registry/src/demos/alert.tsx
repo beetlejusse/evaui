@@ -1,5 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import {
   Alert02Icon,
   CancelCircleIcon,
@@ -14,17 +18,40 @@ import * as React from "react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function AlertDemo() {
   return (
-    <Alert role="status" className="max-w-md">
-      <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} aria-hidden="true" />
-      <AlertTitle>Your trial ends in 3 days</AlertTitle>
-      <AlertDescription>
-        Add a payment method before March 14 to keep your projects online.
-      </AlertDescription>
-    </Alert>
+    <div className={cn(panel, "max-w-lg p-5")}>
+      <Alert role="status">
+        <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} aria-hidden="true" />
+        <AlertTitle>Your trial ends in 3 days</AlertTitle>
+        <AlertDescription>
+          Add a payment method before March 14 to keep your projects online.
+        </AlertDescription>
+      </Alert>
+      <div className="mt-5 grid gap-5 px-1">
+        {[
+          { label: "Projects", used: 4, of: 5, text: "4 of 5" },
+          { label: "Storage", used: 6.2, of: 10, text: "6.2 of 10 GB" },
+        ].map(({ label, used, of, text }) => (
+          <div key={label} className="grid gap-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <span className="font-medium">{label}</span>
+              <span className="text-muted-foreground tabular-nums">{text}</span>
+            </div>
+            <Progress value={used} max={of} aria-label={label} className="h-1.5" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 flex justify-end gap-2 border-t pt-4">
+        <Button variant="ghost" size="sm">
+          Compare plans
+        </Button>
+        <Button size="sm">Add payment method</Button>
+      </div>
+    </div>
   );
 }
 
@@ -97,36 +124,41 @@ function AlertLiveDemo() {
   const saveRef = React.useRef<HTMLButtonElement>(null);
 
   return (
-    <div className="grid w-full max-w-md justify-items-start gap-4">
-      <Button ref={saveRef} onClick={() => setFailed(true)}>
-        Save changes
-      </Button>
-      {failed ? (
-        <Alert variant="destructive">
-          <HugeiconsIcon icon={CancelCircleIcon} strokeWidth={2} aria-hidden="true" />
-          <AlertTitle>Your changes were not saved</AlertTitle>
-          <AlertDescription>
-            The connection dropped. Check your network and try again.
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setFailed(false);
-                // The button is about to unmount: send focus back to what opened the alert.
-                saveRef.current?.focus();
-              }}
-            >
-              Dismiss
-            </Button>
-          </AlertAction>
-        </Alert>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          Saving fails on purpose, to show an alert that is announced as it appears.
-        </p>
-      )}
+    <div className={cn(panel, "max-w-md")}>
+      <div className="grid gap-5 p-5">
+        {failed ? (
+          <Alert variant="destructive">
+            <HugeiconsIcon icon={CancelCircleIcon} strokeWidth={2} aria-hidden="true" />
+            <AlertTitle>Your changes were not saved</AlertTitle>
+            <AlertDescription>
+              The connection dropped. Check your network and try again.
+            </AlertDescription>
+            <AlertAction>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setFailed(false);
+                  // The button is about to unmount: send focus back to what opened the alert.
+                  saveRef.current?.focus();
+                }}
+              >
+                Dismiss
+              </Button>
+            </AlertAction>
+          </Alert>
+        ) : null}
+        <div className="grid gap-2">
+          <Label htmlFor="alert-demo-studio">Studio name</Label>
+          <Input id="alert-demo-studio" defaultValue="Harbor Studio" autoComplete="off" />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-4 border-t px-5 py-3.5">
+        <p className="text-pretty text-muted-foreground text-xs">Here, saving fails on purpose.</p>
+        <Button ref={saveRef} size="sm" onClick={() => setFailed(true)}>
+          Save changes
+        </Button>
+      </div>
     </div>
   );
 }

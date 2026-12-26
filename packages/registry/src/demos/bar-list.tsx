@@ -1,17 +1,21 @@
 "use client";
 
-import { CloudIcon, CodeIcon, CommandIcon, CubeIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { cn } from "@/lib/utils";
 
 import { BarList } from "@/components/ui/bar-list";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
+/** A dot in the color people know the language by. */
+const dot = (color: string) => (
+  <span className="block size-2.5 rounded-full" style={{ backgroundColor: color }} />
+);
 const languages = [
-  { label: "TypeScript", value: 734, icon: <HugeiconsIcon icon={CodeIcon} /> },
-  { label: "Python", value: 91, icon: <HugeiconsIcon icon={CommandIcon} /> },
-  { label: "Markdown", value: 73, icon: <HugeiconsIcon icon={CubeIcon} /> },
-  { label: "SQL", value: 40, icon: <HugeiconsIcon icon={CloudIcon} /> },
+  { label: "TypeScript", value: 734, icon: dot("#3178c6") },
+  { label: "Python", value: 91, icon: dot("#f2b632") },
+  { label: "Markdown", value: 73, icon: dot("#8b8f98") },
+  { label: "SQL", value: 40, icon: dot("#e2653a") },
 ];
 
 const tools = [
@@ -32,7 +36,15 @@ const mix = [
 ];
 
 function BarListDemo() {
-  return <BarList items={languages} scale="total" className="max-w-sm" />;
+  return (
+    <div className={cn(panel, "max-w-md p-5")}>
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <p className="font-semibold">Languages</p>
+        <p className="text-muted-foreground text-sm tabular-nums">938 files</p>
+      </div>
+      <BarList items={languages} scale="total" />
+    </div>
+  );
 }
 
 function BarListFillDemo() {
@@ -42,7 +54,7 @@ function BarListFillDemo() {
       items={tools}
       limit={4}
       formatValue={(value) => value.toLocaleString("en-US")}
-      className="max-w-sm"
+      className={cn(panel, "max-w-md p-5")}
     />
   );
 }
@@ -54,7 +66,7 @@ function BarListDitherDemo() {
       items={mix}
       color="var(--chart-2)"
       formatValue={(value) => `${value}M`}
-      className="max-w-sm"
+      className={cn(panel, "max-w-md p-5")}
     />
   );
 }

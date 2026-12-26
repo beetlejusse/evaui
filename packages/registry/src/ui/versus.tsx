@@ -40,14 +40,21 @@ const Versus = React.forwardRef<HTMLDivElement, VersusProps>(
     const wins = (side: "a" | "b") => metrics.filter((metric) => winner(metric) === side).length;
 
     const person = (side: VersusSide, score: number, end: boolean) => (
-      <th scope="col" className="w-[42%] pb-5 font-normal">
-        <span className={cn("flex items-center gap-3", end && "flex-row-reverse")}>
+      <th scope="col" className="w-[37%] pb-5 font-normal @sm:w-[42%]">
+        <span
+          className={cn(
+            "flex gap-x-3 gap-y-2 @max-sm:flex-col @sm:items-center",
+            end && "@max-sm:items-end @sm:flex-row-reverse"
+          )}
+        >
           {side.avatar ? (
             <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-muted [&>*]:size-full [&>*]:rounded-none [&>img]:object-cover">
               {side.avatar}
             </span>
           ) : null}
-          <span className={cn("min-w-0 flex-1", end ? "text-end" : "text-start")}>
+          <span
+            className={cn("min-w-0 @max-sm:w-full @sm:flex-1", end ? "text-end" : "text-start")}
+          >
             <span className="block truncate font-medium">{side.name}</span>
             <span className="block text-muted-foreground text-xs">
               {side.detail ?? `${score} of ${metrics.length} ahead`}
@@ -64,7 +71,9 @@ const Versus = React.forwardRef<HTMLDivElement, VersusProps>(
       const text = (metric.format ?? plain.format)(value);
       return (
         <td className="py-2.5 align-middle">
-          <span className={cn("flex items-center gap-3", side === "a" && "flex-row-reverse")}>
+          <span
+            className={cn("flex items-center gap-2 @sm:gap-3", side === "a" && "flex-row-reverse")}
+          >
             <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
               <span
                 className={cn(
@@ -77,7 +86,7 @@ const Versus = React.forwardRef<HTMLDivElement, VersusProps>(
             </span>
             <span
               className={cn(
-                "min-w-14 tabular-nums",
+                "min-w-10 tabular-nums @sm:min-w-14",
                 side === "a" ? "text-start" : "text-end",
                 best ? "font-semibold text-foreground" : "text-muted-foreground"
               )}
@@ -91,7 +100,12 @@ const Versus = React.forwardRef<HTMLDivElement, VersusProps>(
     };
 
     return (
-      <div ref={ref} data-slot="versus" className={cn("w-full text-sm", className)} {...props}>
+      <div
+        ref={ref}
+        data-slot="versus"
+        className={cn("@container w-full text-sm", className)}
+        {...props}
+      >
         <table className="w-full table-fixed border-collapse">
           <caption className="sr-only">
             {a.name} compared with {b.name}

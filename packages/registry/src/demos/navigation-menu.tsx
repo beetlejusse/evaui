@@ -1,5 +1,8 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   BookOpen01Icon,
   Layers01Icon,
@@ -9,6 +12,7 @@ import {
   SourceCodeIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import {} from "react";
 
 import {
   NavigationMenu,
@@ -21,6 +25,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const products = [
@@ -69,7 +74,7 @@ type MenuEntry = (typeof products)[number];
 
 function MenuEntries({ entries }: { entries: MenuEntry[] }) {
   return (
-    <ul className="grid w-64 gap-1 @lg:w-80">
+    <ul className="grid w-52 gap-1 @md:w-64 @lg:w-80">
       {entries.map((entry) => (
         <li key={entry.href}>
           <NavigationMenuLink asChild>
@@ -94,9 +99,44 @@ function MenuEntries({ entries }: { entries: MenuEntry[] }) {
   );
 }
 
+/** A page for the menus to belong to. */
+function Site({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn(panel, "max-w-3xl")}>
+      <div className="flex items-center gap-4 border-b px-4 py-2.5">
+        <a href="#home" className="flex items-center gap-2 rounded-md font-semibold text-sm">
+          <AppLogo className="size-6" />
+          <AppName fallback="Your app" className="max-sm:sr-only" />
+        </a>
+        <div className="relative z-10 flex flex-1 justify-center">{children}</div>
+        <Button size="sm" className="max-sm:hidden">
+          Sign up
+        </Button>
+      </div>
+      <div className="grid justify-items-center px-6 py-16 text-center">
+        <p className="max-w-md text-balance font-semibold text-3xl tracking-tight sm:text-4xl">
+          {title}
+        </p>
+        <p className="mt-3 max-w-sm text-pretty text-muted-foreground text-sm">{detail}</p>
+      </div>
+    </div>
+  );
+}
+
 function NavigationMenuDemo() {
   return (
-    <div className="flex min-h-72 w-full items-start justify-center">
+    <Site
+      title="The parts you need, already finished"
+      detail="Open Products or Resources to see where everything lives."
+    >
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
@@ -111,20 +151,23 @@ function NavigationMenuDemo() {
               <MenuEntries entries={resources} />
             </NavigationMenuContent>
           </NavigationMenuItem>
-          <NavigationMenuItem>
+          <NavigationMenuItem className="@max-md:hidden">
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
               <a href="#pricing">Pricing</a>
             </NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
-    </div>
+    </Site>
   );
 }
 
 function NavigationMenuNoViewportDemo() {
   return (
-    <div className="flex min-h-64 w-full items-start justify-center">
+    <Site
+      title="Read a little, build a lot"
+      detail="Each list opens under its own trigger, and only takes the space it needs."
+    >
       <NavigationMenu viewport={false} aria-label="Documentation">
         <NavigationMenuList>
           <NavigationMenuItem>
@@ -173,13 +216,16 @@ function NavigationMenuNoViewportDemo() {
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
-    </div>
+    </Site>
   );
 }
 
 function NavigationMenuIndicatorDemo() {
   return (
-    <div className="flex min-h-72 w-full items-start justify-center">
+    <Site
+      title="One library, every screen"
+      detail="The arrow travels to whichever menu is open. Overview is the page you are on."
+    >
       <NavigationMenu aria-label="Site">
         <NavigationMenuList>
           <NavigationMenuItem>
@@ -193,7 +239,7 @@ function NavigationMenuIndicatorDemo() {
               <MenuEntries entries={products} />
             </NavigationMenuContent>
           </NavigationMenuItem>
-          <NavigationMenuItem>
+          <NavigationMenuItem className="@max-md:hidden">
             <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
             <NavigationMenuContent>
               <MenuEntries entries={resources} />
@@ -202,7 +248,7 @@ function NavigationMenuIndicatorDemo() {
           <NavigationMenuIndicator />
         </NavigationMenuList>
       </NavigationMenu>
-    </div>
+    </Site>
   );
 }
 

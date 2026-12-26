@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./registry": "./src/registry.ts",
     "./demos": "./src/demos/index.ts",
+    "./demos/photos": "./src/demos/photos.ts",
+    "./demos/scene": "./src/demos/scene.tsx",
     "./blocks": "./src/blocks/index.ts",
     "./templates": "./src/templates/index.ts",
     "./styles.css": "./src/styles.gen.css",

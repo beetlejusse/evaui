@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   AiBrain01Icon,
   CloudIcon,
@@ -14,6 +15,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { TilePack, TilePackItem } from "@/components/ui/tile-pack";
 
+import { AppIcon, appLabel } from "./app-icons";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const tools = [
@@ -27,15 +30,38 @@ const tools = [
   { name: "Syntax", icon: SourceCodeIcon, share: "0.1%" },
 ];
 
+const apps = [
+  "mail",
+  "calendar",
+  "chat",
+  "notes",
+  "database",
+  "payments",
+  "storage",
+  "analytics",
+  "code",
+  "customers",
+] as const;
+
 function TilePackDemo() {
   return (
-    <TilePack aria-label="Supported tools" className="max-w-2xl">
-      {tools.map((tool) => (
-        <TilePackItem key={tool.name} label={tool.name}>
-          <HugeiconsIcon icon={tool.icon} aria-hidden="true" />
-        </TilePackItem>
-      ))}
-    </TilePack>
+    <div className="grid justify-items-center gap-8 text-center">
+      <TilePack aria-label="Supported apps" className="max-w-[23rem]">
+        {apps.map((name) => (
+          <TilePackItem
+            key={name}
+            label={appLabel(name)}
+            className="[&>span]:overflow-hidden [&>span]:border-0 [&_svg]:size-full!"
+          >
+            <AppIcon name={name} className="size-full rounded-[inherit] shadow-none" />
+          </TilePackItem>
+        ))}
+      </TilePack>
+      <div>
+        <p className="font-semibold text-2xl tracking-tight">Ten apps on day one</p>
+        <p className="mt-1.5 text-muted-foreground text-sm">Hover a tile and it straightens up.</p>
+      </div>
+    </div>
   );
 }
 
@@ -58,15 +84,21 @@ function TilePackCaptionsDemo() {
 
 function TilePackLinksDemo() {
   return (
-    <TilePack aria-label="Guides">
-      {tools.slice(0, 4).map((tool) => (
-        <TilePackItem key={tool.name} label={tool.name} asChild>
-          <a href="#tile-pack">
-            <HugeiconsIcon icon={tool.icon} aria-hidden="true" />
-          </a>
-        </TilePackItem>
-      ))}
-    </TilePack>
+    <div className={cn(panel, "grid max-w-lg justify-items-center gap-6 px-6 py-8 text-center")}>
+      <div>
+        <p className="font-semibold text-xl tracking-tight">Start with a guide</p>
+        <p className="mt-1 text-muted-foreground text-sm">Four short reads, one for each tool.</p>
+      </div>
+      <TilePack aria-label="Guides" className="gap-x-5">
+        {tools.slice(0, 4).map((tool) => (
+          <TilePackItem key={tool.name} label={tool.name} asChild>
+            <a href="#tile-pack">
+              <HugeiconsIcon icon={tool.icon} aria-hidden="true" />
+            </a>
+          </TilePackItem>
+        ))}
+      </TilePack>
+    </div>
   );
 }
 

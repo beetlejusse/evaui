@@ -27,8 +27,7 @@ const legalLinks = [
 function WordmarkFooterDemo() {
   return (
     <WordmarkFooter
-      wordmark="Fathom"
-      tagline="Depth charts for product teams. See what your users reach, and what they never find."
+      tagline="Everything we make, copied into your app and yours to change."
       socials={socials}
       legalLinks={legalLinks}
       status={{ label: "All systems operational", href: "#status" }}
@@ -39,33 +38,36 @@ function WordmarkFooterDemo() {
 
 function WordmarkFooterGlassDemo() {
   return (
-    <WordmarkFooter
-      variant="glass"
-      wordmark="Halo"
-      color="oklch(0.72 0.19 300)"
-      tagline="A calmer inbox, sorted before you open it."
-      action={<Button size="sm">Get early access</Button>}
-      socials={socials.slice(0, 3)}
-      legalLinks={legalLinks}
-      status={{ label: "Degraded performance", tone: "degraded" }}
-      wordmarkClassName="font-display"
-    />
+    <div className="w-full overflow-hidden rounded-xl border">
+      <WordmarkFooter
+        variant="glass"
+        color="oklch(0.72 0.19 300)"
+        tagline="Be the first to try what comes next."
+        action={<Button size="sm">Get early access</Button>}
+        socials={socials.slice(0, 3)}
+        legalLinks={legalLinks}
+        status={{ label: "Degraded performance", tone: "degraded" }}
+        wordmarkClassName="font-display"
+      />
+    </div>
   );
 }
 
 function WordmarkFooterMinimalDemo() {
   return (
-    <WordmarkFooter
-      wordmark="studio north"
-      columns={[]}
-      legal="© 2026 Studio North. Made in Tromsø."
-      legalLinks={[
-        { label: "Instagram", href: "https://instagram.com", external: true },
-        { label: "hello@studionorth.no", href: "mailto:hello@studionorth.no" },
-      ]}
-      color="var(--foreground)"
-      wordmarkClassName="font-medium tracking-[-0.06em]"
-    />
+    <div className="w-full overflow-hidden rounded-xl border">
+      <WordmarkFooter
+        wordmark="studio north"
+        columns={[]}
+        legal="© 2026 Studio North. Made in Tromsø."
+        legalLinks={[
+          { label: "Instagram", href: "https://instagram.com", external: true },
+          { label: "hello@studionorth.no", href: "mailto:hello@studionorth.no" },
+        ]}
+        color="var(--foreground)"
+        wordmarkClassName="font-medium tracking-[-0.06em]"
+      />
+    </div>
   );
 }
 

@@ -152,6 +152,21 @@ function ScrollProgressRingDemo() {
   );
 }
 
+const guide = [
+  {
+    title: "Start with nothing moving",
+    text: "Finish the page while it is still. If nobody can say what is missing, nothing is. Motion earns its place the way a sentence does.",
+  },
+  {
+    title: "Move one thing",
+    text: "Pick the change people miss: the row that left, the total that went up. Give that one a quarter of a second, and leave the rest alone.",
+  },
+  {
+    title: "Let people stop it",
+    text: "Movement makes some people ill. Follow the setting on their device, and put a pause button on anything that repeats.",
+  },
+];
+
 function ScrollProgressPageDemo() {
   const page = React.useRef<HTMLDivElement>(null);
   useHeadStart(page, 90);
@@ -176,21 +191,17 @@ function ScrollProgressPageDemo() {
         />
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard */}
         <section ref={page} tabIndex={0} aria-label="Example page" className={`h-64 ${scroller}`}>
-          <div className="mx-auto max-w-md space-y-8 px-6 py-10">
-            {["Start with nothing moving", "Move one thing", "Let people stop it"].map(
-              (title, i) => (
-                <div key={title}>
-                  <p className="font-mono text-muted-foreground text-xs">Step {i + 1}</p>
-                  <p className="mt-1 font-display font-semibold text-xl tracking-tight">{title}</p>
-                  <div aria-hidden="true" className="mt-4 space-y-2">
-                    <div className="h-2 rounded-full bg-muted" />
-                    <div className="h-2 w-11/12 rounded-full bg-muted" />
-                    <div className="h-2 w-2/3 rounded-full bg-muted" />
-                  </div>
-                </div>
-              )
-            )}
-          </div>
+          <ol className="mx-auto max-w-md space-y-10 px-6 py-10">
+            {guide.map(({ title, text }, index) => (
+              <li key={title}>
+                <p className="text-muted-foreground text-sm">Step {index + 1}</p>
+                <p className="mt-1 font-display font-semibold text-xl tracking-tight">{title}</p>
+                <p className="mt-2 text-pretty text-muted-foreground text-sm leading-relaxed">
+                  {text}
+                </p>
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
     </div>

@@ -2,13 +2,15 @@
 
 import { PixelAvatar } from "@/components/ui/pixel-avatar";
 import { Versus } from "@/components/ui/versus";
+import { cn } from "@/lib/utils";
+import { panel } from "./scene";
 
 import type { DemoMap } from "./types";
 
 function VersusDemo() {
   return (
     <Versus
-      className="max-w-2xl"
+      className={cn(panel, "max-w-2xl p-6")}
       a={{ name: "Mira Halvorsen", avatar: <PixelAvatar seed="mira" /> }}
       b={{ name: "Tobias Renn", avatar: <PixelAvatar seed="tobias" /> }}
       metrics={[
@@ -24,7 +26,7 @@ function VersusDemo() {
 function VersusLowerDemo() {
   return (
     <Versus
-      className="max-w-2xl"
+      className={cn(panel, "max-w-2xl p-6")}
       a={{ name: "Before", detail: "November" }}
       b={{ name: "After", detail: "December" }}
       metrics={[

@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  CloudSavingDone01Icon,
+  DragDropVerticalIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+
+import {
   Carousel,
   CarouselContent,
   CarouselDots,
@@ -8,31 +15,50 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { cn } from "@/lib/utils";
 
+import { photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
-const releases = [
-  { version: "0.5", title: "Carousel", summary: "Swipeable slides with dots and arrow keys." },
-  { version: "0.4", title: "Timeline", summary: "Activity feeds and step trackers." },
-  { version: "0.3", title: "Data table", summary: "Sortable columns and row selection." },
-  { version: "0.2", title: "Empty states", summary: "A friendly face for no results." },
-  { version: "0.1", title: "Avatar groups", summary: "Stacks that collapse into a counter." },
+const stays = [
+  { id: scenes.duskLake, title: "Cabin on the water", place: "Lofoten, Norway", price: "€140" },
+  { id: scenes.loneTree, title: "House under the oak", place: "Alentejo, Portugal", price: "€95" },
+  {
+    id: scenes.surfAerial,
+    title: "Room above the surf",
+    place: "Taghazout, Morocco",
+    price: "€70",
+  },
+  { id: scenes.tealPeak, title: "Hut below the ridge", place: "Tyrol, Austria", price: "€120" },
 ];
 
 function CarouselDemo() {
   return (
-    <div className="w-full max-w-sm px-12">
-      <Carousel aria-label="Release highlights">
+    <div className="w-full max-w-xl px-12">
+      <Carousel aria-label="Places to stay">
         <CarouselContent>
-          {releases.map((release) => (
-            <CarouselItem key={release.version}>
-              <div className="flex aspect-4/3 flex-col justify-between rounded-xl border bg-card p-5 text-card-foreground shadow-sm">
-                <span className="font-mono text-muted-foreground text-xs">v{release.version}</span>
-                <div>
-                  <p className="font-semibold text-lg leading-tight">{release.title}</p>
-                  <p className="mt-1 text-muted-foreground text-sm">{release.summary}</p>
-                </div>
-              </div>
+          {stays.map((stay) => (
+            <CarouselItem key={stay.id}>
+              <figure className="relative overflow-hidden rounded-2xl text-white">
+                <img
+                  src={photo(stay.id, 480, 300)}
+                  alt=""
+                  width={480}
+                  height={300}
+                  className="aspect-square w-full @md:aspect-8/5 bg-muted object-cover"
+                />
+                <span className="absolute inset-0 rounded-[inherit] bg-linear-to-t from-black/75 to-transparent to-60% outline-1 outline-white/10 -outline-offset-1" />
+                <figcaption className="absolute inset-x-4 bottom-4 flex justify-between gap-x-4 gap-y-1 @max-md:flex-col @md:inset-x-5 @md:items-end">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-lg">{stay.title}</span>
+                    <span className="block truncate text-sm text-white/80">{stay.place}</span>
+                  </span>
+                  <span className="shrink-0 text-sm">
+                    <span className="font-semibold text-lg tabular-nums">{stay.price}</span> a night
+                  </span>
+                </figcaption>
+              </figure>
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -43,28 +69,31 @@ function CarouselDemo() {
   );
 }
 
-const swatches = [
-  { name: "Primary", className: "bg-primary text-primary-foreground" },
-  { name: "Secondary", className: "bg-secondary text-secondary-foreground" },
-  { name: "Accent", className: "bg-accent text-accent-foreground" },
-  { name: "Muted", className: "bg-muted text-muted-foreground" },
-  { name: "Card", className: "bg-card text-card-foreground" },
-  { name: "Popover", className: "bg-popover text-popover-foreground" },
-  { name: "Destructive", className: "bg-destructive text-destructive-foreground" },
+const albums = [
+  { id: scenes.ink, title: "Soft Machinery", artist: "Ida Sund" },
+  { id: scenes.sunsetWalk, title: "Paper Lanterns", artist: "Low Tide Choir" },
+  { id: scenes.concrete, title: "Load Bearing", artist: "Marlow and Finch" },
+  { id: scenes.marble, title: "Rosewater", artist: "Etta Kove" },
+  { id: scenes.fogForest, title: "Northbound", artist: "The Ferrymen" },
+  { id: scenes.poppies, title: "Second Wind", artist: "Fern & Vale" },
 ];
 
 function CarouselMultipleDemo() {
   return (
     <div className="w-full max-w-lg px-12">
-      <Carousel aria-label="Theme tokens" opts={{ align: "start", slidesToScroll: "auto" }}>
+      <Carousel aria-label="New albums" opts={{ align: "start", slidesToScroll: "auto" }}>
         <CarouselContent className="-ms-3">
-          {swatches.map((swatch) => (
-            <CarouselItem key={swatch.name} className="basis-1/2 ps-3 @lg:basis-1/3">
-              <div
-                className={`flex aspect-square items-end rounded-lg border p-3 font-medium text-sm ${swatch.className}`}
-              >
-                {swatch.name}
-              </div>
+          {albums.map((album) => (
+            <CarouselItem key={album.id} className="basis-1/2 ps-3 text-sm @lg:basis-1/3">
+              <img
+                src={photo(album.id, 180)}
+                alt=""
+                width={180}
+                height={180}
+                className="aspect-square w-full rounded-lg bg-muted object-cover outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
+              />
+              <p className="mt-2 truncate font-medium">{album.title}</p>
+              <p className="truncate text-muted-foreground">{album.artist}</p>
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -103,49 +132,49 @@ function CarouselVerticalDemo() {
   );
 }
 
-const quotes = [
+const tips = [
   {
-    quote: "We replaced three in-house components the week we adopted it.",
-    author: "Ada Lovelace",
-    role: "Staff engineer",
+    icon: Search01Icon,
+    title: "Find anything",
+    text: "Press slash on any page and start typing. Names, notes and dates all count.",
   },
   {
-    quote: "The keyboard support is the first thing our accessibility audit praised.",
-    author: "Grace Hopper",
-    role: "Design systems lead",
+    icon: DragDropVerticalIcon,
+    title: "Put it in order",
+    text: "Drag a row by its handle, or hold Alt and press an arrow key.",
   },
   {
-    quote: "Copying the source in means we can actually read what ships.",
-    author: "Katherine Johnson",
-    role: "Frontend architect",
-  },
-  {
-    quote: "Dark mode worked on day one, without a single override.",
-    author: "Margaret Hamilton",
-    role: "Product engineer",
+    icon: CloudSavingDone01Icon,
+    title: "Close the tab",
+    text: "Everything is saved as you type, so there is no button to look for.",
   },
 ];
 
 function CarouselDotsDemo() {
   return (
-    <div className="w-full max-w-md">
-      <Carousel aria-label="What teams say" opts={{ loop: true }}>
+    <div className="w-full max-w-sm">
+      <Carousel aria-label="Tips for the first day" opts={{ loop: true }}>
         <CarouselContent>
-          {quotes.map((item) => (
-            <CarouselItem key={item.author}>
-              <figure className="flex h-full flex-col justify-between gap-4 rounded-xl border bg-card p-6 text-card-foreground">
-                <blockquote className="text-balance text-base leading-relaxed">
-                  {item.quote}
-                </blockquote>
-                <figcaption className="text-sm">
-                  <span className="font-medium">{item.author}</span>
-                  <span className="text-muted-foreground">, {item.role}</span>
-                </figcaption>
-              </figure>
+          {tips.map((tip) => (
+            <CarouselItem key={tip.title}>
+              <div
+                className={cn(
+                  panel,
+                  "flex h-full flex-col items-center p-8 text-center shadow-none"
+                )}
+              >
+                <span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <HugeiconsIcon icon={tip.icon} className="size-6" aria-hidden="true" />
+                </span>
+                <p className="mt-5 font-semibold text-lg tracking-tight">{tip.title}</p>
+                <p className="mt-1.5 max-w-64 text-balance text-muted-foreground text-sm">
+                  {tip.text}
+                </p>
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselDots className="mt-3" />
+        <CarouselDots className="mt-4" />
       </Carousel>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { MotionToggle } from "@/components/ui/motion-toggle";
 import { Orbit, OrbitItem, OrbitRing } from "@/components/ui/orbit";
 import { cn } from "@/lib/utils";
 
-import { AppIcon, type AppIconName, EvaMark, appLabel } from "./app-icons";
+import { AppIcon, type AppIconName, appLabel } from "./app-icons";
 import { type Person, people } from "./photos";
 import type { DemoMap } from "./types";
 
@@ -72,7 +73,10 @@ function OrbitDemo() {
               <App key={name} name={name} />
             ))}
           </OrbitRing>
-          <EvaMark className="size-16 @lg:size-22" />
+          <AppLogo
+            variant="tile"
+            className="size-16 @lg:size-22 shadow-[0_18px_50px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)]"
+          />
         </Orbit>
       </div>
     </div>

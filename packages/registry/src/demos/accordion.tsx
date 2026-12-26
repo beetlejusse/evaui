@@ -1,5 +1,7 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import { CreditCardIcon, Notification01Icon, SecurityLockIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -10,6 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const faq = [
@@ -35,14 +38,17 @@ const faq = [
 
 function AccordionDemo() {
   return (
-    <Accordion type="single" collapsible defaultValue="ownership" className="max-w-md">
-      {faq.map((item) => (
-        <AccordionItem key={item.value} value={item.value}>
-          <AccordionTrigger>{item.question}</AccordionTrigger>
-          <AccordionContent className="text-muted-foreground">{item.answer}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className={cn(panel, "max-w-lg px-6 pt-5 pb-2")}>
+      <p className="font-semibold text-lg tracking-tight">Before you install</p>
+      <Accordion type="single" collapsible defaultValue="ownership" className="mt-2">
+        {faq.map((item) => (
+          <AccordionItem key={item.value} value={item.value}>
+            <AccordionTrigger>{item.question}</AccordionTrigger>
+            <AccordionContent className="text-muted-foreground">{item.answer}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
   );
 }
 
@@ -54,32 +60,34 @@ const filters = [
 
 function AccordionMultipleDemo() {
   return (
-    <Accordion type="multiple" defaultValue={["status", "author"]} className="max-w-xs">
-      {filters.map((group) => (
-        <AccordionItem key={group.value} value={group.value}>
-          <AccordionTrigger className="py-3">{group.label}</AccordionTrigger>
-          <AccordionContent>
-            <ul className="grid gap-2 p-1">
-              {group.options.map((option) => {
-                const id = `accordion-demo-${group.value}-${option.toLowerCase().replace(" ", "-")}`;
-                return (
-                  <li key={option} className="flex items-center gap-2">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      name={group.value}
-                      value={option}
-                      className="size-4 accent-primary"
-                    />
-                    <label htmlFor={id}>{option}</label>
-                  </li>
-                );
-              })}
-            </ul>
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className={cn(panel, "max-w-xs")}>
+      <p className="border-b px-5 py-3.5 font-semibold">Filters</p>
+      <Accordion type="multiple" defaultValue={["status", "author"]} className="px-5">
+        {filters.map((group) => (
+          <AccordionItem key={group.value} value={group.value}>
+            <AccordionTrigger className="py-3">{group.label}</AccordionTrigger>
+            <AccordionContent>
+              <ul className="grid gap-2.5 p-1">
+                {group.options.map((option) => {
+                  const id = `accordion-demo-${group.value}-${option.toLowerCase().replace(" ", "-")}`;
+                  return (
+                    <li key={option} className="flex items-center gap-2.5">
+                      <Checkbox
+                        id={id}
+                        name={group.value}
+                        value={option}
+                        defaultChecked={option === "Open"}
+                      />
+                      <label htmlFor={id}>{option}</label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
   );
 }
 

@@ -4,6 +4,7 @@ import { GithubIcon, Linkedin01Icon, NewTwitterIcon, Tick02Icon } from "@hugeico
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppName, useAppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -24,6 +25,7 @@ const linkClass =
 
 /** Link columns and a newsletter field above an oversized wordmark. */
 export default function FooterColumns() {
+  const name = useAppName();
   const [joined, setJoined] = React.useState(false);
 
   return (
@@ -90,7 +92,9 @@ export default function FooterColumns() {
         </div>
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t pt-6 text-sm">
-          <p className="text-muted-foreground">© 2026 Tideline Labs</p>
+          <p className="text-muted-foreground">
+            © 2026 <AppName fallback="Your app" />
+          </p>
           <ul className="flex items-center gap-5">
             {social.map((item) => (
               <li key={item.name}>
@@ -105,9 +109,11 @@ export default function FooterColumns() {
 
       <p
         aria-hidden="true"
-        className="-mb-[0.22em] mt-10 select-none bg-linear-to-b from-foreground/15 to-foreground/0 bg-clip-text text-center font-semibold text-[22.5vw] text-transparent leading-none tracking-[-0.035em]"
+        className="-mb-[0.22em] mt-10 select-none bg-linear-to-b from-foreground/15 to-foreground/0 bg-clip-text text-center font-semibold text-transparent leading-none tracking-[-0.035em]"
+        // Wide enough to fill the page, however long the name is.
+        style={{ fontSize: `${Math.min(30, 165 / name.length)}vw` }}
       >
-        Tideline
+        {name || "\u00a0"}
       </p>
     </footer>
   );

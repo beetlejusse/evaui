@@ -188,7 +188,7 @@ export const coreEntries: RegistryEntry[] = [
         description: "Two separators flanking a caption.",
         code: `<div className="flex items-center gap-3">
   <Separator className="flex-1" />
-  <span className="text-muted-foreground text-xs uppercase">or continue with</span>
+  <span className="text-muted-foreground text-xs">or continue with</span>
   <Separator className="flex-1" />
 </div>`,
       },
@@ -230,13 +230,16 @@ export const coreEntries: RegistryEntry[] = [
         title: "Variants",
         description: "Four theme-token variants and three status colors.",
         code: `<div className="flex flex-wrap gap-2">
-  <Badge>Default</Badge>
-  <Badge variant="secondary">Secondary</Badge>
-  <Badge variant="outline">Outline</Badge>
-  <Badge variant="destructive">Destructive</Badge>
-  <Badge variant="success">Success</Badge>
-  <Badge variant="warning">Warning</Badge>
-  <Badge variant="info">Info</Badge>
+  <Badge>New</Badge>
+  <Badge variant="secondary">Draft</Badge>
+  <Badge variant="outline">v2.4</Badge>
+  <Badge variant="destructive">Overdue</Badge>
+  <Badge variant="success">Paid</Badge>
+  <Badge variant="warning">Expires soon</Badge>
+  <Badge variant="info">Beta</Badge>
+  <Badge variant="secondary">
+    <CheckIcon /> Verified
+  </Badge>
 </div>`,
       },
       {

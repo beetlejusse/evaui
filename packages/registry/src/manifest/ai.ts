@@ -304,10 +304,10 @@ export const aiEntries: RegistryEntry[] = [
           "Set streaming until the answer is complete. The caret finds the end of the text in any markup, including lists.",
         code: `<ChatMessage from="assistant" streaming={status === "streaming"}>
   <ChatMessageAvatar>
-    <SparklesIcon />
+    <AppLogo variant="tile" className="size-full rounded-[inherit]" />
   </ChatMessageAvatar>
   <ChatMessageMeta>
-    <span className="font-medium text-foreground">Eva</span>
+    <AppName fallback="Assistant" className="font-medium text-foreground" />
     just now
   </ChatMessageMeta>
   <ChatMessageContent>

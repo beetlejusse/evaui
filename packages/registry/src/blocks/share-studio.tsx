@@ -51,7 +51,7 @@ export default function ShareStudio() {
               { label: "rank", value: "#8" },
             ]}
             series={[6, 5, 3, 0, 7, 8, 7, 6, 2, 21, 13, 25, 7, 6, 2, 5, 4, 2, 6, 10, 14, 3, 5, 3]}
-            footer="cinder.example/mira"
+            footer="example.com/mira"
             format={format}
             scene={scene}
             accent={swatches.find((swatch) => swatch.value === color)?.color}
