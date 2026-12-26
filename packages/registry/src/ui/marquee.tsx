@@ -32,8 +32,8 @@ export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * An infinite, seamlessly looping scroller for text, logos, or cards.
  *
- * The content is rendered `repeat` times; every copy slides by exactly its own
- * length (trailing gap included), so the loop point is invisible whatever the
+ * The content is rendered `repeat` times on one track, which slides by exactly
+ * one copy (trailing gap included), so the loop point is invisible whatever the
  * content measures. The motion is pure CSS: it animates off the main thread
  * and stands still for users who prefer reduced motion.
  *
@@ -75,7 +75,7 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(
       const root = rootRef.current;
       if (!root) return;
       for (const element of root.querySelectorAll<HTMLElement>(
-        `:scope > [aria-hidden] :is(${FOCUSABLE})`
+        `:scope > * > [aria-hidden] :is(${FOCUSABLE})`
       )) {
         element.tabIndex = -1;
       }
@@ -95,6 +95,9 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(
 
     // Identical copies laid end to end. All but the first only exist to fill
     // the loop, so they are hidden from assistive tech and the tab order.
+    // They share one grid cell, which keeps the track exactly one copy long,
+    // and each steps aside by its place in the row. Animating the track rather
+    // than the copies means they can't drift apart while a slow page loads.
     const copies = Array.from({ length: Math.max(1, Math.floor(repeat)) }, (_, copy) => copy);
 
     // The group is named so an ancestor's own `group` can't pause the marquee.
@@ -123,30 +126,44 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(
         }
         {...props}
       >
-        {copies.map((copy) => (
-          <div
-            key={copy}
-            aria-hidden={copy > 0 ? true : undefined}
-            className={cn(
-              "flex shrink-0 gap-[var(--marquee-gap)] motion-reduce:animate-none",
-              "group-focus-within/marquee:[animation-play-state:paused]",
-              vertical
-                ? "animate-[marquee-vertical_var(--marquee-duration)_linear_infinite] flex-col pb-[var(--marquee-gap)]"
-                : [
-                    "animate-[marquee_var(--marquee-duration)_linear_infinite] items-center",
-                    "pe-[var(--marquee-gap)] rtl:motion-safe:ps-[var(--marquee-gap)] rtl:motion-safe:pe-0",
-                    reverse
-                      ? "rtl:[animation-direction:normal]"
-                      : "rtl:[animation-direction:reverse]",
-                  ],
-              reverse && "[animation-direction:reverse]",
-              paused && "[animation-play-state:paused]",
-              pauseOnHover && "group-hover/marquee:[animation-play-state:paused]"
-            )}
-          >
-            {items}
-          </div>
-        ))}
+        <div
+          data-slot="marquee-track"
+          className={cn(
+            "grid shrink-0 motion-reduce:animate-none",
+            "group-focus-within/marquee:[animation-play-state:paused]",
+            vertical
+              ? "animate-[marquee-vertical_var(--marquee-duration)_linear_infinite]"
+              : [
+                  "animate-[marquee_var(--marquee-duration)_linear_infinite]",
+                  reverse
+                    ? "rtl:[animation-direction:normal]"
+                    : "rtl:[animation-direction:reverse]",
+                ],
+            reverse && "[animation-direction:reverse]",
+            paused && "[animation-play-state:paused]",
+            pauseOnHover && "group-hover/marquee:[animation-play-state:paused]"
+          )}
+        >
+          {copies.map((copy) => (
+            <div
+              key={copy}
+              aria-hidden={copy > 0 ? true : undefined}
+              className={cn(
+                "col-start-1 row-start-1 flex gap-[var(--marquee-gap)]",
+                vertical
+                  ? "translate-y-[calc(100%*var(--marquee-copy))] flex-col pb-[var(--marquee-gap)]"
+                  : [
+                      "translate-x-[calc(100%*var(--marquee-copy))] items-center",
+                      "pe-[var(--marquee-gap)] rtl:motion-safe:ps-[var(--marquee-gap)] rtl:motion-safe:pe-0",
+                      "rtl:motion-reduce:translate-x-[calc(-100%*var(--marquee-copy))]",
+                    ]
+              )}
+              style={{ "--marquee-copy": copy } as React.CSSProperties}
+            >
+              {items}
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

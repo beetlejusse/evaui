@@ -78,7 +78,7 @@ const BorderBeam = React.forwardRef<HTMLDivElement, BorderBeamProps>(
 
     // Everything but a ring of `thickness` is masked away.
     const ring =
-      "absolute inset-0 rounded-[inherit] p-(--beam-thickness) [mask-clip:content-box,border-box] [mask-composite:exclude] [mask-image:linear-gradient(black,black),linear-gradient(black,black)]";
+      "absolute inset-0 overflow-hidden rounded-[inherit] p-(--beam-thickness) [mask-clip:content-box,border-box] [mask-composite:exclude] [mask-image:linear-gradient(black,black),linear-gradient(black,black)]";
 
     return (
       <div
