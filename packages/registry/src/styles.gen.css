@@ -650,3 +650,95 @@
     }
   }
 }
+
+/* shortcut-recorder */
+@theme inline {
+  @keyframes shortcut-recorder-cap {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* punch-card */
+@theme inline {
+  @keyframes punch-card-chad {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--punch-card-drift, 0.75rem), 7rem) rotate(220deg);
+      opacity: 0;
+    }
+  }
+}
+
+/* label-maker */
+@theme inline {
+  @keyframes label-maker-punch {
+    from {
+      opacity: 0;
+      scale: 0.8;
+      filter: blur(0.05em);
+    }
+  }
+}
+@theme inline {
+  @keyframes label-maker-feed {
+    from {
+      clip-path: inset(-0.5em 100% -0.5em -0.5em);
+    }
+    to {
+      clip-path: inset(-0.5em);
+    }
+  }
+}
+
+/* nixie-display */
+@theme inline {
+  @keyframes nixie-display-ignite {
+    0% {
+      opacity: 0.2;
+    }
+    30% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 0.5;
+    }
+    70% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+@theme inline {
+  @keyframes nixie-display-flicker {
+    0%, 41%, 43%, 44.5%, 78%, 79.5%, 100% {
+      opacity: 1;
+    }
+    42% {
+      opacity: 0.82;
+    }
+    44% {
+      opacity: 0.9;
+    }
+    79% {
+      opacity: 0.86;
+    }
+  }
+}
