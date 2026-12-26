@@ -428,15 +428,14 @@ html[data-theme-sweep="light"]::view-transition-new(root) {
   mix-blend-mode: normal;
   mask-repeat: no-repeat;
   mask-size: 100% 225%;
-  animation: 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 html[data-theme-sweep="dark"]::view-transition-new(root) {
   mask-image: linear-gradient(to bottom, #000 44.44%, transparent 55.56%);
-  animation-name: theme-nightfall;
+  animation: theme-nightfall 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 html[data-theme-sweep="light"]::view-transition-new(root) {
   mask-image: linear-gradient(to top, #000 44.44%, transparent 55.56%);
-  animation-name: theme-daybreak;
+  animation: theme-daybreak 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 @keyframes theme-nightfall {
   from {
