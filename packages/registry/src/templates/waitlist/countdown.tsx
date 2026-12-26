@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { AnimatedNumber } from "@/components/ui/animated-number";
+
 const MINUTE = 60_000;
 
 function split(milliseconds: number) {
@@ -34,11 +36,15 @@ export function Countdown({ to }: { to: string }) {
   }
 
   return (
-    <div role="timer" aria-label="Time until launch" className="flex gap-7 sm:gap-10">
+    <div role="timer" aria-label="Time until launch" className="flex items-baseline gap-5 sm:gap-7">
       {split(now === null ? 0 : target - now).map(({ unit, value }) => (
-        <p key={unit}>
-          <span className="block font-medium text-3xl tabular-nums tracking-tight sm:text-4xl">
-            {now === null ? "--" : String(value).padStart(2, "0")}
+        <p key={unit} className="flex items-baseline gap-1.5">
+          <span className="font-medium text-2xl tabular-nums tracking-tight sm:text-3xl">
+            {now === null ? (
+              "--"
+            ) : (
+              <AnimatedNumber value={value} format={{ minimumIntegerDigits: 2 }} />
+            )}
           </span>
           <span className="text-muted-foreground text-sm">{unit}</span>
         </p>
