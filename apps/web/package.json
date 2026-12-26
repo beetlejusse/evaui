@@ -11,6 +11,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "thumbnails": "bun scripts/thumbnails.ts",
+    "covers": "bun scripts/covers.ts",
     "clean": "rm -rf .turbo .next public/r *.tsbuildinfo"
   },
   "dependencies": {

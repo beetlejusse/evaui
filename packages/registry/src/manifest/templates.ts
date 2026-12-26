@@ -102,14 +102,16 @@ export const templateEntries: RegistryEntry[] = [
     name: "waitlist",
     title: "Waitlist",
     description:
-      "A single screen for something that is not out yet: one sentence, one field, a countdown to the minute, and a moon on a real elliptical orbit.",
+      "A single screen for something that is not out yet: one sentence, one field, a countdown to the minute, and a planet ringed with letters in orbit. When someone joins, theirs flies up to the others.",
     route: "waitlist",
-    parts: ["waitlist-screen", "orbit", "countdown"],
+    parts: ["waitlist-screen", "orbit", "planet", "countdown"],
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/animated-number",
       "@evaui/button",
       "@evaui/input",
       "@evaui/motion-toggle",
+      "@evaui/shader-canvas",
       "@evaui/spinner",
       "@evaui/starfield",
       "@evaui/text-reveal",

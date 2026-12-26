@@ -13,6 +13,7 @@ import { feedbackEntries } from "./manifest/feedback";
 import { footerEntries } from "./manifest/footers";
 import { inputEntries } from "./manifest/inputs";
 import { navigationEntries } from "./manifest/navigation";
+import { originalEntries } from "./manifest/originals";
 import { overlayEntries } from "./manifest/overlays";
 import { pickerEntries } from "./manifest/pickers";
 import { referenceEntries } from "./manifest/reference";
@@ -601,6 +602,7 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
   ...aiEntries,
   ...chartEntries,
   ...telemetryEntries,
+  ...originalEntries,
   ...blockEntries,
   ...templateEntries,
 ];

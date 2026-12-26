@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
-
 import { PageIntro } from "@/components/site/page-intro";
 import { ThemeCustomizer } from "@/components/theme-customizer";
+import { coverImage, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Themes",
   description:
     "Pick an accent and radius, preview it live across real components, and copy a ready-to-paste CSS block.",
-};
+  path: "/themes",
+  image: coverImage("themes"),
+  imageAlt: "Pick your theme. The same EvaUI controls in six accent colors.",
+});
 
 export default function ThemesPage() {
   return (

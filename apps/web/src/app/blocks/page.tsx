@@ -1,19 +1,23 @@
 import { getBlockEntries } from "@evaui/registry/registry";
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CodeBlock } from "@/components/registry/code-block";
 import { FramePreview } from "@/components/registry/frame-preview";
+import { CategoryLinks } from "@/components/site/category-links";
 import { PageIntro } from "@/components/site/page-intro";
 import { highlight } from "@/lib/highlight";
 import { installCommand } from "@/lib/install";
+import { coverImage, pageMetadata } from "@/lib/metadata";
 import { getPrimarySource } from "@/lib/registry";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Blocks",
   description:
     "Page sections built from EvaUI components: heroes, features, pricing, testimonials, sign-in, and more. Copy one command and edit the source.",
-};
+  path: "/blocks",
+  image: coverImage("blocks"),
+  imageAlt: "Build with blocks. EvaUI page sections shown in dark theme.",
+});
 
 export default async function BlocksPage() {
   const blocks = await Promise.all(
@@ -48,19 +52,7 @@ export default async function BlocksPage() {
         title={`${blocks.length} sections, ready to paste`}
         description="Finished page sections assembled from EvaUI components. Every preview is the live section in a frame: resize it, switch the theme, then copy the command."
       >
-        <ul className="flex flex-wrap gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em]">
-          {[...categories].map(([category, { href, count }]) => (
-            <li key={category}>
-              <a
-                href={href}
-                className="inline-flex items-center gap-2 rounded-md border border-border/70 px-3 py-1.5 text-muted-foreground outline-none transition-colors duration-200 hover:border-border hover:bg-accent/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {category}
-                <span className="text-brand tabular-nums">{count}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <CategoryLinks links={[...categories].map(([category, link]) => ({ category, ...link }))} />
       </PageIntro>
 
       <div className="space-y-20">

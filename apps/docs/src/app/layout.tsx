@@ -12,6 +12,7 @@ import { SkipLink } from "@/components/docs/skip-link";
 import { Providers } from "@/components/providers";
 import { getDocsNav, getFlatDocsNav } from "@/config/docs";
 import { siteConfig } from "@/config/site";
+import { sharePreview } from "@/lib/metadata";
 
 import "./globals.css";
 
@@ -42,30 +43,11 @@ export const metadata: Metadata = {
     ],
     apple: "/icon-light.png",
   },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    title: `${siteConfig.name} Documentation`,
+  ...sharePreview({
+    shareTitle: `${siteConfig.name} Documentation`,
     description: siteConfig.description,
-    siteName: siteConfig.shortName,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} Documentation`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} Documentation`,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-    site: siteConfig.twitterHandle,
-    creator: siteConfig.twitterHandle,
-  },
+    path: "/",
+  }),
   robots: { index: true, follow: true },
 };
 

@@ -1,6 +1,10 @@
 import "server-only";
 
-import { codeToHtml } from "shiki";
+import { type ThemedToken, codeToHtml, codeToTokens } from "shiki";
+
+/** The code surface is dark in both appearances, so one theme covers both. */
+const THEME = "one-dark-pro";
+
 export type HighlightLang = "tsx" | "jsx" | "ts" | "js" | "bash" | "json" | "css";
 
 /**
@@ -15,10 +19,19 @@ export function highlight(code: string, lang: HighlightLang = "tsx"): Promise<st
   const key = `${lang}:${code}`;
   let html = cache.get(key);
   if (!html) {
-    html = codeToHtml(code, { lang, theme: "one-dark-pro" });
+    html = codeToHtml(code, { lang, theme: THEME });
     // A failed highlight must not be cached, or it could never be retried.
     html.catch(() => cache.delete(key));
     cache.set(key, html);
   }
   return html;
+}
+
+/** The same colors as `highlight`, as lines of tokens for places that cannot render HTML. */
+export async function highlightTokens(
+  code: string,
+  lang: HighlightLang = "tsx"
+): Promise<ThemedToken[][]> {
+  const { tokens } = await codeToTokens(code, { lang, theme: THEME });
+  return tokens;
 }

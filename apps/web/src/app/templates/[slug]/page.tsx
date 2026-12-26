@@ -11,6 +11,7 @@ import { PageIntro } from "@/components/site/page-intro";
 import { docsHref } from "@/config/site";
 import { highlight } from "@/lib/highlight";
 import { installCommand } from "@/lib/install";
+import { coverImage, pageMetadata } from "@/lib/metadata";
 import { getBuiltRegistryItem } from "@/lib/registry";
 
 interface PageProps {
@@ -27,7 +28,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const entry = findTemplate((await params).slug);
   if (!entry) return {};
-  return { title: entry.item.title, description: entry.item.description };
+  const title = entry.item.title ?? entry.item.name;
+  return pageMetadata({
+    title,
+    description: entry.item.description,
+    path: `/templates/${entry.item.name}`,
+    image: coverImage(`template-${entry.item.name}`),
+    imageAlt: `Screenshot of the ${title} template from EvaUI.`,
+  });
 }
 
 export default async function TemplatePage({ params }: PageProps) {

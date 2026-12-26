@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
  * bottom of the panel. Nothing moves on hover.
  */
 
-function FileCard({
+export function FileCard({
   file,
   href,
   flush = false,

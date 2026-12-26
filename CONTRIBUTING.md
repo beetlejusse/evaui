@@ -196,6 +196,8 @@ This example adds a component called `status-dot`. Use lowercase words joined by
 
 6. **Look at the result** at `localhost:3000/components/status-dot`.
 
+   The preview people see when the page is shared is drawn for you, from the first sentence of the description and one of the examples. It is at `localhost:3000/covers/component/status-dot`.
+
 ## Add a block
 
 A block is one page section in one file, such as a hero or a pricing table. This example adds a block called `quote-panel`.
@@ -277,6 +279,16 @@ A template is a whole page in its own folder. It has a short `page.tsx` and one 
    ```
 
 5. **Check it** with `bun run --filter=@evaui/registry-build check press-kit`, then look at it at `localhost:3000/templates/press-kit`.
+
+6. **Take its pictures** while `bun run dev` is running. You need Chrome or Edge installed. The first command makes the gallery images, and the second makes the preview people see when the page is shared:
+
+   ```bash
+   cd apps/web
+   bun run thumbnails press-kit
+   bun run covers template-press-kit
+   ```
+
+   Commit the images it creates in `apps/web/public`.
 
 A template can also use blocks. Import them from `@/components/<block>` and list them in `registryDependencies`.
 
