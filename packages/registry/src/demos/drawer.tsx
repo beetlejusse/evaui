@@ -1,5 +1,7 @@
 "use client";
 
+import { ProgressCircle } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { MinusSignIcon, PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -16,11 +18,14 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 
+import { SettingRow, compass, panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const GOAL_MIN = 15;
 const GOAL_MAX = 240;
 const GOAL_STEP = 15;
+
+const FOCUSED_TODAY = 55;
 
 function DrawerDemo() {
   const [goal, setGoal] = React.useState(90);
@@ -36,9 +41,36 @@ function DrawerDemo() {
         if (open) setDraft(goal);
       }}
     >
-      <DrawerTrigger asChild>
-        <Button variant="outline">Focus goal: {goal} min</Button>
-      </DrawerTrigger>
+      <div className={cn(panel, "flex max-w-md items-center gap-6 p-6 max-sm:flex-col")}>
+        <ProgressCircle
+          value={Math.min(FOCUSED_TODAY, goal)}
+          max={goal}
+          size={132}
+          thickness={11}
+          aria-label="Focus time today"
+          getValueLabel={() => `${FOCUSED_TODAY} of ${goal} minutes`}
+        >
+          <span className="grid justify-items-center">
+            <span className="font-semibold text-3xl tabular-nums tracking-tight">
+              {FOCUSED_TODAY}
+            </span>
+            <span className="text-muted-foreground text-xs">of {goal} min</span>
+          </span>
+        </ProgressCircle>
+        <div className="grid gap-1 max-sm:justify-items-center max-sm:text-center">
+          <p className="font-semibold text-lg leading-tight">
+            {goal > FOCUSED_TODAY ? `${goal - FOCUSED_TODAY} minutes to go` : "Goal reached"}
+          </p>
+          <p className="text-pretty text-muted-foreground text-sm">
+            Four days in a row. Your longest stretch today was 40 minutes.
+          </p>
+          <DrawerTrigger asChild>
+            <Button variant="outline" size="sm" className="mt-3 w-fit">
+              Change goal
+            </Button>
+          </DrawerTrigger>
+        </div>
+      </div>
       <DrawerContent>
         <div className="mx-auto w-full max-w-sm">
           <DrawerHeader>
@@ -96,11 +128,11 @@ const directions = ["top", "right", "bottom", "left"] as const;
 
 function DrawerDirectionsDemo() {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={compass.root}>
       {directions.map((direction) => (
         <Drawer key={direction} direction={direction}>
           <DrawerTrigger asChild>
-            <Button variant="outline" className="capitalize">
+            <Button variant="outline" className={cn("capitalize", compass[direction])}>
               {direction}
             </Button>
           </DrawerTrigger>
@@ -147,9 +179,11 @@ function DrawerScrollDemo() {
 
   return (
     <Drawer>
-      <DrawerTrigger asChild>
-        <Button variant="outline">Region: {region}</Button>
-      </DrawerTrigger>
+      <SettingRow title="Deploy region" detail="Where your functions run">
+        <DrawerTrigger asChild>
+          <Button variant="outline">Region: {region}</Button>
+        </DrawerTrigger>
+      </SettingRow>
       <DrawerContent>
         <div className="mx-auto flex min-h-0 w-full max-w-sm flex-col">
           <DrawerHeader>

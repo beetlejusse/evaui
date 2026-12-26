@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Attachment01Icon, Image01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -16,6 +17,7 @@ import {
   FileUploadTrigger,
 } from "@/components/ui/file-upload";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function FileUploadDemo() {
@@ -77,25 +79,37 @@ function FileUploadImagesDemo() {
 
 function FileUploadTriggerDemo() {
   return (
-    <FileUpload
-      multiple
-      accept=".pdf,.doc,.docx,text/plain"
-      maxSize={10 * 1024 * 1024}
-      name="attachments"
-      className="max-w-sm"
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <FileUploadTrigger asChild>
-          <Button variant="outline">
-            <HugeiconsIcon icon={Attachment01Icon} strokeWidth={2} aria-hidden="true" />
-            Attach files
-          </Button>
-        </FileUploadTrigger>
-        <span className="text-muted-foreground text-xs">PDF, Word, or text up to 10&nbsp;MB</span>
+    <div className={cn(panel, "max-w-md text-sm")}>
+      <p className="border-b px-5 py-3">
+        <span className="text-muted-foreground">To</span> Maya Chen
+      </p>
+      <p className="px-5 pt-4 pb-10 leading-relaxed">
+        The signed copy is attached. Thank you for waiting while we found a scanner that works.
+      </p>
+      <div className="border-t p-4">
+        <FileUpload
+          multiple
+          accept=".pdf,.doc,.docx,text/plain"
+          maxSize={10 * 1024 * 1024}
+          name="attachments"
+          className="max-w-sm"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <FileUploadTrigger asChild>
+              <Button variant="outline">
+                <HugeiconsIcon icon={Attachment01Icon} strokeWidth={2} aria-hidden="true" />
+                Attach files
+              </Button>
+            </FileUploadTrigger>
+            <span className="text-muted-foreground text-xs">
+              PDF, Word, or text up to 10&nbsp;MB
+            </span>
+          </div>
+          <FileUploadError />
+          <FileUploadList />
+        </FileUpload>
       </div>
-      <FileUploadError />
-      <FileUploadList />
-    </FileUpload>
+    </div>
   );
 }
 

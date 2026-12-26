@@ -1,11 +1,16 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { Toaster, toast } from "@/components/ui/sonner";
 
+import { people } from "./photos";
+import { SettingRow, Specimen, Specimens, panel } from "./scene";
 import type { DemoMap } from "./types";
 
 /**
@@ -71,58 +76,97 @@ function DemoToaster() {
 }
 
 function SonnerDemo() {
+  const [email, setEmail] = React.useState("grace@evaui.tech");
+
   return (
     <>
       <DemoToaster />
-      <Button
-        variant="outline"
-        onClick={() =>
-          toast("Invite sent", {
-            ...scoped,
-            description: "Grace Hopper will get an email at grace@evaui.tech.",
-          })
-        }
-      >
-        Send invite
-      </Button>
+      <div className={cn(panel, "max-w-md p-5")}>
+        <Label htmlFor="sonner-demo-email" className="font-semibold text-base">
+          Invite someone
+        </Label>
+        <p className="mt-1 text-muted-foreground text-sm">They can comment as soon as they join.</p>
+        <form
+          className="mt-4 flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            toast.success("Invite sent", { ...scoped, description: `${email} will get a link.` });
+          }}
+        >
+          <Input
+            id="sonner-demo-email"
+            type="email"
+            required
+            autoComplete="off"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <Button type="submit">Send invite</Button>
+        </form>
+        <ul className="mt-5 grid gap-3 border-t pt-4 text-sm">
+          {[people.maya, people.daniel].map((person, index) => (
+            <li key={person.name} className="flex items-center gap-3">
+              <img
+                src={person.avatar}
+                alt=""
+                width={32}
+                height={32}
+                className="size-8 rounded-full bg-muted object-cover"
+              />
+              <span className="flex-1 truncate font-medium">{person.name}</span>
+              <span className="text-muted-foreground">{index ? "Can comment" : "Owner"}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }
 
 function SonnerTypesDemo() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <>
       <DemoToaster />
-      <Button variant="outline" onClick={() => toast.success("Changes saved", scoped)}>
-        Success
-      </Button>
-      <Button
-        variant="outline"
-        onClick={() =>
-          // An error stays until it is dismissed, so it cannot vanish before it is read.
-          toast.error("Could not save changes", {
-            ...scoped,
-            description: "The connection dropped. Try again.",
-            duration: Number.POSITIVE_INFINITY,
-            closeButton: true,
-          })
-        }
-      >
-        Error
-      </Button>
-      <Button
-        variant="outline"
-        onClick={() => toast.warning("Your session expires in 5 minutes", scoped)}
-      >
-        Warning
-      </Button>
-      <Button
-        variant="outline"
-        onClick={() => toast.info("Version 0.2.0 is ready to install", scoped)}
-      >
-        Info
-      </Button>
-    </div>
+      <Specimens>
+        <Specimen name="toast.success">
+          <Button variant="outline" onClick={() => toast.success("Changes saved", scoped)}>
+            Success
+          </Button>
+        </Specimen>
+        <Specimen name="toast.error">
+          <Button
+            variant="outline"
+            onClick={() =>
+              // An error stays until it is dismissed, so it cannot vanish before it is read.
+              toast.error("Could not save changes", {
+                ...scoped,
+                description: "The connection dropped. Try again.",
+                duration: Number.POSITIVE_INFINITY,
+                closeButton: true,
+              })
+            }
+          >
+            Error
+          </Button>
+        </Specimen>
+        <Specimen name="toast.warning">
+          <Button
+            variant="outline"
+            onClick={() => toast.warning("Your session expires in 5 minutes", scoped)}
+          >
+            Warning
+          </Button>
+        </Specimen>
+        <Specimen name="toast.info">
+          <Button
+            variant="outline"
+            onClick={() => toast.info("Version 0.2.0 is ready to install", scoped)}
+          >
+            Info
+          </Button>
+        </Specimen>
+      </Specimens>
+    </>
   );
 }
 
@@ -130,24 +174,26 @@ function SonnerActionDemo() {
   return (
     <>
       <DemoToaster />
-      <Button
-        variant="outline"
-        onClick={() =>
-          // A toast with an action stays until it is used or closed, so there is time to reach it.
-          toast("Project archived", {
-            ...scoped,
-            description: "evaui-docs moved to the archive. It is deleted after 30 days.",
-            duration: Number.POSITIVE_INFINITY,
-            closeButton: true,
-            action: {
-              label: "Undo",
-              onClick: () => toast.success("Project restored", scoped),
-            },
-          })
-        }
-      >
-        Archive project
-      </Button>
+      <SettingRow title="evaui-docs" detail="Nobody has opened it since August.">
+        <Button
+          variant="outline"
+          onClick={() =>
+            // A toast with an action stays until it is used or closed, so there is time to reach it.
+            toast("Project archived", {
+              ...scoped,
+              description: "evaui-docs moved to the archive. It is deleted after 30 days.",
+              duration: Number.POSITIVE_INFINITY,
+              closeButton: true,
+              action: {
+                label: "Undo",
+                onClick: () => toast.success("Project restored", scoped),
+              },
+            })
+          }
+        >
+          Archive project
+        </Button>
+      </SettingRow>
     </>
   );
 }
@@ -163,18 +209,20 @@ function SonnerPromiseDemo() {
   return (
     <>
       <DemoToaster />
-      <Button
-        onClick={() =>
-          toast.promise(deploy, {
-            ...scoped,
-            loading: "Deploying to production…",
-            success: (deployment) => `Deployed to ${deployment.url}`,
-            error: "Deployment failed",
-          })
-        }
-      >
-        Deploy
-      </Button>
+      <SettingRow title="Production" detail="3 commits behind main">
+        <Button
+          onClick={() =>
+            toast.promise(deploy, {
+              ...scoped,
+              loading: "Deploying to production…",
+              success: (deployment) => `Deployed to ${deployment.url}`,
+              error: "Deployment failed",
+            })
+          }
+        >
+          Deploy
+        </Button>
+      </SettingRow>
     </>
   );
 }

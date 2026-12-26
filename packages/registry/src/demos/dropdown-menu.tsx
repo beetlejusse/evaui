@@ -1,5 +1,7 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { cn } from "@/lib/utils";
 import {
   ArrowDown01Icon,
   Copy01Icon,
@@ -50,92 +52,124 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { people } from "./photos";
+import { SettingRow, panel } from "./scene";
 import type { DemoMap } from "./types";
+
+const weekBars = [38, 52, 44, 71, 63, 88, 76];
 
 function DropdownMenuDemo() {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline">
-          <img
-            src={people.maya.avatar}
-            alt=""
-            width={24}
-            height={24}
-            className="size-6 rounded-full bg-muted object-cover"
-          />
-          {people.maya.name}
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="text-muted-foreground"
-          />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
-        <DropdownMenuLabel className="grid gap-1 font-normal">
-          <span className="font-medium leading-none">{people.maya.name}</span>
-          <span className="text-muted-foreground text-xs leading-none">{people.maya.email}</span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <HugeiconsIcon icon={UserIcon} strokeWidth={2} aria-hidden="true" />
-            Profile
-            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <HugeiconsIcon icon={CreditCardIcon} strokeWidth={2} aria-hidden="true" />
-            Billing
-            <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} aria-hidden="true" />
-            Settings
-            <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} aria-hidden="true" />
-            Team
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} aria-hidden="true" />
-              Invite people
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-44">
+    <div className={cn(panel, "max-w-xl overflow-hidden")}>
+      <div className="flex items-center gap-3 border-b px-4 py-2.5">
+        <AppLogo className="size-6" />
+        <AppName fallback="Your app" className="min-w-0 flex-1 truncate font-semibold text-sm" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="-mr-2 px-2">
+              <img
+                src={people.maya.avatar}
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 rounded-full bg-muted object-cover"
+              />
+              {people.maya.name}
+              <HugeiconsIcon
+                icon={ArrowDown01Icon}
+                strokeWidth={2}
+                aria-hidden="true"
+                className="text-muted-foreground"
+              />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuLabel className="grid gap-1 font-normal">
+              <span className="font-medium leading-none">{people.maya.name}</span>
+              <span className="text-muted-foreground text-xs leading-none">
+                {people.maya.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
               <DropdownMenuItem>
-                <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} aria-hidden="true" />
-                Email
+                <HugeiconsIcon icon={UserIcon} strokeWidth={2} aria-hidden="true" />
+                Profile
+                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <HugeiconsIcon icon={Message01Icon} strokeWidth={2} aria-hidden="true" />
-                Message
+                <HugeiconsIcon icon={CreditCardIcon} strokeWidth={2} aria-hidden="true" />
+                Billing
+                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <DropdownMenuItem>
-                <HugeiconsIcon icon={Link01Icon} strokeWidth={2} aria-hidden="true" />
-                Copy invite link
+                <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} aria-hidden="true" />
+                Settings
+                <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
               </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuItem disabled>
-            <HugeiconsIcon icon={Key01Icon} strokeWidth={2} aria-hidden="true" />
-            API keys
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} aria-hidden="true" />
-          Log out
-          <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} aria-hidden="true" />
+                Team
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} aria-hidden="true" />
+                  Invite people
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-44">
+                  <DropdownMenuItem>
+                    <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} aria-hidden="true" />
+                    Email
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <HugeiconsIcon icon={Message01Icon} strokeWidth={2} aria-hidden="true" />
+                    Message
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <HugeiconsIcon icon={Link01Icon} strokeWidth={2} aria-hidden="true" />
+                    Copy invite link
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuItem disabled>
+                <HugeiconsIcon icon={Key01Icon} strokeWidth={2} aria-hidden="true" />
+                API keys
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} aria-hidden="true" />
+              Log out
+              <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 p-5 @md:gap-6">
+        <div>
+          <p className="text-muted-foreground text-sm">Visitors this week</p>
+          <p className="mt-1 font-semibold text-3xl tabular-nums tracking-tight">12,480</p>
+          <p className="mt-1 text-emerald-700 text-sm dark:text-emerald-400">
+            18% more than last week
+          </p>
+        </div>
+        <div aria-hidden="true" className="flex h-24 items-end gap-1 @md:gap-1.5">
+          {weekBars.map((height, index) => (
+            <span
+              key={height}
+              className={cn(
+                "w-3 rounded-t-sm @md:w-7",
+                index === 5 ? "bg-primary" : "bg-primary/25"
+              )}
+              style={{ height: `${height}%` }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -146,9 +180,14 @@ function DropdownMenuOptionsDemo() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline">View options</Button>
-      </DropdownMenuTrigger>
+      <SettingRow
+        title="Editor layout"
+        detail={`${density[0]?.toUpperCase()}${density.slice(1)}, ${showStatusBar ? "with" : "without"} a status bar`}
+      >
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">View options</Button>
+        </DropdownMenuTrigger>
+      </SettingRow>
       <DropdownMenuContent className="w-52">
         <DropdownMenuLabel>Panels</DropdownMenuLabel>
         <DropdownMenuCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
@@ -290,7 +329,22 @@ function DropdownMenuRtlDemo() {
   const [notifications, setNotifications] = React.useState(true);
 
   return (
-    <div dir="rtl" lang="ar">
+    <div
+      dir="rtl"
+      lang="ar"
+      className={cn(panel, "flex max-w-md items-center gap-3 px-5 py-4 text-sm")}
+    >
+      <img
+        src={people.sofia.avatar}
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0 rounded-full bg-muted object-cover"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">صوفيا مارين</p>
+        <p className="text-muted-foreground">مديرة الفريق</p>
+      </div>
       <DropdownMenu dir="rtl">
         <DropdownMenuTrigger asChild>
           <Button variant="outline">الحساب</Button>

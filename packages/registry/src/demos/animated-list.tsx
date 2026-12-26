@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { people } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const events = [
@@ -28,7 +29,7 @@ const events = [
   { icon: CreditCardIcon, title: "Payment received", detail: "$2,400.00 from Invoice 1042" },
   { icon: UserAdd01Icon, title: "Hedy joined the team", detail: "Invited by Katherine" },
   { icon: GitMergeIcon, title: "Pull request merged", detail: "Keep focus when a folder closes" },
-  { icon: StarIcon, title: "A new star", detail: "evaui just passed 4,000" },
+  { icon: StarIcon, title: "A new star", detail: "harbor just passed 400" },
 ];
 const ages = ["now", "1m", "4m", "9m"];
 
@@ -147,32 +148,36 @@ function AnimatedListLiveDemo() {
   const [count, setCount] = React.useState(2);
   const invited = guests.slice(guests.length - count);
   return (
-    <div className="w-full max-w-xs">
-      <Button
-        size="sm"
-        variant="outline"
-        className="mb-4 w-full"
-        onClick={() => setCount((value) => (value === guests.length ? 1 : value + 1))}
-      >
-        <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
-        {count === guests.length ? "Start over" : "Invite the next guest"}
-      </Button>
+    <div className={cn(panel, "max-w-sm overflow-hidden")}>
+      <div className="flex items-center justify-between gap-4 border-b py-3 ps-5 pe-3">
+        <p className="font-semibold">
+          Guests <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setCount((value) => (value === guests.length ? 1 : value + 1))}
+        >
+          <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} />
+          {count === guests.length ? "Start over" : "Invite the next"}
+        </Button>
+      </div>
       <AnimatedList
         aria-live="polite"
         aria-label="Guests"
         gap="0"
-        className="min-h-52 overflow-hidden"
+        className="h-60 overflow-hidden px-5"
       >
         {invited.map((person) => (
-          <div key={person.name} className="flex h-13 items-center gap-3 border-b px-1 text-sm">
+          <div key={person.name} className="flex h-15 items-center gap-3 border-b text-sm">
             <img
               src={person.avatar}
               alt=""
-              width={32}
-              height={32}
-              className="size-8 shrink-0 rounded-full bg-muted object-cover"
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-full bg-muted object-cover"
             />
-            <span className="min-w-0 truncate">{person.name}</span>
+            <span className="min-w-0 truncate font-medium">{person.name}</span>
             <span className="ms-auto text-muted-foreground text-xs">Invited</span>
           </div>
         ))}

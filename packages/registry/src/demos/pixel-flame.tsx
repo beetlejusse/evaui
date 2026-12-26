@@ -34,7 +34,7 @@ function PixelFlameIntensityDemo() {
 
 function PixelFlameColorsDemo() {
   return (
-    <div className="flex items-end gap-10">
+    <div className="flex items-end gap-4 @md:gap-10">
       <PixelFlame color="oklch(0.62 0.21 262)" />
       <PixelFlame color="oklch(0.68 0.2 45)" columns={13} rows={17} />
       <PixelFlame color="oklch(0.66 0.16 160)" />

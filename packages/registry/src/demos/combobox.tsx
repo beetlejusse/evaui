@@ -1,11 +1,13 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const frameworks: ComboboxOption[] = [
@@ -18,23 +20,36 @@ const frameworks: ComboboxOption[] = [
 ];
 
 function ComboboxDemo() {
-  const [framework, setFramework] = React.useState("");
+  const [framework, setFramework] = React.useState("next");
   const label = frameworks.find((option) => option.value === framework)?.label;
 
   return (
-    <div className="grid w-full max-w-xs gap-2">
-      <Label htmlFor="combobox-demo-framework">Framework</Label>
-      <Combobox
-        id="combobox-demo-framework"
-        options={frameworks}
-        value={framework}
-        onValueChange={setFramework}
-        placeholder="Select a framework"
-        searchPlaceholder="Search frameworks…"
-      />
-      <p className="text-muted-foreground text-sm">
-        {label ? `Scaffolding with ${label}.` : "Search by name, or try “react”."}
-      </p>
+    <div className={cn(panel, "max-w-md overflow-hidden")}>
+      <div className="grid gap-2 p-5">
+        <Label htmlFor="combobox-demo-framework" className="font-semibold text-base">
+          What are you building with?
+        </Label>
+        <p className="mb-2 text-muted-foreground text-sm">
+          Search by name, or by what it is made of. Try “vue”.
+        </p>
+        <Combobox
+          id="combobox-demo-framework"
+          options={frameworks}
+          value={framework}
+          onValueChange={setFramework}
+          placeholder="Select a framework"
+          searchPlaceholder="Search frameworks…"
+        />
+      </div>
+      <div className="border-t bg-muted/30 px-5 py-4 font-mono text-[13px]">
+        <p className="truncate">
+          <span className="text-muted-foreground">$ </span>
+          bunx create-app --with {framework || "…"}
+        </p>
+        <p className="mt-1.5 truncate text-muted-foreground">
+          {label ? `Sets up ${label} with your theme` : "Pick a framework to go on"}
+        </p>
+      </div>
     </div>
   );
 }
@@ -52,7 +67,7 @@ function ComboboxMultipleDemo() {
   const [selected, setSelected] = React.useState<string[]>(["ada", "grace"]);
 
   return (
-    <div className="grid w-full max-w-xs gap-2">
+    <div className={cn(panel, "grid gap-2 max-w-sm p-6")}>
       <Label htmlFor="combobox-demo-reviewers">Reviewers</Label>
       <Combobox
         id="combobox-demo-reviewers"
@@ -87,7 +102,7 @@ const timezones: ComboboxOption[] = [
 
 function ComboboxGroupsDemo() {
   return (
-    <div className="grid w-full max-w-xs gap-2">
+    <div className={cn(panel, "grid gap-2 max-w-sm p-6")}>
       <Label htmlFor="combobox-demo-timezone">Time zone</Label>
       <Combobox
         id="combobox-demo-timezone"
@@ -113,7 +128,7 @@ function ComboboxFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-xs gap-4"
+      className={cn(panel, "flex flex-col gap-4 max-w-sm p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -148,7 +163,7 @@ function ComboboxFormDemo() {
           Reset
         </Button>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="empty:-mt-4">
         {submitted ? (
           <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
             {submitted}

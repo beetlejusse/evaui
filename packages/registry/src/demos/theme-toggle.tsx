@@ -1,11 +1,13 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 
+import { Specimen, Specimens } from "./scene";
 import type { DemoMap } from "./types";
 
 type Theme = "light" | "dark";
@@ -93,19 +95,31 @@ function ThemeToggleDemo() {
 function ThemeToggleNextThemesDemo() {
   const [theme, setTheme] = React.useState<Theme>("light");
   return (
-    <Surface theme={theme} className="max-w-xl">
-      <div className="flex items-center gap-6 py-2.5 ps-5 pe-2.5">
-        <p className="font-semibold text-sm tracking-tight">evaui</p>
+    <Surface theme={theme} className="max-w-2xl">
+      <div className="flex items-center gap-6 border-b py-2.5 ps-4 pe-2.5">
+        <p className="flex items-center gap-2 font-semibold text-sm tracking-tight">
+          {/* Only this card changes its theme, not the page, so the logo needs a nudge to look again. */}
+          <AppLogo key={theme} className="size-6" />
+          <AppName fallback="Your app" />
+        </p>
         {/* Stand-in navigation: it has no links, so it stays out of the accessibility tree. */}
-        <div aria-hidden="true" className="flex gap-4 text-muted-foreground text-sm @max-sm:hidden">
+        <div aria-hidden="true" className="flex gap-4 text-muted-foreground text-sm @max-lg:hidden">
           <span className="text-foreground">Docs</span>
           <span>Components</span>
           <span>Changelog</span>
         </div>
         <div className="ms-auto flex items-center gap-1.5">
           <ThemeToggle theme={theme} onThemeChange={setTheme} size="sm" />
-          <Button size="sm">Get started</Button>
+          <Button size="sm" className="@max-sm:hidden">
+            Get started
+          </Button>
         </div>
+      </div>
+      <div className="px-6 py-12 text-center">
+        <p className="text-balance font-semibold text-3xl tracking-tight">
+          {theme === "light" ? "Good for the morning" : "Good for the evening"}
+        </p>
+        <p className="mt-2.5 text-muted-foreground text-sm">Your choice is kept for next time.</p>
       </div>
     </Surface>
   );
@@ -114,19 +128,25 @@ function ThemeToggleNextThemesDemo() {
 function ThemeToggleSizesDemo() {
   const [theme, setTheme] = React.useState<Theme>("dark");
   return (
-    <Surface theme={theme} className="max-w-xs">
-      <div className="flex items-center justify-center gap-4 p-8">
-        <ThemeToggle theme={theme} onThemeChange={setTheme} size="sm" variant="outline" />
-        <ThemeToggle theme={theme} onThemeChange={setTheme} variant="secondary" />
-        <ThemeToggle
-          theme={theme}
-          onThemeChange={setTheme}
-          size="lg"
-          variant="default"
-          className="rounded-full"
-        />
-      </div>
-    </Surface>
+    <div className={cn(theme, "grid w-full max-w-xl")}>
+      <Specimens>
+        <Specimen name="sm, outline">
+          <ThemeToggle theme={theme} onThemeChange={setTheme} size="sm" variant="outline" />
+        </Specimen>
+        <Specimen name="secondary">
+          <ThemeToggle theme={theme} onThemeChange={setTheme} variant="secondary" />
+        </Specimen>
+        <Specimen name="lg, default">
+          <ThemeToggle
+            theme={theme}
+            onThemeChange={setTheme}
+            size="lg"
+            variant="default"
+            className="rounded-full"
+          />
+        </Specimen>
+      </Specimens>
+    </div>
   );
 }
 

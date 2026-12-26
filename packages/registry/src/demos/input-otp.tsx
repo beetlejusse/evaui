@@ -1,5 +1,7 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { cn } from "@/lib/utils";
 import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
 import * as React from "react";
 
@@ -12,33 +14,51 @@ import {
 } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function InputOTPDemo() {
+  const [code, setCode] = React.useState("");
+
   return (
-    <div className="grid justify-items-center gap-2">
-      <Label htmlFor="input-otp-demo-code">Verification code</Label>
-      <InputOTP id="input-otp-demo-code" maxLength={6}>
+    <div className={cn(panel, "grid max-w-md justify-items-center p-6 text-center @sm:p-8")}>
+      <AppLogo variant="tile" className="size-14" />
+      <Label htmlFor="input-otp-demo-code" className="mt-5 font-semibold text-xl tracking-tight">
+        Check your email
+      </Label>
+      <p className="mt-1.5 text-muted-foreground text-sm">
+        <AppName fallback="We" /> sent a code to ada@evaui.tech
+      </p>
+      <InputOTP
+        id="input-otp-demo-code"
+        maxLength={6}
+        value={code}
+        onChange={setCode}
+        containerClassName="mt-6"
+      >
         <InputOTPGroup>
-          <InputOTPSlot index={0} />
-          <InputOTPSlot index={1} />
-          <InputOTPSlot index={2} />
+          <InputOTPSlot index={0} className="size-9 text-lg @sm:size-11" />
+          <InputOTPSlot index={1} className="size-9 text-lg @sm:size-11" />
+          <InputOTPSlot index={2} className="size-9 text-lg @sm:size-11" />
         </InputOTPGroup>
         <InputOTPSeparator />
         <InputOTPGroup>
-          <InputOTPSlot index={3} />
-          <InputOTPSlot index={4} />
-          <InputOTPSlot index={5} />
+          <InputOTPSlot index={3} className="size-9 text-lg @sm:size-11" />
+          <InputOTPSlot index={4} className="size-9 text-lg @sm:size-11" />
+          <InputOTPSlot index={5} className="size-9 text-lg @sm:size-11" />
         </InputOTPGroup>
       </InputOTP>
-      <p className="text-muted-foreground text-sm">We sent a 6-character code to ada@evaui.tech.</p>
+      <Button className="mt-6 w-full" disabled={code.length < 6}>
+        Continue
+      </Button>
+      <p className="mt-4 text-muted-foreground text-xs">The code works for ten minutes.</p>
     </div>
   );
 }
 
 function InputOTPPatternDemo() {
   return (
-    <div className="grid gap-6">
+    <div className={cn(panel, "grid gap-6 max-w-sm p-6")}>
       <div className="grid justify-items-center gap-2">
         <Label htmlFor="input-otp-demo-pin">Card PIN</Label>
         <InputOTP
@@ -123,7 +143,7 @@ function InputOTPControlledDemo() {
 
   return (
     <form
-      className="grid justify-items-center gap-3"
+      className={cn(panel, "grid justify-items-center gap-3 max-w-sm p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         if (code.length === 6) {

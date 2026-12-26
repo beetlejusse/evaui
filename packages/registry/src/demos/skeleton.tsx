@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -7,16 +8,30 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { people } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function SkeletonDemo() {
   return (
-    <div aria-busy="true" className="flex w-full max-w-xs items-center gap-4">
-      <span className="sr-only">Loading profile…</span>
-      <Skeleton className="size-12 shrink-0 rounded-full" />
-      <div className="grid flex-1 gap-2">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
+    <div aria-busy="true" className={cn(panel, "max-w-2xl p-5")}>
+      <span className="sr-only">Loading articles…</span>
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <div className="grid flex-1 gap-2">
+          <Skeleton className="h-3.5 w-36" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+        <Skeleton className="h-8 w-20 rounded-full" />
+      </div>
+      <Skeleton className="mt-5 h-40 w-full rounded-xl" />
+      <div className="mt-5 grid gap-5 sm:grid-cols-3">
+        {["w-4/5", "w-3/5", "w-2/3"].map((width) => (
+          <div key={width} className="grid gap-2.5 max-sm:not-first:hidden">
+            <Skeleton className={cn("h-4", width)} />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-5/6" />
+          </div>
+        ))}
       </div>
     </div>
   );

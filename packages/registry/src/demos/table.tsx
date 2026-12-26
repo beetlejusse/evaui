@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { ArrowDown01Icon, ArrowUp01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -40,7 +42,7 @@ const invoices: { id: string; status: InvoiceStatus; method: string; amount: num
 function TableDemo() {
   const total = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
   return (
-    <div className="w-full max-w-xl">
+    <div className={cn(panel, "max-w-2xl overflow-hidden px-3 pt-2 pb-4")}>
       <Table>
         <TableCaption>Invoices issued in March 2026.</TableCaption>
         <TableHeader>

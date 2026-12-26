@@ -1,5 +1,7 @@
 "use client";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { cn } from "@/lib/utils";
 import {
   BookOpen01Icon,
   Calendar03Icon,
@@ -29,6 +31,8 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 
+import { people } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function CommandDemo() {
@@ -108,21 +112,37 @@ function CommandDialogDemo() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <Button
-        variant="outline"
-        className="w-64 justify-between font-normal text-muted-foreground"
-        onClick={() => setOpen(true)}
-      >
-        <span className="flex items-center gap-2">
-          <HugeiconsIcon icon={Search01Icon} strokeWidth={2} aria-hidden="true" />
-          Search commands…
+    <div className={cn(panel, "max-w-2xl")}>
+      <div className="flex items-center justify-between gap-4 border-b px-4 py-2.5">
+        <span className="flex items-center gap-2 font-semibold text-sm">
+          <AppLogo className="size-6" />
+          <AppName fallback="Your app" className="max-sm:sr-only" />
         </span>
-        <kbd className="rounded-sm border bg-muted px-1.5 font-mono text-[0.7rem]">⌘K</kbd>
-      </Button>
-      <p className="text-muted-foreground text-sm" aria-live="polite">
-        {lastRun ? `Ran “${lastRun}”.` : "Press ⌘K, or Ctrl+K on Windows and Linux."}
-      </p>
+        <Button
+          variant="outline"
+          className="min-w-0 max-w-72 flex-1 justify-between font-normal text-muted-foreground"
+          onClick={() => setOpen(true)}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <HugeiconsIcon icon={Search01Icon} strokeWidth={2} aria-hidden="true" />
+            <span className="truncate">Search commands…</span>
+          </span>
+          <kbd className="rounded-sm border bg-muted px-1.5 font-mono text-[0.7rem]">⌘K</kbd>
+        </Button>
+        <img
+          src={people.maya.avatar}
+          alt=""
+          width={32}
+          height={32}
+          className="size-8 shrink-0 rounded-full bg-muted object-cover"
+        />
+      </div>
+      <div className="grid justify-items-center px-6 py-14 text-center">
+        <p className="text-balance font-semibold text-3xl tracking-tight">Skip the menus</p>
+        <p className="mt-3 text-pretty text-muted-foreground text-sm" aria-live="polite">
+          {lastRun ? `Ran “${lastRun}”.` : "Press ⌘K, or Ctrl+K on Windows and Linux."}
+        </p>
+      </div>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Search pages and actions…" />
         <CommandList>

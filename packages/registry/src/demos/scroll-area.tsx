@@ -1,59 +1,87 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import { photo, scenes } from "./photos";
+import { panel } from "./scene";
 
 import type { DemoMap } from "./types";
 
-const releases = Array.from({ length: 24 }, (_, index) => `v1.${24 - index}.0`);
+const history = [
+  ["2.4", "Saved delivery addresses", "14 Dec"],
+  ["2.3", "Collapsing code blocks", "28 Nov"],
+  ["2.2", "Controls that reset with their form", "4 Nov"],
+  ["2.1", "Feeds that fade their oldest item", "15 Oct"],
+  ["2.0", "New color tokens, dark by design", "30 Sep"],
+  ["1.9", "Arrow keys in every menu", "8 Sep"],
+  ["1.8", "Faster search", "21 Aug"],
+  ["1.7", "Right-to-left layouts", "2 Aug"],
+  ["1.6", "Tables with sticky headers", "11 Jul"],
+  ["1.5", "Date ranges", "20 Jun"],
+] as const;
 
 function ScrollAreaDemo() {
   return (
-    <ScrollArea
-      className="h-64 w-full max-w-52 rounded-lg border bg-card text-card-foreground"
-      viewportProps={{ tabIndex: 0, role: "region", "aria-label": "Releases" }}
-    >
-      <div className="p-4">
-        <h4 className="mb-3 font-medium text-sm leading-none">Releases</h4>
-        <ul>
-          {releases.map((release) => (
-            <li key={release}>
-              <p className="font-mono text-sm">{release}</p>
-              <Separator className="my-2" />
+    <div className={cn(panel, "max-w-md overflow-hidden")}>
+      <div className="border-b px-5 py-4">
+        <p className="font-semibold">Releases</p>
+        <p className="mt-0.5 text-muted-foreground text-sm">Ten since June</p>
+      </div>
+      <ScrollArea
+        className="h-64"
+        viewportProps={{
+          tabIndex: 0,
+          role: "region",
+          "aria-label": "Releases",
+          // Keeps the rows as wide as the card, so long titles shorten instead.
+          className: "*:data-[slot=scroll-area-content]:block!",
+        }}
+      >
+        <ul className="px-5">
+          {history.map(([version, title, date], index) => (
+            <li key={version} className="flex items-center gap-4 py-3 text-sm not-last:border-b">
+              <span className="w-8 font-medium tabular-nums">{version}</span>
+              <span className="min-w-0 flex-1 truncate text-muted-foreground">{title}</span>
+              {index === 0 ? <Badge>Latest</Badge> : null}
+              <span className="text-muted-foreground tabular-nums">{date}</span>
             </li>
           ))}
         </ul>
-      </div>
-    </ScrollArea>
+      </ScrollArea>
+    </div>
   );
 }
 
-const themes = [
-  { name: "Aurora", author: "Ada Lovelace", swatch: "from-primary/60 to-chart-4/20" },
-  { name: "Meadow", author: "Grace Hopper", swatch: "from-chart-2/50 to-chart-3/20" },
-  { name: "Ember", author: "Alan Turing", swatch: "from-chart-3/60 to-destructive/30" },
-  { name: "Tide", author: "Katherine Johnson", swatch: "from-chart-4/60 to-chart-2/20" },
-  { name: "Slate", author: "Margaret Hamilton", swatch: "from-muted-foreground/50 to-muted" },
-  { name: "Orchid", author: "Hedy Lamarr", swatch: "from-primary/40 to-destructive/20" },
+const prints = [
+  { id: scenes.milkyWay, name: "Night Shift", by: "Ada Lovelace" },
+  { id: scenes.surfAerial, name: "Tidewater", by: "Grace Hopper" },
+  { id: scenes.orangeBranches, name: "Ember", by: "Alan Turing" },
+  { id: scenes.canopy, name: "Understory", by: "Hedy Lamarr" },
+  { id: scenes.goldenGate, name: "Crossing", by: "Katherine Johnson" },
+  { id: scenes.cloudPeaks, name: "Above It All", by: "Margaret Hamilton" },
 ];
 
 function ScrollAreaHorizontalDemo() {
   return (
     <ScrollArea
       className="w-full max-w-md rounded-lg border bg-card text-card-foreground"
-      viewportProps={{ tabIndex: 0, role: "region", "aria-label": "Community themes" }}
+      viewportProps={{ tabIndex: 0, role: "region", "aria-label": "Prints" }}
     >
       <ul className="flex w-max gap-4 p-4">
-        {themes.map((theme) => (
-          <li key={theme.name} className="w-36 shrink-0">
+        {prints.map((print) => (
+          <li key={print.id} className="w-40 shrink-0">
             <figure>
-              <div
-                className={`aspect-[4/3] rounded-md border bg-linear-to-br ${theme.swatch}`}
-                aria-hidden="true"
+              <img
+                src={photo(print.id, 160, 120)}
+                alt=""
+                width={160}
+                height={120}
+                className="aspect-4/3 w-full rounded-md bg-muted object-cover outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
               />
               <figcaption className="pt-2 text-muted-foreground text-xs">
-                <span className="block font-medium text-foreground text-sm">{theme.name}</span>
-                by {theme.author}
+                <span className="block font-medium text-foreground text-sm">{print.name}</span>
+                by {print.by}
               </figcaption>
             </figure>
           </li>

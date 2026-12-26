@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   ArrowDown01Icon,
   ArrowRight01Icon,
@@ -13,27 +14,57 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
+import { photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
+
+const stops = [
+  ["08:12", "Lisbon Oriente"],
+  ["09:26", "Coimbra-B"],
+  ["10:04", "Aveiro"],
+  ["10:39", "Porto Campanhã"],
+];
 
 function CollapsibleDemo() {
   return (
-    <Collapsible className="grid w-full max-w-xs gap-2">
-      <div className="flex items-center justify-between gap-4">
-        <h4 className="font-medium text-sm">Ada Lovelace starred 3 repositories</h4>
+    <Collapsible className={cn(panel, "max-w-md overflow-hidden")}>
+      <div className="flex items-center gap-4 p-4">
+        <img
+          src={photo(scenes.goldenCity, 72)}
+          alt=""
+          width={72}
+          height={72}
+          className="size-18 rounded-lg bg-muted object-cover outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">Lisbon to Porto</p>
+          <p className="mt-0.5 text-muted-foreground text-sm">Friday, 2 h 27, coach 4</p>
+        </div>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8">
+          <Button variant="ghost" size="icon">
             <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={2} aria-hidden="true" />
-            <span className="sr-only">Toggle repositories</span>
+            <span className="sr-only">Toggle stops</span>
           </Button>
         </CollapsibleTrigger>
       </div>
-      <div className="rounded-md border px-3 py-2 font-mono text-sm">evaui/registry</div>
       <CollapsibleContent>
-        <div className="grid gap-2">
-          <div className="rounded-md border px-3 py-2 font-mono text-sm">evaui/schema</div>
-          <div className="rounded-md border px-3 py-2 font-mono text-sm">evaui/docs</div>
-        </div>
+        <ol className="border-t px-5 py-4 text-sm">
+          {stops.map(([time, name], index) => (
+            <li key={name} className="relative flex items-center gap-4 py-2">
+              <span className="w-10 text-muted-foreground tabular-nums">{time}</span>
+              <span className="relative z-10 size-2.5 rounded-full border-2 border-primary bg-card" />
+              {index < stops.length - 1 ? (
+                <span className="absolute top-1/2 left-[60px] h-full w-0.5 bg-primary/40" />
+              ) : null}
+              <span className="font-medium">{name}</span>
+            </li>
+          ))}
+        </ol>
       </CollapsibleContent>
+      <div className="flex justify-between gap-4 border-t bg-muted/30 px-5 py-3 text-sm">
+        <span className="text-muted-foreground">Two seats by the window</span>
+        <span className="font-medium tabular-nums">€52.40</span>
+      </div>
     </Collapsible>
   );
 }

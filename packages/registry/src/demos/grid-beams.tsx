@@ -11,7 +11,7 @@ function GridBeamsDemo() {
       <h3 className="max-w-2xl text-balance font-display font-semibold text-4xl tracking-tight @lg:text-6xl">
         Every request has a route
       </h3>
-      <p className="mt-4 max-w-md text-muted-foreground">
+      <p className="mt-4 max-w-md text-balance text-muted-foreground">
         Follow a call from the edge to the database and back, in one trace.
       </p>
     </div>
@@ -20,8 +20,12 @@ function GridBeamsDemo() {
 
 function GridBeamsDenseDemo() {
   return (
-    <div className="relative isolate h-72 w-full overflow-hidden rounded-xl border bg-card">
+    <div className="relative isolate flex h-72 w-full flex-col justify-end overflow-hidden rounded-xl border bg-card p-6">
       <GridBeams gap={24} beams={18} duration={4} fade={false} seed={9} />
+      <div className="w-fit rounded-xl border bg-card/90 px-5 py-4 shadow-lg backdrop-blur-sm">
+        <p className="font-semibold text-lg tracking-tight">Sorting hall, line 4</p>
+        <p className="mt-0.5 text-muted-foreground text-sm">Eighteen parcels, four seconds each</p>
+      </div>
     </div>
   );
 }
@@ -34,14 +38,14 @@ const stats = [
 
 function GridBeamsPanelDemo() {
   return (
-    <div className="relative isolate w-full max-w-xl overflow-hidden rounded-xl border bg-card p-8">
+    <div className="relative isolate w-full max-w-xl overflow-hidden rounded-xl border bg-card p-6 @md:p-8">
       <GridBeams gap={40} beams={6} color="oklch(0.75 0.14 200)" seed={5} />
       <h3 className="font-semibold text-lg tracking-tight">Network status</h3>
-      <dl className="mt-10 grid grid-cols-3 gap-6">
+      <dl className="mt-10 grid grid-cols-3 gap-3 @md:gap-6">
         {stats.map((stat) => (
           <div key={stat.label}>
             <dt className="text-muted-foreground text-sm">{stat.label}</dt>
-            <dd className="mt-1 font-semibold text-2xl tabular-nums tracking-tight">
+            <dd className="mt-1 whitespace-nowrap font-semibold text-xl tabular-nums tracking-tight @md:text-2xl">
               {stat.value}
             </dd>
           </div>

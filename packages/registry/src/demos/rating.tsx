@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { FavouriteIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
@@ -9,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Rating } from "@/components/ui/rating";
 import { Textarea } from "@/components/ui/textarea";
 
+import { people, photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const captions = ["Not rated yet", "Poor", "Fair", "Good", "Very good", "Excellent"];
@@ -17,14 +20,28 @@ function RatingDemo() {
   const [value, setValue] = React.useState(4);
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span id="rating-demo-label" className="font-medium text-sm">
-        How would you rate evaui?
-      </span>
-      <Rating value={value} onValueChange={setValue} aria-labelledby="rating-demo-label" />
-      <p className="text-muted-foreground text-sm" aria-live="polite">
-        {captions[value]}
-      </p>
+    <div className={cn(panel, "max-w-sm overflow-hidden")}>
+      <img
+        src={photo(scenes.balloons, 384, 176)}
+        alt="Hot air balloons over a valley at sunrise"
+        width={384}
+        height={176}
+        className="h-44 w-full bg-muted object-cover"
+      />
+      <div className="grid justify-items-center p-6 text-center">
+        <p id="rating-demo-label" className="font-semibold text-lg tracking-tight">
+          How was the sunrise flight?
+        </p>
+        <Rating
+          value={value}
+          onValueChange={setValue}
+          aria-labelledby="rating-demo-label"
+          className="mt-4 [&_svg]:size-8"
+        />
+        <p className="mt-3 text-muted-foreground text-sm" aria-live="polite">
+          {captions[value]}
+        </p>
+      </div>
     </div>
   );
 }
@@ -33,7 +50,8 @@ function RatingHalfDemo() {
   const [value, setValue] = React.useState(3.5);
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className={cn(panel, "flex flex-col items-center gap-2 max-w-xs p-6")}>
+      <p className="mb-1 font-semibold">Was this page clear?</p>
       <Rating
         value={value}
         onValueChange={setValue}
@@ -51,35 +69,44 @@ function RatingHalfDemo() {
 
 const reviews = [
   {
-    author: "Grace Hopper",
+    person: people.jonas,
     rating: 5,
-    text: "Dropped the components into our dashboard in an afternoon.",
+    text: "Slept above the clouds. Bring earplugs for the dormitory.",
   },
   {
-    author: "Ada Lovelace",
+    person: people.elena,
     rating: 4,
-    text: "Thoughtful keyboard support. I would like more chart examples.",
+    text: "The soup was better than the view, and the view was good.",
   },
 ];
 
 function RatingReadOnlyDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-5">
-      <div className="flex items-center gap-3">
-        <span className="font-semibold text-3xl tabular-nums">4.3</span>
+    <div className={cn(panel, "max-w-md")}>
+      <div className="flex items-center gap-4 border-b p-5">
+        <span className="font-semibold text-4xl tabular-nums tracking-tight">4.3</span>
         <div className="grid gap-1">
           <Rating value={4.3} readOnly size="lg" />
-          <span className="text-muted-foreground text-xs">Based on 128 reviews</span>
+          <span className="text-muted-foreground text-sm">Storlia Hut, 128 nights rated</span>
         </div>
       </div>
-      <ul className="grid gap-4">
-        {reviews.map((review) => (
-          <li key={review.author} className="grid gap-1">
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-medium text-sm">{review.author}</span>
-              <Rating value={review.rating} readOnly size="sm" />
+      <ul className="divide-y">
+        {reviews.map(({ person, rating, text }) => (
+          <li key={person.name} className="flex gap-3 p-5">
+            <img
+              src={person.avatar}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-full bg-muted object-cover"
+            />
+            <div className="min-w-0 flex-1 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate font-medium">{person.name}</span>
+                <Rating value={rating} readOnly size="sm" />
+              </div>
+              <p className="mt-1 text-pretty text-muted-foreground">{text}</p>
             </div>
-            <p className="text-muted-foreground text-sm">{review.text}</p>
           </li>
         ))}
       </ul>
@@ -93,7 +120,7 @@ function RatingFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-4"
+      className={cn(panel, "flex flex-col gap-4 max-w-md p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -144,9 +171,10 @@ function RatingFormDemo() {
       <p
         id="rating-demo-form-message"
         aria-live="polite"
-        className={
-          result?.ok === false ? "text-destructive text-sm" : "text-muted-foreground text-sm"
-        }
+        className={cn(
+          "text-sm empty:-mt-4",
+          result?.ok === false ? "text-destructive" : "text-muted-foreground"
+        )}
       >
         {result?.text}
       </p>

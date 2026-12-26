@@ -193,26 +193,3 @@ export function AppIcon({ name, className }: { name: AppIconName; className?: st
     </span>
   );
 }
-
-/** The mark in the middle of the diagrams: a lit tile with three bars that read as an E. */
-export function EvaMark({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "relative grid size-20 place-items-center rounded-[26%] text-white",
-        "bg-[linear-gradient(160deg,color-mix(in_oklab,var(--primary)_72%,white),var(--primary)_45%,color-mix(in_oklab,var(--primary)_68%,black))]",
-        "shadow-[inset_0_1px_0_rgb(255_255_255/0.45),inset_0_0_0_1px_rgb(255_255_255/0.12),0_18px_50px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)]",
-        className
-      )}
-    >
-      <svg viewBox="0 0 32 32" aria-hidden="true" className="size-1/2 drop-shadow-sm">
-        <g fill="currentColor">
-          <path d="M9.5 5h17l-3.2 5.2H6.3Z" />
-          <path d="M8 13.4h12.5l-3.2 5.2H4.8Z" />
-          <path d="M6.5 21.8h17L20.3 27H3.3Z" />
-        </g>
-      </svg>
-      <span className="sr-only">Eva</span>
-    </span>
-  );
-}

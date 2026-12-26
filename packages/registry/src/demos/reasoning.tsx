@@ -1,13 +1,16 @@
 "use client";
 
-import { RefreshIcon, Route01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { cn } from "@/lib/utils";
+import { RefreshIcon, Route01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { ChatMessage, ChatMessageAvatar, ChatMessageContent } from "@/components/ui/chat-message";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ui/reasoning";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const trace = [
@@ -35,8 +38,8 @@ function ReasoningDemo() {
     <div className="grid w-full max-w-xl gap-8">
       <div className="min-h-72">
         <ChatMessage from="assistant">
-          <ChatMessageAvatar className="border-primary/25 bg-primary/10 text-primary">
-            <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
+          <ChatMessageAvatar className="overflow-hidden border-0">
+            <AppLogo variant="tile" className="size-full rounded-[inherit]" />
           </ChatMessageAvatar>
           <Reasoning streaming={streaming}>
             <ReasoningTrigger icon={null} />
@@ -64,7 +67,7 @@ function ReasoningDemo() {
 
 function ReasoningHistoryDemo() {
   return (
-    <div className="grid w-full max-w-md gap-4">
+    <div className={cn(panel, "grid max-w-lg gap-4 p-6")}>
       <Reasoning duration={12}>
         <ReasoningTrigger />
         <ReasoningContent>

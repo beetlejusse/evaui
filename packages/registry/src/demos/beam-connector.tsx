@@ -1,5 +1,6 @@
 "use client";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import {
   CheckmarkCircle02Icon,
   GitCommitIcon,
@@ -14,7 +15,7 @@ import { BeamConnector } from "@/components/ui/beam-connector";
 import { MotionToggle } from "@/components/ui/motion-toggle";
 import { cn } from "@/lib/utils";
 
-import { AppIcon, type AppIconName, EvaMark, appLabel } from "./app-icons";
+import { AppIcon, type AppIconName, appLabel } from "./app-icons";
 import type { DemoMap } from "./types";
 
 /** An opaque card above the lines, so they come out of its edge. */
@@ -80,7 +81,10 @@ function BeamConnectorDemo() {
           />
           {/* The lines end at this frame, which hides them behind the mark. */}
           <div ref={hub} className={cn(card, "rounded-[24px] p-1.5 @lg:rounded-[30px] @lg:p-2")}>
-            <EvaMark className="size-14 @lg:size-20" />
+            <AppLogo
+              variant="tile"
+              className="size-14 @lg:size-20 shadow-[0_18px_50px_-8px_color-mix(in_oklab,var(--primary)_60%,transparent)]"
+            />
           </div>
         </div>
         <ul className="flex flex-col gap-4 @lg:gap-8">

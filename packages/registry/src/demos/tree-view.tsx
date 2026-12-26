@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { type TreeItem, TreeView } from "@/components/ui/tree-view";
 import { cn } from "@/lib/utils";
 
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 const added = <span className="text-emerald-700 dark:text-emerald-400">Added</span>;
@@ -98,9 +99,9 @@ function TreeViewControlledDemo() {
   const [expanded, setExpanded] = React.useState(["motion"]);
   const all = guides.map((guide) => guide.id);
   return (
-    <div className="w-full max-w-xs">
-      <div className="mb-3 flex items-center gap-2">
-        <h3 id="tree-view-demo-guides" className="me-auto font-medium text-sm">
+    <div className={cn(panel, "max-w-sm")}>
+      <div className="flex items-center gap-2 border-b py-3 ps-5 pe-3">
+        <h3 id="tree-view-demo-guides" className="me-auto font-semibold">
           Guides
         </h3>
         <Button size="sm" variant="outline" onClick={() => setExpanded(all)}>
@@ -112,7 +113,7 @@ function TreeViewControlledDemo() {
       </div>
       <TreeView
         aria-labelledby="tree-view-demo-guides"
-        className="min-h-72"
+        className="min-h-80 p-3"
         items={guides}
         expanded={expanded}
         onExpandedChange={setExpanded}
@@ -151,37 +152,39 @@ const people: TreeItem[] = [
 
 function TreeViewCustomDemo() {
   return (
-    <TreeView
-      aria-label="Organization"
-      className="max-w-sm [--tree-indent:1.375rem]"
-      items={people}
-      defaultExpanded={["studio", "design", "engineering"]}
-      defaultSelected="grace"
-      renderItem={(item, { level, branch }) => (
-        <>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "grid size-5 shrink-0 place-items-center rounded-full font-medium text-[0.5625rem]",
-              branch ? "text-muted-foreground" : "bg-primary/15 text-primary"
-            )}
-          >
-            {branch ? (
-              <HugeiconsIcon
-                icon={level === 1 ? Building03Icon : UserGroupIcon}
-                strokeWidth={1.75}
-              />
-            ) : (
-              item.label
-                .split(" ")
-                .map((part) => part[0])
-                .join("")
-            )}
-          </span>
-          <span className={cn("truncate", branch && "font-medium")}>{item.label}</span>
-        </>
-      )}
-    />
+    <div className={cn(panel, "max-w-md p-3")}>
+      <TreeView
+        aria-label="Organization"
+        className="[--tree-indent:1.375rem]"
+        items={people}
+        defaultExpanded={["studio", "design", "engineering"]}
+        defaultSelected="grace"
+        renderItem={(item, { level, branch }) => (
+          <>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid size-5 shrink-0 place-items-center rounded-full font-medium text-[0.5625rem]",
+                branch ? "text-muted-foreground" : "bg-primary/15 text-primary"
+              )}
+            >
+              {branch ? (
+                <HugeiconsIcon
+                  icon={level === 1 ? Building03Icon : UserGroupIcon}
+                  strokeWidth={1.75}
+                />
+              ) : (
+                item.label
+                  .split(" ")
+                  .map((part) => part[0])
+                  .join("")
+              )}
+            </span>
+            <span className={cn("truncate", branch && "font-medium")}>{item.label}</span>
+          </>
+        )}
+      />
+    </div>
   );
 }
 

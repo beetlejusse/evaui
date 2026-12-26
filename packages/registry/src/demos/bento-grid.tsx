@@ -259,7 +259,7 @@ function BentoGridDemo() {
       >
         The details are already done
       </h2>
-      <p className="mt-3 max-w-md text-muted-foreground">
+      <p className="mt-3 max-w-md text-pretty text-muted-foreground">
         Start from components that were finished on purpose, then make them your own.
       </p>
       <BentoGrid className="mt-8">

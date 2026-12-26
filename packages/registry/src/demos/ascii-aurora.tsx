@@ -27,8 +27,10 @@ function AsciiAuroraDemo() {
 
 function AsciiAuroraTopDemo() {
   return (
-    <div className="relative isolate h-72 w-full bg-background">
+    <div className="relative isolate flex h-72 w-full flex-col items-center justify-end overflow-hidden rounded-xl border bg-background p-8 text-center">
       <AsciiAurora origin="top" color="var(--chart-2)" characters=" .:oO@" size={13} paused />
+      <p className="font-medium text-2xl tracking-tight">Goodnight, Tallinn</p>
+      <p className="mt-1.5 text-muted-foreground text-sm">Quiet hours until 07:00</p>
     </div>
   );
 }

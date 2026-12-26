@@ -8,11 +8,11 @@ import {
   RefreshIcon,
   Route01Icon,
   Search01Icon,
-  SparklesIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { ChatMessage, ChatMessageAvatar, ChatMessageContent } from "@/components/ui/chat-message";
 import { ToolCall, type ToolCallStatus } from "@/components/ui/tool-call";
@@ -31,8 +31,8 @@ function ToolCallDemo() {
   return (
     <div className="grid w-full max-w-xl gap-8">
       <ChatMessage from="assistant" className="min-h-[25rem] content-start">
-        <ChatMessageAvatar className="border-primary/25 bg-primary/10 text-primary">
-          <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
+        <ChatMessageAvatar className="overflow-hidden border-0">
+          <AppLogo variant="tile" className="size-full rounded-[inherit]" />
         </ChatMessageAvatar>
         <ChatMessageContent>
           Four tests build dates the same way, so I am fixing the time zone once and running the

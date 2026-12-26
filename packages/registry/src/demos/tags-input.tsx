@@ -1,29 +1,47 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { TagsInput, type TagsInputInvalidReason } from "@/components/ui/tags-input";
 
+import { photo, scenes } from "./photos";
+import { panel } from "./scene";
 import type { DemoMap } from "./types";
 
 function TagsInputDemo() {
-  const [topics, setTopics] = React.useState(["react", "tailwind", "accessibility"]);
+  const [topics, setTopics] = React.useState(["travel", "coast", "film"]);
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="tags-input-demo-topics">Topics</Label>
-      <TagsInput
-        id="tags-input-demo-topics"
-        value={topics}
-        onValueChange={setTopics}
-        placeholder="Add a topic…"
-        aria-describedby="tags-input-demo-topics-hint"
-      />
-      <p id="tags-input-demo-topics-hint" className="text-muted-foreground text-sm">
-        Press Enter or comma to add. Backspace removes the last topic.
-      </p>
+    <div className={cn(panel, "max-w-md overflow-hidden")}>
+      <div className="flex items-center gap-4 border-b p-4">
+        <img
+          src={photo(scenes.surf, 88, 64)}
+          alt=""
+          width={88}
+          height={64}
+          className="h-16 w-22 rounded-lg bg-muted object-cover outline-1 outline-black/10 -outline-offset-1 dark:outline-white/10"
+        />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">A week without a map</p>
+          <p className="mt-0.5 text-muted-foreground text-sm">Draft, 1,240 words</p>
+        </div>
+      </div>
+      <div className="grid gap-2 p-4">
+        <Label htmlFor="tags-input-demo-topics">Topics</Label>
+        <TagsInput
+          id="tags-input-demo-topics"
+          value={topics}
+          onValueChange={setTopics}
+          placeholder="Add a topic…"
+          aria-describedby="tags-input-demo-topics-hint"
+        />
+        <p id="tags-input-demo-topics-hint" className="text-muted-foreground text-sm">
+          Press Enter or comma to add. Backspace removes the last one.
+        </p>
+      </div>
     </div>
   );
 }
@@ -44,7 +62,7 @@ function TagsInputValidationDemo() {
   const [error, setError] = React.useState<string | null>(null);
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className={cn(panel, "grid gap-2 max-w-md p-6")}>
       <Label htmlFor="tags-input-demo-invite">Invite teammates</Label>
       <TagsInput
         id="tags-input-demo-invite"
@@ -79,7 +97,7 @@ function TagsInputFormDemo() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-4"
+      className={cn(panel, "flex flex-col gap-4 max-w-md p-6")}
       onSubmit={(event) => {
         event.preventDefault();
         const labels = new FormData(event.currentTarget).getAll("labels");
@@ -110,7 +128,7 @@ function TagsInputFormDemo() {
           Reset
         </Button>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="empty:-mt-4">
         {submitted ? (
           <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
             {submitted}

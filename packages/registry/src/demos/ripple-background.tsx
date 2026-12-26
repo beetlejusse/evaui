@@ -29,7 +29,7 @@ function RippleBackgroundBottomDemo() {
       <h3 className="text-balance font-display font-semibold text-3xl tracking-tight">
         On air in forty cities
       </h3>
-      <p className="mt-2 max-w-sm text-muted-foreground text-sm">
+      <p className="mt-2 max-w-sm text-balance text-muted-foreground text-sm">
         One broadcast, mixed locally for every listener.
       </p>
     </div>
