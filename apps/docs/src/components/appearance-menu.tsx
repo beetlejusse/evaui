@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { Check, Monitor, Moon, Sun } from "@/components/icons";
 import { useAccent } from "@/components/providers/accent-provider";
+import { switchTheme } from "@/lib/theme-transition";
 import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function AppearanceMenu({ className }: { className?: string }) {
           <DropdownMenu.RadioGroup
             aria-label="Theme"
             value={current}
-            onValueChange={setTheme}
+            onValueChange={(value) => switchTheme(value, setTheme)}
             className="grid grid-cols-3 gap-1 rounded-xl bg-muted/60 p-1"
           >
             {modes.map((mode) => {

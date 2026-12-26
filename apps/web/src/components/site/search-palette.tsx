@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/command";
 import { docsHref, docsIsExternal, siteConfig } from "@/config/site";
 import type { SearchEntry, SearchIndex } from "@/lib/search-index";
+import { switchTheme } from "@/lib/theme-transition";
 
 interface SearchPaletteProps {
   open: boolean;
@@ -190,7 +191,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
               key={theme.value}
               value={`mode appearance ${theme.title}`}
               keywords={["appearance", "mode", "color scheme"]}
-              onSelect={() => run(() => setTheme(theme.value))}
+              onSelect={() => run(() => switchTheme(theme.value, setTheme))}
             >
               <Row title={theme.title} />
               <Tag>Action</Tag>

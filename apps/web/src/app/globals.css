@@ -452,6 +452,50 @@
   animation-play-state: paused !important;
 }
 
+/*
+ * Theme switch (lib/theme-transition.ts). The old theme holds still while the
+ * new one is uncovered behind a soft horizon: night falls from the top, day
+ * rises from the bottom. The mask is the page's height, a quarter-height
+ * feather, and the page's height again, so sliding it end to end takes the new
+ * theme from fully hidden to fully shown.
+ */
+html[data-theme-sweep="dark"]::view-transition-old(root),
+html[data-theme-sweep="light"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-sweep="dark"]::view-transition-new(root),
+html[data-theme-sweep="light"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask-repeat: no-repeat;
+  mask-size: 100% 225%;
+  animation: 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[data-theme-sweep="dark"]::view-transition-new(root) {
+  mask-image: linear-gradient(to bottom, #000 44.44%, transparent 55.56%);
+  animation-name: theme-nightfall;
+}
+html[data-theme-sweep="light"]::view-transition-new(root) {
+  mask-image: linear-gradient(to top, #000 44.44%, transparent 55.56%);
+  animation-name: theme-daybreak;
+}
+@keyframes theme-nightfall {
+  from {
+    mask-position: 0 100%;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@keyframes theme-daybreak {
+  from {
+    mask-position: 0 0;
+  }
+  to {
+    mask-position: 0 100%;
+  }
+}
+
 /* Respect reduced-motion for all GSAP/Motion/CSS flourishes. */
 @media (prefers-reduced-motion: reduce) {
   *,
