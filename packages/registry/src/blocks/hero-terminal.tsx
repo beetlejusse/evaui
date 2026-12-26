@@ -34,7 +34,7 @@ export default function HeroTerminal() {
             Deploy from the window you already have open
           </TextReveal>
           <p className="mt-6 max-w-md text-pretty text-lg text-muted-foreground leading-relaxed">
-            Quayside takes a folder and gives you an address. It builds, checks, and rolls back on
+            Point it at a folder and you get an address back. It builds, checks, and rolls back on
             its own, and it never asks for a config file.
           </p>
 

@@ -46,7 +46,7 @@ export default function HeroPixel() {
           </h1>
         </PixelText>
         <p className="mt-6 max-w-xl text-pretty text-lg text-muted-foreground">
-          Cinder reads the logs your coding agents already keep, adds them up, and shows what every
+          It reads the logs your coding agents already keep, adds them up, and shows what every
           project really used.
         </p>
         <div className="mt-8 flex max-w-full flex-wrap items-center justify-center gap-4">

@@ -18,6 +18,7 @@ export const blockEntries: RegistryEntry[] = [
       "A centered opening section: an announcement, a headline that comes into focus word by word, two actions, and slow northern light behind them in your primary color.",
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/aurora-background",
       "@evaui/avatar",
       "@evaui/button",
@@ -32,6 +33,7 @@ export const blockEntries: RegistryEntry[] = [
       "A left-aligned opening with the product itself below it: a small working interface in a browser frame, built from components instead of a screenshot, so it follows your theme.",
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/button",
       "@evaui/device-frame",
       "@evaui/grid-beams",
@@ -84,14 +86,14 @@ export const blockEntries: RegistryEntry[] = [
     description:
       "Sources on one side, destinations on the other, and light travelling along curved lines through your mark in the middle. The lines are measured, so they hold at any width.",
     dependencies: [...HUGEICONS_DEPS],
-    registryDependencies: ["@evaui/beam-connector", "@evaui/motion-toggle"],
+    registryDependencies: ["@evaui/app-logo", "@evaui/beam-connector", "@evaui/motion-toggle"],
   }),
   block("content", {
     name: "stats-band",
     title: "Numbers",
     description:
       "One percentage drawn as a hundred dots that fill in order, beside three figures that roll up to their value when they come into view.",
-    registryDependencies: ["@evaui/animated-number", "@evaui/utils"],
+    registryDependencies: ["@evaui/app-logo", "@evaui/animated-number", "@evaui/utils"],
   }),
   block("pricing", {
     name: "pricing-tiers",
@@ -118,7 +120,7 @@ export const blockEntries: RegistryEntry[] = [
     name: "team-grid",
     title: "Team grid",
     description:
-      "People on one ruled grid with monogram portraits tinted from your chart colors, and the last cell left open for a role.",
+      "People on one ruled grid with portraits tinted from your chart colors, and the last cell left open for a role.",
   }),
   block("content", {
     name: "blog-list",
@@ -147,6 +149,7 @@ export const blockEntries: RegistryEntry[] = [
       "A sign-in card with two providers, a password that can be shown, a pending state, and an error tied to the field it belongs to.",
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/button",
       "@evaui/checkbox",
       "@evaui/dot-grid",
@@ -162,6 +165,7 @@ export const blockEntries: RegistryEntry[] = [
       "Account creation with password rules that check themselves off as you type, beside a moving gradient and a customer quote.",
     dependencies: [...HUGEICONS_DEPS],
     registryDependencies: [
+      "@evaui/app-logo",
       "@evaui/button",
       "@evaui/field",
       "@evaui/input",
@@ -190,7 +194,7 @@ export const blockEntries: RegistryEntry[] = [
     description:
       "Link columns and a newsletter field above your name set as wide as the page and fading into it.",
     dependencies: [...HUGEICONS_DEPS],
-    registryDependencies: ["@evaui/button", "@evaui/input"],
+    registryDependencies: ["@evaui/app-logo", "@evaui/button", "@evaui/input"],
   }),
   block("utility", {
     name: "not-found",
@@ -290,6 +294,6 @@ export const blockEntries: RegistryEntry[] = [
     title: "ASCII footer",
     description: "A short footer over a slow light made of characters.",
     dependencies: [...HUGEICONS_DEPS],
-    registryDependencies: ["@evaui/ascii-aurora", "@evaui/motion-toggle", "@evaui/pixel-flame"],
+    registryDependencies: ["@evaui/app-logo", "@evaui/ascii-aurora", "@evaui/motion-toggle"],
   }),
 ];

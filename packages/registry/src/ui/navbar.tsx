@@ -5,6 +5,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { gsap } from "gsap";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { cn } from "@/lib/utils";
 
 export type NavbarLink = {
@@ -34,7 +35,10 @@ export type NavbarGroup = {
 };
 
 export interface NavbarProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Brand mark — centered on desktop, leading edge on mobile. */
+  /**
+   * Brand mark — centered on desktop, leading edge on mobile. Defaults to the
+   * logo and name your pages declare.
+   */
   logo?: React.ReactNode;
   logoHref?: string;
   /** Expandable menu content — one colored card per group. */
@@ -314,11 +318,8 @@ const Navbar = React.forwardRef<HTMLDivElement, NavbarProps>(function Navbar(
 
   const brand = logo ?? (
     <>
-      <span className="flex gap-2" aria-hidden="true">
-        <span className="size-2 rounded-full bg-current" />
-        <span className="size-2 rounded-full bg-primary" />
-      </span>
-      <span className="font-bold text-sm tracking-[0.2em]">BRAND</span>
+      <AppLogo className="size-7" />
+      <AppName fallback="Home" className="font-semibold tracking-tight" />
     </>
   );
 

@@ -27,10 +27,13 @@ const clean = (handle: FormDataEntryValue | null) =>
     .replace(/^@/, "")
     .trim();
 
+/** Shown until someone types two of their own. */
+const example: [string, string] = ["mira", "tobias"];
+
 /** Two names go in, a side-by-side comparison comes out. */
 export default function CompareDuel() {
   const formRef = React.useRef<HTMLFormElement>(null);
-  const [pair, setPair] = React.useState<[string, string] | null>(null);
+  const [pair, setPair] = React.useState(example);
 
   const swap = () => {
     const form = formRef.current;
@@ -38,10 +41,11 @@ export default function CompareDuel() {
     const second = form?.elements.namedItem("second");
     if (!(first instanceof HTMLInputElement && second instanceof HTMLInputElement)) return;
     [first.value, second.value] = [second.value, first.value];
-    if (pair) setPair([pair[1], pair[0]]);
+    setPair([pair[1], pair[0]]);
   };
 
-  const [a, b] = pair ? [lookUp(pair[0]), lookUp(pair[1])] : [];
+  const a = lookUp(pair[0]);
+  const b = lookUp(pair[1]);
 
   return (
     <section aria-labelledby="duel-title" className="bg-background py-16 text-foreground">
@@ -63,7 +67,12 @@ export default function CompareDuel() {
               if (first && second) setPair([first, second]);
             }}
           >
-            <Input name="first" aria-label="First handle" placeholder="@mira" required />
+            <Input
+              name="first"
+              aria-label="First handle"
+              defaultValue={`@${example[0]}`}
+              required
+            />
             <Button
               type="button"
               variant="ghost"
@@ -73,25 +82,28 @@ export default function CompareDuel() {
             >
               <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} aria-hidden="true" />
             </Button>
-            <Input name="second" aria-label="Second handle" placeholder="@tobias" required />
+            <Input
+              name="second"
+              aria-label="Second handle"
+              defaultValue={`@${example[1]}`}
+              required
+            />
             <Button type="submit" className="w-full sm:w-auto">
               Compare
             </Button>
           </form>
           <div aria-live="polite">
-            {pair && a && b ? (
-              <Versus
-                className="mt-10 border-t pt-8"
-                a={{ name: `@${pair[0]}`, avatar: <PixelAvatar seed={pair[0]} /> }}
-                b={{ name: `@${pair[1]}`, avatar: <PixelAvatar seed={pair[1]} /> }}
-                metrics={[
-                  { label: "Tokens", a: a.tokens, b: b.tokens },
-                  { label: "Spend", a: a.spend, b: b.spend, format: (value) => `$${value}` },
-                  { label: "Streak", a: a.streak, b: b.streak, format: (value) => `${value} d` },
-                  { label: "Sessions", a: a.sessions, b: b.sessions },
-                ]}
-              />
-            ) : null}
+            <Versus
+              className="mt-10 border-t pt-8"
+              a={{ name: `@${pair[0]}`, avatar: <PixelAvatar seed={pair[0]} /> }}
+              b={{ name: `@${pair[1]}`, avatar: <PixelAvatar seed={pair[1]} /> }}
+              metrics={[
+                { label: "Tokens", a: a.tokens, b: b.tokens },
+                { label: "Spend", a: a.spend, b: b.spend, format: (value) => `$${value}` },
+                { label: "Streak", a: a.streak, b: b.streak, format: (value) => `${value} d` },
+                { label: "Sessions", a: a.sessions, b: b.sessions },
+              ]}
+            />
           </div>
         </div>
       </div>

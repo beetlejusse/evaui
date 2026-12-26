@@ -61,12 +61,7 @@ export default function ProfileShowcase() {
             <StatTile variant="inset" align="center" label="Streak" value="26 days" />
             <StatTile variant="inset" align="center" label="Rank" value="#8" />
           </StatTileGroup>
-          <CopyButton
-            value="https://cinder.example/mira"
-            variant="outline"
-            size="sm"
-            className="mt-7"
-          >
+          <CopyButton value="https://example.com/mira" variant="outline" size="sm" className="mt-7">
             Copy profile link
           </CopyButton>
         </div>

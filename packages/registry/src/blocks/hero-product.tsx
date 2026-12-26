@@ -10,6 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { BrowserFrame } from "@/components/ui/device-frame";
 import { GridBeams } from "@/components/ui/grid-beams";
@@ -59,11 +60,14 @@ function BriefPreview() {
   return (
     <div
       role="img"
-      aria-label="A Tideline brief for week 50: sign-ups rose 12% after the new pricing page went live."
+      aria-label="A brief for week 50: sign-ups rose 12% after the new pricing page went live."
       className="grid h-[34rem] text-sm md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[12rem_minmax(0,1fr)_17rem]"
     >
       <div className="hidden border-e bg-muted/30 p-3 md:block">
-        <p className="px-2 py-2 font-semibold tracking-tight">Tideline</p>
+        <p className="flex items-center gap-2 px-2 py-2 font-semibold tracking-tight">
+          <AppLogo className="size-5" />
+          <AppName fallback="Your app" />
+        </p>
         <ul className="mt-3 space-y-0.5">
           {menu.map((item, index) => (
             <li
@@ -173,8 +177,8 @@ export default function HeroProduct() {
           </TextReveal>
           <div>
             <p className="text-pretty text-lg text-muted-foreground leading-relaxed">
-              Tideline turns your metrics into one written page: what moved, why it moved, and what
-              to do about it.
+              <AppName fallback="Your app" /> turns your metrics into one written page: what moved,
+              why it moved, and what to do about it.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg">

@@ -16,23 +16,23 @@ export const footerEntries: RegistryEntry[] = [
       name: "wordmark-footer",
       title: "Wordmark Footer",
       description:
-        "A page footer that signs off with the brand name set across its full width. A soft light in your primary color rests under the letters and follows the pointer. Comes with link columns, social links, a status pill, and a frosted glass variant.",
+        "A page footer that signs off with your app's name set across its full width. A soft light in your primary color rests under the letters and follows the pointer. Comes with link columns, social links, a status pill, and a frosted glass variant.",
       dependencies: [...HUGEICONS_DEPS],
-      registryDependencies: ["@evaui/utils"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
     }),
     props: [
       {
         name: "wordmark",
         type: "string",
-        default: '"Acme"',
+        default: "your app's name",
         description:
-          "The brand name at the bottom. It is measured to span the footer, so short names stand taller than long ones.",
+          "The brand name at the bottom, read from your pages unless you pass one. It is measured to span the footer, so short names stand taller than long ones. Pass an empty string to leave it out.",
       },
       {
         name: "logo / tagline / action",
         type: "ReactNode",
         description:
-          "The first column: a brand mark (the wordmark as text by default), a sentence under it, and a slot for a button or a field.",
+          "The first column: a brand mark (your app's icon and name by default, or the wordmark if you pass one), a sentence under it, and a slot for a button or a field.",
       },
       {
         name: "columns",
@@ -56,7 +56,7 @@ export const footerEntries: RegistryEntry[] = [
         name: "legal / legalLinks",
         type: "ReactNode / WordmarkFooterLink[]",
         description:
-          "The copyright line, which defaults to the year and the wordmark, and the small links beside it.",
+          "The copyright line, which defaults to the year and your app's name, and the small links beside it.",
       },
       {
         name: "variant",
@@ -94,9 +94,8 @@ export const footerEntries: RegistryEntry[] = [
           "The panel floats over the wordmark and the light, so both show through it. The status pill takes a tone.",
         code: `<WordmarkFooter
   variant="glass"
-  wordmark="Halo"
   color="oklch(0.72 0.19 300)"
-  tagline="A calmer inbox, sorted before you open it."
+  tagline="Be the first to try what comes next."
   action={<Button size="sm">Get early access</Button>}
   socials={socials}
   legalLinks={[
@@ -135,14 +134,15 @@ export const footerEntries: RegistryEntry[] = [
       description:
         "A neo-brutalist page footer: thick rules, flat blocks of color, and hard shadows that buttons sink into when pressed. Comes with a ticker, a newsletter field, social links, and a back-to-top button.",
       dependencies: [...HUGEICONS_DEPS],
-      registryDependencies: ["@evaui/marquee", "@evaui/utils"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/marquee", "@evaui/utils"],
     }),
     props: [
       {
         name: "brand / tagline",
         type: "ReactNode",
-        default: '"Acme" / undefined',
-        description: "The brand name, set large over a hard shadow, and a sentence under it.",
+        default: "your app's icon and name / undefined",
+        description:
+          "The brand, set large over a hard shadow, and a sentence under it. Pass your own to replace the icon and the name.",
       },
       {
         name: "columns",

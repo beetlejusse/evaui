@@ -619,9 +619,9 @@ const parent =
         name: "toggle-sizes",
         title: "Sizes",
         description: "Three heights that match Button and Input.",
-        code: `<Toggle variant="outline" size="sm"><PinIcon /> Small</Toggle>
-<Toggle variant="outline"><PinIcon /> Default</Toggle>
-<Toggle variant="outline" size="lg"><PinIcon /> Large</Toggle>`,
+        code: `<Toggle variant="outline" size="sm"><PinIcon /> Pin</Toggle>
+<Toggle variant="outline"><PinIcon /> Pin</Toggle>
+<Toggle variant="outline" size="lg"><PinIcon /> Pin</Toggle>`,
       },
       {
         name: "toggle-controlled",

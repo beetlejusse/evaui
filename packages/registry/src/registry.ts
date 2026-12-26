@@ -86,21 +86,24 @@ export const registry: RegistryEntry[] = [
         title: "Variants",
         description: "The six built-in variants.",
         code: `<div className="flex flex-wrap gap-3">
-  <Button>Default</Button>
-  <Button variant="secondary">Secondary</Button>
-  <Button variant="destructive">Destructive</Button>
-  <Button variant="outline">Outline</Button>
-  <Button variant="ghost">Ghost</Button>
-  <Button variant="link">Link</Button>
+  <Button>Publish</Button>
+  <Button variant="secondary">Save draft</Button>
+  <Button variant="outline">Preview</Button>
+  <Button variant="ghost">Cancel</Button>
+  <Button variant="link">Learn more</Button>
+  <Button variant="destructive">Delete</Button>
 </div>`,
       },
       {
         name: "button-sizes",
         title: "Sizes",
         code: `<div className="flex items-center gap-3">
-  <Button size="sm">Small</Button>
-  <Button size="default">Default</Button>
-  <Button size="lg">Large</Button>
+  <Button size="sm">Follow</Button>
+  <Button>Follow</Button>
+  <Button size="lg">Follow</Button>
+  <Button size="icon" aria-label="Like">
+    <Heart />
+  </Button>
 </div>`,
       },
       {
@@ -186,7 +189,7 @@ export const registry: RegistryEntry[] = [
   shimmerColor="oklch(0.7 0.2 200 / 0.6)"
   shimmerDuration={1.6}
 >
-  Faster shimmer
+  Turn on turbo
 </ShimmerButton>`,
       },
     ],
@@ -201,7 +204,7 @@ export const registry: RegistryEntry[] = [
       description:
         "A floating, expandable card nav for landing pages — a pill bar that opens into a row (desktop) or stack (mobile) of colored link groups. Animated with gsap.",
       dependencies: ["gsap", ...HUGEICONS_DEPS],
-      registryDependencies: ["@evaui/utils"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
       files: [{ path: "ui/navbar.tsx", type: "registry:ui" }],
     }),
     props: [
@@ -214,8 +217,9 @@ export const registry: RegistryEntry[] = [
       {
         name: "logo / logoHref",
         type: "ReactNode / string",
-        default: 'undefined / "/"',
-        description: "Brand mark — centered on desktop, leading edge on mobile.",
+        default: 'your app\'s logo and name / "/"',
+        description:
+          "Brand mark — centered on desktop, leading edge on mobile. Without one, the bar shows the icon and name your pages declare.",
       },
       {
         name: "cta",
@@ -270,7 +274,12 @@ export const registry: RegistryEntry[] = [
         code: `<Navbar
   baseColor="#0a0a0a"
   menuColor="#fafafa"
-  logo={<span className="font-bold text-sm tracking-[0.2em]">ACME</span>}
+  logo={
+    <>
+      <AppLogo className="size-7" />
+      <AppName className="font-semibold tracking-tight" />
+    </>
+  }
   groups={[
     {
       id: "resources",
@@ -309,7 +318,7 @@ export const registry: RegistryEntry[] = [
       description:
         "A collapsible app sidebar with nested groups, badges, a sliding active pill, a rail (icon-only) mode, tooltips, a user card, and a mobile drawer. Animated with Motion.",
       dependencies: ["motion", ...HUGEICONS_DEPS],
-      registryDependencies: ["@evaui/utils"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
       files: [{ path: "ui/sidebar.tsx", type: "registry:ui" }],
     }),
     props: [
@@ -348,6 +357,13 @@ export const registry: RegistryEntry[] = [
         description: "Allow collapsing to an icon rail on desktop.",
       },
       {
+        name: "defaultCollapsed",
+        type: "boolean",
+        default: "false",
+        description:
+          "Set on SidebarProvider to start as the icon rail, for example from a cookie that remembers the last choice.",
+      },
+      {
         name: "width / railWidth",
         type: "number",
         default: "272 / 76",
@@ -357,12 +373,13 @@ export const registry: RegistryEntry[] = [
     examples: [
       {
         name: "sidebar-preview",
-        title: "Full layout",
+        title: "Starting as a rail",
         description:
-          "Wrap the app in <SidebarProvider>, then place <Sidebar> beside your content. Collapse it to a rail from the header toggle.",
-        code: `<SidebarProvider>
+          "Wrap the app in <SidebarProvider>, then place <Sidebar> beside your content. With `defaultCollapsed` it opens as icons only, and the toggle at the top brings the labels back.",
+        code: `<SidebarProvider defaultCollapsed>
   <div className="flex">
     <Sidebar
+      defaultActiveId="purchases-orders"
       user={{ name: "Maya Chen", email: "maya@evaui.tech", avatarUrl: "/maya.jpg" }}
       onSelect={(id) => router.push(\`/\${id}\`)}
     />
@@ -382,7 +399,7 @@ export const registry: RegistryEntry[] = [
       description:
         "A two-column navigation: a fixed icon rail plus an expandable panel that swaps its sections per rail item, with animated count badges, a built-in theme toggle, and a mobile drawer.",
       dependencies: ["motion", ...HUGEICONS_DEPS],
-      registryDependencies: ["@evaui/utils"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
       files: [{ path: "ui/sidebar-v2.tsx", type: "registry:ui" }],
     }),
     props: [
@@ -424,6 +441,8 @@ export const registry: RegistryEntry[] = [
         code: `<div className="flex h-dvh">
   <Sidebar
     showThemeToggle={false}
+    defaultRailId="home"
+    defaultItemId="inbox"
     onItemSelect={(rail, item) => router.push(\`/\${rail}/\${item}\`)}
   />
   <main className="flex-1">{/* page */}</main>
@@ -539,11 +558,13 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
         title: "Cards, paused on hover",
         description:
           "Any content works. `pauseOnHover` stops the scroll under the pointer, and for keyboard focus.",
-        code: `<Marquee pauseOnHover duration={30} gap="1rem">
-  {features.map((feature) => (
-    <article key={feature.title} className="w-64 rounded-xl border bg-card p-4">
-      <h3 className="font-medium text-sm">{feature.title}</h3>
-      <p className="mt-1 text-muted-foreground text-sm">{feature.body}</p>
+        code: `<Marquee pauseOnHover duration={45} gap="1rem">
+  {updates.map((update) => (
+    <article key={update.text} className="w-72 rounded-xl border bg-card p-5">
+      <p className="font-medium">{update.text}</p>
+      <p className="mt-5 text-muted-foreground text-sm">
+        {update.name}, {update.day}
+      </p>
     </article>
   ))}
 </Marquee>`,
@@ -554,10 +575,10 @@ const items = ["Copy, don't install", "Yours to edit", "Zero lock-in"].map((labe
         description:
           "Set `vertical` and give the marquee a height. The second column is hidden on small screens.",
         code: `<div className="flex justify-center gap-4">
-  <Marquee vertical duration={30} gap="1rem" className="h-72">
+  <Marquee vertical duration={36} gap="1rem" className="h-80">
     {cards}
   </Marquee>
-  <Marquee vertical reverse duration={30} gap="1rem" className="hidden h-72 sm:flex">
+  <Marquee vertical reverse duration={36} gap="1rem" className="hidden h-80 sm:flex">
     {cards}
   </Marquee>
 </div>`,

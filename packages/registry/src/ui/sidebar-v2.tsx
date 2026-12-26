@@ -44,6 +44,7 @@ import {
 } from "motion/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { cn } from "@/lib/utils";
 
 export type Theme = "light" | "dark" | "system";
@@ -310,14 +311,7 @@ export const defaultSidebarFooterItems: SidebarRailItem[] = [
 ];
 
 export function SidebarLogo() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true">
-      <path d="M3 3h8.4v8.4H3z" />
-      <path d="M12.6 11.4V3l8.4 8.4z" />
-      <path d="M11.4 12.6V21L3 12.6z" />
-      <path d="M12.6 12.6H21V21h-8.4z" />
-    </svg>
-  );
+  return <AppLogo className="size-7" />;
 }
 
 /* ----------------------------------------------------------------------------

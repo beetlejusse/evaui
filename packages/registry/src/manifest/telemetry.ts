@@ -194,8 +194,8 @@ export const telemetryEntries: RegistryEntry[] = [
         description: "Reversed colors, for something where more is better.",
         code: `<HeatMeter
   label="Password strength"
-  value={3}
-  max={4}
+  value={Math.min(password.length, 20)}
+  max={20}
   stages={["Weak", "Fair", "Good", "Strong"]}
   colors={["oklch(0.63 0.22 25)", "oklch(0.8 0.16 85)", "oklch(0.68 0.16 155)"]}
 />`,
@@ -635,11 +635,11 @@ export const telemetryEntries: RegistryEntry[] = [
       {
         name: "halo-button-colors",
         title: "Colors, links and disabled",
-        code: `<HaloButton haloColor="oklch(0.65 0.2 262)" duration={7}>Slow blue</HaloButton>
+        code: `<HaloButton haloColor="oklch(0.65 0.2 262)" duration={7}>Take your time</HaloButton>
 <HaloButton haloColor="oklch(0.75 0.17 160)" duration={3} asChild>
-  <a href="/board">A link in green</a>
+  <a href="/board">Open the board</a>
 </HaloButton>
-<HaloButton disabled>Disabled</HaloButton>`,
+<HaloButton disabled>Closed for now</HaloButton>`,
       },
     ],
   },

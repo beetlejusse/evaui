@@ -226,7 +226,7 @@ export const referenceEntries: RegistryEntry[] = [
         name: "border-beam-pair",
         title: "Two beams",
         code: `<div className="relative rounded-lg border bg-card p-6">
-  Two lights, half a lap apart
+  Syncing two devices
   <BorderBeam beams={2} duration={10} length={200} thickness={1.5} />
 </div>`,
       },

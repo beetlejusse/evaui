@@ -13,7 +13,8 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AppLogo, AppName } from "@/components/ui/app-logo";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -51,14 +52,8 @@ const linkClass =
 function Brand({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 text-primary">
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          d="M12 2c5 0 8 4.5 8 10s-3 10-8 10-8-4.500-8-10S7 2 12 2Zm.8 2.600c-2.600 2.500-3.400 4.700-1.700 7.400 1.700 2.600 1 4.800-1.100 7.200 3.800-1.500 5.400-4.200 3.500-7.600-1.300-2.400-1.500-4.400-.7-7Z"
-        />
-      </svg>
-      Ridgeway
+      <AppLogo className="size-6" />
+      <AppName fallback="Your app" className="truncate" />
     </span>
   );
 }
@@ -110,6 +105,10 @@ function Navigation() {
       </a>
       <div className="mt-2 flex items-center gap-3 border-t px-2 pt-3">
         <Avatar>
+          <AvatarImage
+            src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=96&h=96&fit=crop&crop=faces&q=80&auto=format"
+            alt=""
+          />
           <AvatarFallback className="text-xs">IO</AvatarFallback>
         </Avatar>
         <p className="min-w-0 text-sm leading-tight">

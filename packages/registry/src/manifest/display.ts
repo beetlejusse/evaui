@@ -88,6 +88,85 @@ export const displayEntries: RegistryEntry[] = [
   },
   {
     category: "data display",
+    isNew: true,
+    item: uiItem({
+      name: "app-logo",
+      title: "App Logo",
+      description:
+        "Your own logo and name, with nothing to set up. It uses the icon your pages already declare, picks the version that suits the surface it is on, and follows the theme.",
+      registryDependencies: ["@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "variant",
+        type: '"plain" | "tile"',
+        default: '"plain"',
+        description:
+          "The mark alone, or the mark on a raised, rounded tile. An icon that already fills its square fills the tile too.",
+      },
+      {
+        name: "src",
+        type: "string",
+        description:
+          "Use this image instead of the page's icon. It is part of the server's HTML, so it shows without waiting for JavaScript.",
+      },
+      {
+        name: "alt",
+        type: "string",
+        default: '""',
+        description: "Text for screen readers. Leave it empty when the name is written beside it.",
+      },
+      {
+        name: "fallback",
+        type: "string",
+        description:
+          "AppName: keeps the space until the name can be read, and is what people without scripts get. The name comes from application-name, then og:site_name, then the title. Where search engines must see it, write the name out instead.",
+      },
+    ],
+    examples: [
+      {
+        name: "app-logo-header",
+        title: "In a header",
+        description: "AppName writes the name your pages declare.",
+        code: `<header className="flex items-center gap-2.5">
+  <AppLogo className="size-7" />
+  <AppName fallback="Your app" className="font-semibold" />
+</header>`,
+      },
+      {
+        name: "app-logo-surfaces",
+        title: "Light and dark surfaces",
+        description:
+          "It looks at the color behind it. Declare a light and a dark icon and each one shows where it can be seen.",
+        code: `// app/layout.tsx
+export const metadata = {
+  icons: {
+    icon: [
+      { url: "/icon-light.png", media: "(prefers-color-scheme: light)" },
+      { url: "/icon-dark.png", media: "(prefers-color-scheme: dark)" },
+    ],
+  },
+};
+
+<div className="bg-white">
+  <AppLogo className="size-16" />
+</div>
+<div className="bg-neutral-950">
+  <AppLogo className="size-16" />
+</div>`,
+      },
+      {
+        name: "app-logo-sizes",
+        title: "Sizes",
+        description: "Size it with a class. The tile keeps its corners in proportion.",
+        code: `<AppLogo variant="tile" className="size-6" />
+<AppLogo variant="tile" className="size-9" />
+<AppLogo variant="tile" className="size-14" />`,
+      },
+    ],
+  },
+  {
+    category: "data display",
     item: uiItem({
       name: "avatar",
       title: "Avatar",
@@ -168,8 +247,8 @@ export const displayEntries: RegistryEntry[] = [
   <AvatarImage src="/maya.jpg" alt="Maya Chen" />
   <AvatarFallback>MC</AvatarFallback>
 </Avatar>
-<Avatar size="lg" className="rounded-lg">
-  <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">ev</AvatarFallback>
+<Avatar className="size-14">
+  <AppLogo variant="tile" alt="This app" className="size-full" />
 </Avatar>`,
       },
       {
@@ -575,11 +654,12 @@ export const displayEntries: RegistryEntry[] = [
         title: "With dots",
         description:
           "CarouselDots renders one button per snap point and marks the current one with aria-current. Combined with loop, the carousel wraps around.",
-        code: `<Carousel aria-label="What teams say" opts={{ loop: true }}>
+        code: `<Carousel aria-label="Tips for the first day" opts={{ loop: true }}>
   <CarouselContent>
-    {quotes.map((item) => (
-      <CarouselItem key={item.author}>
-        <blockquote>{item.quote}</blockquote>
+    {tips.map((tip) => (
+      <CarouselItem key={tip.title}>
+        <h3>{tip.title}</h3>
+        <p>{tip.text}</p>
       </CarouselItem>
     ))}
   </CarouselContent>

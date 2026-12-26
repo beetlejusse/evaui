@@ -4,6 +4,7 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName, useAppName } from "@/components/ui/app-logo";
 import { cn } from "@/lib/utils";
 
 export type WordmarkFooterLink = {
@@ -36,9 +37,12 @@ export type WordmarkFooterStatus = {
 };
 
 export interface WordmarkFooterProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
-  /** The brand name set across the full width at the bottom. */
+  /**
+   * The brand name set across the full width at the bottom. Defaults to the
+   * name of your app. Pass an empty string for a footer without it.
+   */
   wordmark?: string;
-  /** Brand mark at the top of the first column. Defaults to the wordmark as text. */
+  /** Brand mark at the top of the first column. Defaults to your app's icon and name. */
   logo?: React.ReactNode;
   /** A sentence under the brand mark. */
   tagline?: React.ReactNode;
@@ -50,7 +54,7 @@ export interface WordmarkFooterProps extends Omit<React.HTMLAttributes<HTMLEleme
   socials?: WordmarkFooterSocial[];
   /** A live status pill in the bottom bar. */
   status?: WordmarkFooterStatus;
-  /** Copyright line. Defaults to the year and the wordmark. */
+  /** Copyright line. Defaults to the year and your app's name. */
   legal?: React.ReactNode;
   /** Small links beside the copyright line, such as Privacy and Terms. */
   legalLinks?: WordmarkFooterLink[];
@@ -203,6 +207,7 @@ function useSpotlight(textRef: React.RefObject<HTMLDivElement | null>, enabled: 
 
 /**
  * A page footer that signs off with the brand name set across its full width.
+ * It reads that name, and the logo above it, from the app it is installed in.
  *
  * Link columns, social links, and a legal bar with a live status pill sit
  * above a wordmark that is measured to span the footer and is cropped by its
@@ -219,7 +224,7 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
     {
       className,
       style,
-      wordmark = "Acme",
+      wordmark,
       logo,
       tagline,
       action,
@@ -239,7 +244,10 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
     },
     ref
   ) => {
-    const { boxRef, textRef } = useFitWordmark(wordmark);
+    const appName = useAppName();
+    // Empty on the server, where the app's name is not known yet.
+    const letters = wordmark ?? appName;
+    const { boxRef, textRef } = useFitWordmark(letters);
     const spotlight = useSpotlight(textRef, interactive);
     const glass = variant === "glass";
 
@@ -297,7 +305,15 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
           >
             <div className="grid @3xl:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] @3xl:gap-16 gap-10">
               <div className="flex flex-col items-start gap-4">
-                <div className="font-semibold text-lg tracking-tight">{logo ?? wordmark}</div>
+                <div className="font-semibold text-lg tracking-tight">
+                  {logo ??
+                    (wordmark || (
+                      <span className="flex items-center gap-2.5">
+                        <AppLogo className="size-7" />
+                        <AppName fallback="Your app" />
+                      </span>
+                    ))}
+                </div>
                 {tagline ? (
                   <p className="max-w-xs text-pretty text-muted-foreground text-sm leading-relaxed">
                     {tagline}
@@ -379,7 +395,12 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
             >
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span>
-                  {legal ?? `© ${new Date().getFullYear()} ${wordmark}. All rights reserved.`}
+                  {legal ?? (
+                    <>
+                      © {new Date().getFullYear()} {wordmark || <AppName fallback="Your app" />}.
+                      All rights reserved.
+                    </>
+                  )}
                 </span>
                 {legalLinks?.map((link) => (
                   <Link
@@ -424,7 +445,7 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
           </div>
         </div>
 
-        {wordmark ? (
+        {wordmark !== "" ? (
           <div
             ref={boxRef}
             aria-hidden="true"
@@ -440,11 +461,11 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
               )}
               // Until it is measured, a size estimated from the letter count.
               style={{
-                fontSize: `var(--wordmark-size, ${(150 / Math.max(wordmark.length, 2)).toFixed(1)}cqw)`,
+                fontSize: `var(--wordmark-size, ${(150 / Math.max(letters.length || 6, 2)).toFixed(1)}cqw)`,
               }}
             >
               <span className="block bg-gradient-to-b px-[0.08em] pt-[0.14em] from-foreground/20 to-foreground/[0.04] bg-clip-text text-transparent">
-                {wordmark}
+                {letters || "\u00a0"}
               </span>
               <span
                 className="absolute inset-0 block bg-clip-text px-[0.08em] pt-[0.14em] text-transparent"
@@ -457,7 +478,7 @@ const WordmarkFooter = React.forwardRef<HTMLElement, WordmarkFooterProps>(
                     "radial-gradient(circle max(9rem, 20cqw) at var(--wordmark-x, 50%) var(--wordmark-y, 100%), #000, transparent)",
                 }}
               >
-                {wordmark}
+                {letters || "\u00a0"}
               </span>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { GithubIcon, GoogleIcon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/c
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DotGrid } from "@/components/ui/dot-grid";
@@ -44,15 +45,7 @@ export default function LoginForm() {
 
       <div className="w-full max-w-sm">
         <div className="text-center">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="mx-auto size-9 text-primary">
-            <path
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              d="M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0"
-            />
-          </svg>
+          <AppLogo variant="tile" className="size-14" />
           <h1 className="mt-6 font-semibold text-2xl tracking-tight">Welcome back</h1>
           <p className="mt-1.5 text-muted-foreground text-sm">Your next brief lands on Monday.</p>
         </div>

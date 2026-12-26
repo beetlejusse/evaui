@@ -21,6 +21,7 @@ import {
 } from "motion/react";
 import * as React from "react";
 
+import { AppLogo } from "@/components/ui/app-logo";
 import { cn } from "@/lib/utils";
 
 /* ────────────────────────────── public types ────────────────────────────── */
@@ -94,7 +95,7 @@ export type SidebarProps = {
   defaultOpenGroups?: string[];
   /** fires with the link id on every selection — wire routing here */
   onSelect?: (id: string) => void;
-  /** brand mark at the top — falls back to the quartered-circle logo */
+  /** brand mark at the top — falls back to your app's own icon */
   logo?: React.ReactNode;
   /** signed-in user card pinned at the bottom (avatar + name + email) */
   user?: SidebarUser;
@@ -226,8 +227,14 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = React.useState(false);
+export type SidebarProviderProps = {
+  children: React.ReactNode;
+  /** Start as the icon rail, for example from a cookie that remembers the last choice. */
+  defaultCollapsed?: boolean;
+};
+
+export function SidebarProvider({ children, defaultCollapsed = false }: SidebarProviderProps) {
+  const [collapsed, setCollapsed] = React.useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   // Close the mobile drawer on Escape and lock body scroll while it is open.
@@ -546,7 +553,10 @@ function SidebarContent({
         aria-label={label}
         className={cn(
           "mt-7 flex-1 px-4 pb-4",
-          collapsed ? "overflow-visible" : "overflow-y-auto overscroll-contain"
+          collapsed
+            ? "overflow-visible"
+            : // Items fade out where they scroll under the footer.
+              "overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,#000_calc(100%-1rem),transparent)]"
         )}
       >
         <ul className="flex flex-col gap-1">
@@ -927,19 +937,7 @@ function Tooltip({ label }: { label: string }) {
   );
 }
 
-/** Default brand mark: quartered circle, turns a quarter on hover. */
+/** Default brand mark: the logo of the app the sidebar is in. */
 export function SidebarLogo() {
-  return (
-    <motion.div
-      whileHover={{ rotate: 90 }}
-      transition={{ type: "spring", duration: 0.5, bounce: 0 }}
-      aria-hidden="true"
-      className="grid size-9 shrink-0 grid-cols-2 grid-rows-2 gap-[3px]"
-    >
-      <span className="rounded-[3px] rounded-tl-full bg-foreground" />
-      <span className="rounded-[3px] rounded-tr-full bg-foreground" />
-      <span className="rounded-[3px] rounded-bl-full bg-foreground" />
-      <span className="rounded-[3px] rounded-br-full bg-foreground" />
-    </motion.div>
-  );
+  return <AppLogo className="size-9" />;
 }

@@ -4,6 +4,7 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -30,9 +31,10 @@ export default function SignupSplit() {
       <div className="flex flex-col px-6 py-10 sm:px-10">
         <a
           href="#home"
-          className="w-fit rounded-sm font-semibold text-lg tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex w-fit items-center gap-2 rounded-sm font-semibold text-lg tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          Tideline
+          <AppLogo className="size-7" />
+          <AppName fallback="Your app" />
         </a>
 
         <div className="my-auto w-full max-w-sm self-center py-12">
