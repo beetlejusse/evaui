@@ -12,6 +12,7 @@ import { PropsTable } from "@/components/registry/props-table";
 import { RegistryDemo } from "@/components/registry/registry-demo";
 import { docsHref } from "@/config/site";
 import { highlight } from "@/lib/highlight";
+import { pageMetadata } from "@/lib/metadata";
 import { getPrimarySource, toJavaScript } from "@/lib/registry";
 
 interface PageProps {
@@ -27,7 +28,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const entry = getEntryByName(slug);
   if (!entry) return {};
   const title = entry.item.title ?? entry.item.name;
-  return { title, description: entry.item.description };
+  return pageMetadata({
+    title,
+    description: entry.item.description,
+    path: `/components/${slug}`,
+    image: `/covers/component/${slug}`,
+    imageAlt: `The ${title} component from EvaUI, with its install command and a usage example.`,
+  });
 }
 
 /** Whole-app shells: they need a tall, fixed-width stage to render believably. */

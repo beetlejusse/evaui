@@ -1,16 +1,19 @@
 import { getTemplateEntries } from "@evaui/registry/registry";
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowUpRight } from "@/components/icons";
 import { TemplateThumbnail } from "@/components/registry/template-thumbnail";
 import { PageIntro } from "@/components/site/page-intro";
+import { coverImage, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Templates",
   description:
     "Whole pages to start from: a product landing page, a portfolio, a dashboard, an AI chat, and more. One command copies every file into your project.",
-};
+  path: "/templates",
+  image: coverImage("templates"),
+  imageAlt: "Start from a template. EvaUI page templates shown in dark theme.",
+});
 
 export default function TemplatesPage() {
   const templates = getTemplateEntries();

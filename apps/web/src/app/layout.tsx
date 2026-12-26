@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/site/site-chrome";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { siteConfig } from "@/config/site";
+import { sharePreview } from "@/lib/metadata";
 import { searchIndex } from "@/lib/search-index";
 
 import "./globals.css";
@@ -53,30 +54,13 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "EvaUI" }],
   creator: "EvaUI",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    title: siteConfig.name,
+  ...sharePreview({
+    shareTitle: siteConfig.name,
     description: siteConfig.description,
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-    site: siteConfig.twitterHandle,
-    creator: siteConfig.twitterHandle,
-  },
+    path: "/",
+    image: siteConfig.ogImage,
+    imageAlt: `${siteConfig.name} — ${siteConfig.tagline}`,
+  }),
   robots: { index: true, follow: true },
 };
 
