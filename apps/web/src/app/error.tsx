@@ -2,6 +2,7 @@
 
 import { Button } from "@evaui/registry/ui/button";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useEffect } from "react";
 
 import { siteConfig } from "@/config/site";
@@ -14,7 +15,9 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // In production this is where you'd report to your error tracker.
+    // A boundary swallows the error, so PostHog's autocapture never sees it.
+    posthog.captureException(error);
+    posthog.logger.error("page render failed", { digest: error.digest });
     console.error(error);
   }, [error]);
 

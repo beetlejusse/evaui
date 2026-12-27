@@ -1,6 +1,7 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
+import posthog from "posthog-js";
 import type { ReactNode } from "react";
 
 import { Check, Code, Copy, Eye, X } from "@/components/icons";
@@ -39,7 +40,16 @@ export function ComponentView({
   const { state, copy } = useCopy(command);
 
   return (
-    <Tabs.Root defaultValue="preview">
+    <Tabs.Root
+      defaultValue="preview"
+      onValueChange={(value) => {
+        if (value !== "code") return;
+        posthog.capture("source_code_viewed", {
+          item_name: installName,
+          item_type: "component",
+        });
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Tabs.List className="inline-flex items-center gap-2">
           <Tabs.Trigger value="preview" className={trigger}>
@@ -56,7 +66,14 @@ export function ComponentView({
           <>
             <button
               type="button"
-              onClick={copy}
+              onClick={async () => {
+                if ((await copy()) !== "copied") return;
+                posthog.capture("install_command_copied", {
+                  item_name: installName,
+                  package_manager: pm,
+                  source: "component_header",
+                });
+              }}
               aria-label={`Copy install command (${pm})`}
               title={command}
               className={cn(pill, "border-border text-muted-foreground hover:text-foreground")}

@@ -1,3 +1,4 @@
+import posthog from "posthog-js";
 import { flushSync } from "react-dom";
 
 /**
@@ -11,6 +12,8 @@ import { flushSync } from "react-dom";
  * directly. Under reduced motion the two snapshots cross-fade.
  */
 export function switchTheme(next: string, setTheme: (theme: string) => void) {
+  posthog.capture("theme_mode_changed", { mode: next });
+
   const root = document.documentElement;
   const dark =
     next === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : next === "dark";

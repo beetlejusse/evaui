@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import posthog from "posthog-js";
 import {
   type ReactNode,
   createContext,
@@ -50,10 +51,15 @@ export function SearchProvider({
   // Stays true after the first open, so the dialog can play its exit animation.
   const [loaded, setLoaded] = useState(false);
 
-  const openSearch = useCallback(() => {
+  const showSearch = useCallback(() => {
     setLoaded(true);
     setOpen(true);
   }, []);
+
+  const openSearch = useCallback(() => {
+    posthog.capture("search_opened", { trigger: "button" });
+    showSearch();
+  }, [showSearch]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -61,16 +67,18 @@ export function SearchProvider({
       const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
       if (combo) {
         event.preventDefault();
+        if (!open) posthog.capture("search_opened", { trigger: "keyboard" });
         setLoaded(true);
         setOpen((current) => !current);
       } else if (slash && !isTypingTarget(event.target)) {
         event.preventDefault();
-        openSearch();
+        if (!open) posthog.capture("search_opened", { trigger: "keyboard" });
+        showSearch();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openSearch]);
+  }, [open, showSearch]);
 
   const value = useMemo(() => ({ openSearch, ...index }), [openSearch, index]);
 

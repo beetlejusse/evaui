@@ -3,6 +3,7 @@
 import { Check, Heart, Search, Star } from "@/components/icons";
 import { Button } from "@evaui/registry/ui/button";
 import { ShimmerButton } from "@evaui/registry/ui/shimmer-button";
+import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 
 import { useAccent } from "@/components/providers/accent-provider";
@@ -99,7 +100,12 @@ export function ThemeCustomizer() {
             Paste into your{" "}
             <code className="rounded bg-muted px-1 py-0.5 text-xs">globals.css</code>.
           </p>
-          <CodeBlock code={css} language="css" filename="globals.css" />
+          <CodeBlock
+            code={css}
+            language="css"
+            filename="globals.css"
+            onCopied={() => posthog.capture("theme_css_copied", { accent: accentId, radius })}
+          />
         </div>
       </div>
 

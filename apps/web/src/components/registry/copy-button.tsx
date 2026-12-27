@@ -9,6 +9,8 @@ interface CopyButtonProps {
   value: string;
   label?: string;
   className?: string;
+  /** Called after the clipboard accepted the value. */
+  onCopied?: () => void;
 }
 
 /** The three icons share one cell and cross-fade, so the swap reads as one change. */
@@ -22,14 +24,16 @@ const hidden = "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-red
  * changes, and the outcome (copied, or the clipboard refused) is announced from
  * a status region beside it rather than by renaming the button.
  */
-export function CopyButton({ value, label = "Copy", className }: CopyButtonProps) {
+export function CopyButton({ value, label = "Copy", className, onCopied }: CopyButtonProps) {
   const { state, copy } = useCopy(value);
 
   return (
     <>
       <button
         type="button"
-        onClick={copy}
+        onClick={async () => {
+          if ((await copy()) === "copied") onCopied?.();
+        }}
         aria-label={label}
         data-copied={state === "copied"}
         title={state === "failed" ? copyAnnouncement.failed : undefined}

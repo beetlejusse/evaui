@@ -1,6 +1,7 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
+import posthog from "posthog-js";
 
 import { type PackageManager, installCommand, packageManagers } from "@/lib/install";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,13 @@ export function InstallTabs({ name, className }: { name: string; className?: str
             <CopyButton
               value={command}
               label={`Copy ${pm} install command`}
+              onCopied={() =>
+                posthog.capture("install_command_copied", {
+                  item_name: name,
+                  package_manager: pm,
+                  source: "install_tabs",
+                })
+              }
               className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
             />
           </Tabs.Content>

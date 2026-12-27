@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useMemo } from "react";
 
 import {
@@ -107,8 +108,13 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
     action();
   };
 
-  const visit = (href: string, external = false) =>
+  // The typed query is user input, so only the picked result is sent.
+  const selected = (resultType: string, destination: string) =>
+    posthog.capture("search_result_selected", { result_type: resultType, destination });
+
+  const visit = (resultType: string, href: string, external = false) =>
     run(() => {
+      selected(resultType, href);
       if (external) window.location.assign(href);
       else router.push(href);
     });
@@ -138,7 +144,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
                 key={item.name}
                 value={`${item.title} ${item.name}`}
                 keywords={[category, item.category, item.description]}
-                onSelect={() => visit(item.href)}
+                onSelect={() => visit(item.category, item.href)}
               >
                 <Row title={item.title} hint={item.description} />
                 <Tag>{item.category}</Tag>
@@ -154,7 +160,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
               key={doc.title}
               value={`docs ${doc.title}`}
               keywords={[doc.hint, "documentation", "guide"]}
-              onSelect={() => visit(docsHref(doc.path), docsIsExternal)}
+              onSelect={() => visit("docs", docsHref(doc.path), docsIsExternal)}
             >
               <Row title={doc.title} hint={doc.hint} />
               <Tag>Docs</Tag>
@@ -168,7 +174,7 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
               key={page.href}
               value={`page ${page.title}`}
               keywords={[page.hint]}
-              onSelect={() => visit(page.href)}
+              onSelect={() => visit("page", page.href)}
             >
               <Row title={page.title} hint={page.hint} />
               <Tag>Page</Tag>
@@ -177,7 +183,11 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
           <CommandItem
             value="github repository source code"
             onSelect={() =>
-              run(() => window.open(siteConfig.links.github, "_blank", "noopener,noreferrer"))
+              run(() => {
+                selected("link", siteConfig.links.github);
+                posthog.capture("github_link_clicked", { location: "search" });
+                window.open(siteConfig.links.github, "_blank", "noopener,noreferrer");
+              })
             }
           >
             <Row title="GitHub" hint="Source code and issues" />
@@ -191,7 +201,12 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
               key={theme.value}
               value={`mode appearance ${theme.title}`}
               keywords={["appearance", "mode", "color scheme"]}
-              onSelect={() => run(() => switchTheme(theme.value, setTheme))}
+              onSelect={() =>
+                run(() => {
+                  selected("action", theme.value);
+                  switchTheme(theme.value, setTheme);
+                })
+              }
             >
               <Row title={theme.title} />
               <Tag>Action</Tag>

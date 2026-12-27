@@ -3,6 +3,7 @@
 import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { AppearanceMenu } from "@/components/appearance-menu";
@@ -38,7 +39,14 @@ function InstallCell() {
   return (
     <button
       type="button"
-      onClick={copy}
+      onClick={async () => {
+        if ((await copy()) !== "copied") return;
+        posthog.capture("install_command_copied", {
+          item_name: name,
+          package_manager: pm,
+          source: "nav_bar",
+        });
+      }}
       aria-label={`Copy install command: ${command}`}
       className={cn(
         cell,

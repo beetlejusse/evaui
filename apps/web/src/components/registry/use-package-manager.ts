@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { type PackageManager, packageManagers } from "@/lib/install";
@@ -30,8 +31,11 @@ function subscribe(onChange: () => void) {
 export function usePackageManager() {
   const pm = useSyncExternalStore(subscribe, read, () => "bun" as PackageManager);
   const setPm = useCallback((next: PackageManager) => {
+    // The tabs report one mouse click twice: on press, then on focus.
+    if (next === read()) return;
     window.localStorage.setItem(STORAGE_KEY, next);
     window.dispatchEvent(new Event(EVENT));
+    posthog.capture("package_manager_selected", { package_manager: next });
   }, []);
   return [pm, setPm] as const;
 }

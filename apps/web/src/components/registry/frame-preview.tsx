@@ -1,6 +1,7 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
+import posthog from "posthog-js";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { ArrowUpRight, Code, Eye, Monitor, Smartphone, Tablet } from "@/components/icons";
@@ -51,6 +52,7 @@ export function FramePreview({ name, title, command, code, mode = "fit" }: Frame
   const frameRef = useRef<HTMLIFrameElement>(null);
   const observerRef = useRef<ResizeObserver | null>(null);
   const href = `/view/${name}`;
+  const itemType = mode === "fit" ? "block" : "template";
 
   const track = useCallback(() => {
     const frame = frameRef.current;
@@ -71,7 +73,13 @@ export function FramePreview({ name, title, command, code, mode = "fit" }: Frame
   }, [track]);
 
   return (
-    <Tabs.Root defaultValue="preview">
+    <Tabs.Root
+      defaultValue="preview"
+      onValueChange={(value) => {
+        if (value !== "code") return;
+        posthog.capture("source_code_viewed", { item_name: name, item_type: itemType });
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Tabs.List className="inline-flex items-center gap-2" aria-label={`${title}: view`}>
           <Tabs.Trigger value="preview" className={tab}>
@@ -108,6 +116,9 @@ export function FramePreview({ name, title, command, code, mode = "fit" }: Frame
             href={href}
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              posthog.capture("full_preview_opened", { item_name: name, item_type: itemType })
+            }
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground",
               focusRing
@@ -117,7 +128,19 @@ export function FramePreview({ name, title, command, code, mode = "fit" }: Frame
             <span className="sr-only">{title} on its own page</span>
             <ArrowUpRight className="size-3.5" />
           </a>
-          <CopyButton value={command} variant="outline" size="sm" label="Copy install">
+          <CopyButton
+            value={command}
+            variant="outline"
+            size="sm"
+            label="Copy install"
+            onCopy={() =>
+              posthog.capture("install_command_copied", {
+                item_name: name,
+                package_manager: "bun",
+                source: "frame_preview",
+              })
+            }
+          >
             <span className="hidden sm:inline">Copy install</span>
           </CopyButton>
         </div>

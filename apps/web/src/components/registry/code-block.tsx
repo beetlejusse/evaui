@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useId, useState } from "react";
 
 import { ChevronDown } from "@/components/icons";
@@ -20,6 +21,8 @@ interface CodeBlockProps {
    * No-op when the code is already short.
    */
   collapsible?: boolean;
+  /** Replaces the default `code_copied` event after a successful copy. */
+  onCopied?: () => void;
 }
 
 /** Rough line count above which a collapsible block starts collapsed. */
@@ -36,6 +39,7 @@ export function CodeBlock({
   filename,
   className,
   collapsible = false,
+  onCopied,
 }: CodeBlockProps) {
   const isLong = code.split("\n").length > COLLAPSE_THRESHOLD;
   const canCollapse = collapsible && isLong;
@@ -56,6 +60,9 @@ export function CodeBlock({
         <CopyButton
           value={code}
           label={`Copy ${name} code`}
+          onCopied={
+            onCopied ?? (() => posthog.capture("code_copied", { filename: name, language }))
+          }
           className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
         />
       </figcaption>

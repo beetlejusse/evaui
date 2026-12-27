@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type CopyState = "idle" | "copied" | "failed";
@@ -28,8 +29,11 @@ export function useCopy(value: string | undefined, resetAfter = 2000) {
     let next: CopyState = "copied";
     try {
       await navigator.clipboard.writeText(value);
-    } catch {
+    } catch (error) {
       next = "failed";
+      posthog.logger.warn("clipboard write failed", {
+        error_name: error instanceof Error ? error.name : "unknown",
+      });
     }
     setState(next);
     window.clearTimeout(timer.current);
@@ -37,6 +41,7 @@ export function useCopy(value: string | undefined, resetAfter = 2000) {
       () => setState("idle"),
       next === "failed" ? 4000 : resetAfter
     );
+    return next;
   }, [value, resetAfter]);
 
   return { state, copy };

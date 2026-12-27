@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import {
   type ReactNode,
   createContext,
@@ -83,6 +84,7 @@ export function AccentProvider({ children }: { children: ReactNode }) {
   const setAccent = useCallback((id: string) => {
     setAccentId(id);
     window.localStorage.setItem(STORAGE_KEY, id);
+    posthog.capture("theme_accent_changed", { accent: id });
   }, []);
 
   const value = useMemo<AccentContextValue>(
