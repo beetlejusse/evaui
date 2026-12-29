@@ -24,6 +24,8 @@ export const siteConfig = {
   links: {
     github: process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/beetlejusse/EVA-ui",
     twitter: twitterUrl,
+    /** Where the "Buy me a coffee" links go. */
+    coffee: process.env.NEXT_PUBLIC_COFFEE_URL ?? "https://buymeacoffee.com/viihshaal",
   },
   twitterHandle,
 } as const;

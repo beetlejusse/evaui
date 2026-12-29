@@ -1,13 +1,14 @@
 "use client";
 
-import { Menu, X } from "@/components/icons";
+import { ArrowUpRight, Menu, X } from "@/components/icons";
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { CoffeeCup } from "@/components/site/coffee";
 import { Logo } from "@/components/site/logo";
-import { mainNav } from "@/config/site";
+import { mainNav, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /** Sections that exist in the nav but have no content yet. */
@@ -102,6 +103,18 @@ export function MobileNav({ className }: { className?: string }) {
               );
             })}
           </nav>
+          <div className="mt-auto pt-8">
+            <a
+              href={siteConfig.links.coffee}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <CoffeeCup className="size-4" />
+              Buy me a coffee
+              <ArrowUpRight className="ms-auto size-3.5" />
+            </a>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

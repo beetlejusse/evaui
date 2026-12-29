@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Reveal, RevealGroup } from "@/components/motion/reveal";
 import { SplitHeading } from "@/components/motion/split-heading";
+import { CoffeeBill } from "@/components/site/coffee-bill";
 import { FooterSurface, FooterWordmark } from "@/components/site/footer-effects";
 import { Logo } from "@/components/site/logo";
 import { docsHref, docsIsExternal, siteConfig } from "@/config/site";
@@ -113,6 +114,10 @@ export function SiteFooter() {
               ))}
             </RevealGroup>
           </div>
+
+          <Reveal>
+            <CoffeeBill />
+          </Reveal>
         </div>
 
         <FooterWordmark className="relative z-0 -mx-6 sm:-mx-10 md:-mx-14" />

@@ -10,9 +10,11 @@ import { AppearanceMenu } from "@/components/appearance-menu";
 import { ArrowUpRight, Check, Copy, Github, X } from "@/components/icons";
 import { useCopy } from "@/components/registry/use-copy";
 import { usePackageManager } from "@/components/registry/use-package-manager";
+import { CoffeeCup } from "@/components/site/coffee";
 import { LogoMark } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { SearchTrigger } from "@/components/site/site-search";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { docsHref, docsIsExternal, mainNav, siteConfig } from "@/config/site";
 import { installCommand, runnerFor } from "@/lib/install";
 import { cn } from "@/lib/utils";
@@ -53,9 +55,9 @@ function InstallCell() {
         focusRing,
         // A fixed width: the command changes with every component, and a cell
         // that followed its length would shove the search cell on each page.
-        // Shown from 1728px: below that the fixed cells crowd the search cell
+        // Shown from 1800px: below that the fixed cells crowd the search cell
         // to nothing and push "Get started" past the edge.
-        "group hidden w-[26rem] shrink-0 gap-3 border-l px-5 text-left normal-case tracking-normal transition-colors duration-200 hover:bg-accent/40 min-[1728px]:flex"
+        "group hidden w-[26rem] shrink-0 gap-3 border-l px-5 text-left normal-case tracking-normal transition-colors duration-200 hover:bg-accent/40 min-[1800px]:flex"
       )}
     >
       <span aria-hidden className="select-none text-brand-text">
@@ -299,7 +301,7 @@ export function GlobalNav({
           <>
             <SearchTrigger className="hidden flex-1 lg:flex" />
             <div className="min-w-0 flex-1 lg:hidden" />
-            <div className={cn(cell, "border-l px-2.5 lg:hidden")}>
+            <div className={cn(cell, "border-l px-1.5 min-[360px]:px-2.5 lg:hidden")}>
               <SearchTrigger variant="icon" />
             </div>
           </>
@@ -321,13 +323,34 @@ export function GlobalNav({
           )}
         >
           <Github className="size-4" />
-          <span className="sr-only xl:not-sr-only">GitHub</span>
-          <ArrowUpRight size={13} className="hidden xl:block" />
+          {/* Named from 1440px: narrower, the label would leave no room for search. */}
+          <span className="sr-only min-[1440px]:not-sr-only">GitHub</span>
+          <ArrowUpRight size={13} className="hidden min-[1440px]:block" />
         </a>
-        <div className={cn(cell, "border-l px-2.5")}>
+        {/* Icon only, so it never competes with the links; the hint names it.
+            Shown at every width; under 360px the icon cells tighten to fit. */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <a
+              href={siteConfig.links.coffee}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Buy me a coffee"
+              className={cn(
+                cell,
+                focusRing,
+                "steam-host border-l px-3 text-muted-foreground min-[360px]:px-5 transition-colors duration-200 hover:bg-accent/40 hover:text-foreground"
+              )}
+            >
+              <CoffeeCup className="size-4" />
+            </a>
+          </TooltipTrigger>
+          <TooltipContent>Buy me a coffee</TooltipContent>
+        </Tooltip>
+        <div className={cn(cell, "border-l px-1.5 min-[360px]:px-2.5")}>
           <AppearanceMenu className="size-9 rounded-md border-transparent bg-transparent backdrop-blur-none hover:bg-accent" />
         </div>
-        <div className={cn(cell, "border-l px-2.5 lg:hidden")}>
+        <div className={cn(cell, "border-l px-1.5 min-[360px]:px-2.5 lg:hidden")}>
           <MobileNav className="rounded-md" />
         </div>
         <a

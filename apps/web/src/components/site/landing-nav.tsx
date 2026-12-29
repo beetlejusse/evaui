@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { ArrowUpRight, Check, Github } from "@/components/icons";
 import { useAccent } from "@/components/providers/accent-provider";
+import { CoffeeCup } from "@/components/site/coffee";
 import { useSiteSearch } from "@/components/site/site-search";
 import {
   NavigationMenu,
@@ -14,6 +15,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { docsHref, docsIsExternal, siteConfig } from "@/config/site";
 import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
@@ -251,16 +253,49 @@ export function LandingMenu({
 }
 
 /** GitHub link and the primary action, shared by both landing header states. */
+/**
+ * The round "Buy me a coffee" icon of the landing header. Icon only, so it
+ * stays quieter than the links beside it; the hint names it. Pass the display
+ * class (`inline-flex`, or a responsive one) with `className`.
+ */
+export function CoffeeButton({ className }: { className?: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <a
+          href={siteConfig.links.coffee}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Buy me a coffee"
+          className={cn(
+            "steam-host size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-hidden transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            className
+          )}
+        >
+          <CoffeeCup className="size-4" />
+        </a>
+      </TooltipTrigger>
+      <TooltipContent>Buy me a coffee</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function LandingActions({
   className,
   githubClassName = "hidden xl:inline-flex",
+  githubLabelClassName,
+  coffeeClassName = "inline-flex",
 }: {
   className?: string;
   /** Visibility classes for the GitHub link, which is the first thing to drop when space is tight. */
   githubClassName?: string;
+  /** Classes for the word "GitHub", to leave only the icon where space is tight. */
+  githubLabelClassName?: string;
+  /** Visibility classes for the "Buy me a coffee" icon. */
+  coffeeClassName?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    <div className={cn("flex items-center gap-1 xl:gap-1.5", className)}>
       <a
         href={siteConfig.links.github}
         target="_blank"
@@ -271,8 +306,9 @@ export function LandingActions({
         )}
       >
         <Github className="size-4" />
-        GitHub
+        <span className={githubLabelClassName}>GitHub</span>
       </a>
+      <CoffeeButton className={coffeeClassName} />
       <a
         href={docsHref("/installation")}
         {...(docsIsExternal ? { rel: "noreferrer" } : {})}

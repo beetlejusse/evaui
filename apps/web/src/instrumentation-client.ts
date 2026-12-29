@@ -38,11 +38,15 @@ if (token && !isPreviewFrame) {
         ? "header"
         : link.closest("footer")
           ? "footer"
-          : "body";
+          : link.closest("[role=dialog]")
+            ? "menu"
+            : "body";
       if (href === docsHref("/installation")) {
         posthog.capture("installation_guide_clicked", { location });
       } else if (href.startsWith(siteConfig.links.github)) {
         posthog.capture("github_link_clicked", { location });
+      } else if (href.startsWith(siteConfig.links.coffee)) {
+        posthog.capture("coffee_link_clicked", { location });
       }
     },
     true

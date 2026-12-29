@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 import { AppearanceMenu } from "@/components/appearance-menu";
 import { GlobalNav } from "@/components/site/global-nav";
-import { LandingActions, LandingMenu } from "@/components/site/landing-nav";
+import { CoffeeButton, LandingActions, LandingMenu } from "@/components/site/landing-nav";
 import { LogoMark } from "@/components/site/logo";
 import { MobileNav } from "@/components/site/mobile-nav";
 
@@ -54,6 +54,7 @@ function HeroHeader() {
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 sm:px-5 lg:hidden">
         <Wordmark className="text-xl" />
         <div className="flex items-center gap-2">
+          <CoffeeButton className="inline-flex size-10 border border-border bg-card/70 text-foreground backdrop-blur-md" />
           <AppearanceMenu />
           <MobileNav className="size-10 border border-border bg-card/70 backdrop-blur-md" />
         </div>
@@ -66,9 +67,14 @@ function HeroHeader() {
         <LandingMenu compact />
       </div>
 
-      {/* right cut-out: GitHub and the primary action */}
+      {/* right cut-out: GitHub, the coffee link and the primary action. Between
+          1440px and 1728px GitHub is its icon alone, as the cut-out cannot
+          hold the word beside the cup. */}
       <div className="absolute top-0 right-0 z-20 hidden h-[8%] w-[15.7%] items-center justify-end pb-[0.3%] lg:flex">
-        <LandingActions githubClassName="hidden min-[1440px]:inline-flex" />
+        <LandingActions
+          githubClassName="hidden min-[1440px]:inline-flex"
+          githubLabelClassName="sr-only min-[1728px]:not-sr-only"
+        />
       </div>
     </>
   );
@@ -119,6 +125,8 @@ function LandingStickyHeader() {
             </div>
             <div className="flex items-center gap-1.5">
               <LandingActions className="hidden md:flex" githubClassName="hidden lg:inline-flex" />
+              {/* Below md the actions are in the menu; the cup stays in the bar. */}
+              <CoffeeButton className="inline-flex md:hidden" />
               <div className="lg:hidden">
                 <MobileNav />
               </div>

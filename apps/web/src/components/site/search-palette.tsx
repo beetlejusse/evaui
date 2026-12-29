@@ -193,6 +193,19 @@ export default function SearchPalette({ open, onOpenChange, index }: SearchPalet
             <Row title="GitHub" hint="Source code and issues" />
             <Tag>Link</Tag>
           </CommandItem>
+          <CommandItem
+            value="buy me a coffee support sponsor donate tip"
+            onSelect={() =>
+              run(() => {
+                selected("link", siteConfig.links.coffee);
+                posthog.capture("coffee_link_clicked", { location: "search" });
+                window.open(siteConfig.links.coffee, "_blank", "noopener,noreferrer");
+              })
+            }
+          >
+            <Row title="Buy me a coffee" hint="Support EvaUI" />
+            <Tag>Link</Tag>
+          </CommandItem>
         </CommandGroup>
 
         <CommandGroup heading="Appearance">
