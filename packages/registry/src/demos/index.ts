@@ -70,6 +70,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "file-upload": () => import("./file-upload"),
   "gradient-text": () => import("./gradient-text"),
   "grid-beams": () => import("./grid-beams"),
+  "halftone-footer": () => import("./halftone-footer"),
   "halo-button": () => import("./halo-button"),
   "heat-meter": () => import("./heat-meter"),
   "hover-card": () => import("./hover-card"),

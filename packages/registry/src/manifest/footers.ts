@@ -573,4 +573,115 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "halftone-footer",
+      title: "Halftone Footer",
+      description:
+        "A page footer that prints your app's name across its full width in halftone dots, the way a newspaper prints a photograph. The word prints from left to right when the footer is first seen, a shimmer keeps crossing it, and the pointer carries a lens that swells the dots and turns them your primary color.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "wordmark",
+        type: "string",
+        default: "your app's name",
+        description:
+          "The word printed in dots, read from your pages unless you pass one. It is measured to fill the band, so short words stand taller than long ones. Pass an empty string to leave it out.",
+      },
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: "your app's icon and name / undefined",
+        description: "The first column: the brand and a sentence under it.",
+      },
+      {
+        name: "columns",
+        type: "HalftoneFooterColumn[]",
+        default: "defaultHalftoneFooterColumns",
+        description:
+          "Link columns. A link takes a label, an href, and external to open in a new tab. Pass an empty array for a footer with only the legal bar.",
+      },
+      {
+        name: "legal / legalLinks",
+        type: "ReactNode / HalftoneFooterLink[]",
+        description:
+          "The copyright line, which defaults to the year and your app's name, and the small links beside it.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the dots under the pointer.",
+      },
+      {
+        name: "dot",
+        type: "number",
+        default: "7",
+        description: "Distance between two dots, in pixels. Larger prints a coarser word.",
+      },
+      {
+        name: "speed",
+        type: "number",
+        default: "1",
+        description: "How fast the shimmer crosses the word.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description: "Let the dots swell and take the accent color under the pointer.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the dots still.",
+      },
+      {
+        name: "wordmarkClassName",
+        type: "string",
+        description:
+          "Classes for the band the word is printed in: a height, a display font, a weight, or letter spacing.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "halftone-footer-coarse",
+        title: "Coarse dots, your own word",
+        description: "Eleven pixels between dots, a slower shimmer, and an orange lens.",
+        code: `<HalftoneFooter
+  brand="The Daily Proof"
+  wordmark="PROOF"
+  accent="oklch(0.7 0.19 45)"
+  dot={11}
+  speed={0.6}
+  tagline="A morning paper for people who ship."
+  columns={columns}
+  legal="© 2026 The Daily Proof"
+/>`,
+      },
+      {
+        name: "halftone-footer-minimal",
+        title: "Fine dots, no columns",
+        description:
+          "An empty columns array leaves the brand and the legal bar. Fine dots and a lighter weight read almost like solid type.",
+        code: `<HalftoneFooter
+  brand="studio north"
+  wordmark="north"
+  columns={[]}
+  legal="© 2026 Studio North. Made in Tromsø."
+  legalLinks={[{ label: "hello@studionorth.no", href: "mailto:hello@studionorth.no" }]}
+  accent="var(--foreground)"
+  dot={5}
+  wordmarkClassName="font-medium"
+/>`,
+      },
+    ],
+  },
 ];
