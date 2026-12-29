@@ -791,4 +791,106 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "eclipse-footer",
+      title: "Eclipse Footer",
+      description:
+        "A page footer that ends at the edge of a planet with a light behind it. The light glows into a sky of stars and travels along the rim, toward the pointer or slowly from side to side. Comes with a bar of links, a closing headline, and social links that rest on the planet. Drawn with CSS alone.",
+      dependencies: ["@hugeicons/react"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "headline / action",
+        type: "ReactNode",
+        description:
+          "A closing line set large above the horizon, and a slot under it for a button. Leave both out for a footer with only the bar and the planet.",
+      },
+      {
+        name: "brand",
+        type: "ReactNode",
+        default: "your app's icon and name",
+        description: "The brand at the start of the bar.",
+      },
+      {
+        name: "links",
+        type: "EclipseFooterLink[]",
+        default: "defaultEclipseFooterLinks",
+        description:
+          "The links in the bar, which wrap on narrow screens. A link takes a label, an href, and external to open in a new tab.",
+      },
+      {
+        name: "socials",
+        type: "EclipseFooterSocial[]",
+        description:
+          "Icon links on the planet, above the copyright line. The label is read by screen readers.",
+      },
+      {
+        name: "legal",
+        type: "ReactNode",
+        description: "The copyright line, which defaults to the year and your app's name.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the light behind the planet.",
+      },
+      {
+        name: "stars",
+        type: "number",
+        default: "48",
+        description: "How many stars are in the sky. Half of them twinkle.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description: "Let the light follow the pointer along the rim. Touch screens skip it.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the light where it is and stop the stars twinkling.",
+      },
+      {
+        name: "skyClassName",
+        type: "string",
+        description: "Classes for the band the planet rises in, such as a height.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "eclipse-footer-color",
+        title: "Your own light",
+        description: "A blue light, almost twice the stars, and a headline without a button.",
+        code: `<EclipseFooter
+  brand="Perigee"
+  color="oklch(0.72 0.17 250)"
+  stars={90}
+  headline="Mail, once a day."
+  links={links}
+  legal="© 2026 Perigee Mail"
+/>`,
+      },
+      {
+        name: "eclipse-footer-bar",
+        title: "Bar and planet only",
+        description: "No headline: the bar of links sits straight above a lower sky.",
+        code: `<EclipseFooter
+  brand="Umbra"
+  color="oklch(0.8 0.14 85)"
+  stars={30}
+  legal="© 2026 Umbra Observatory"
+  skyClassName="h-48 @2xl:h-56"
+/>`,
+      },
+    ],
+  },
 ];

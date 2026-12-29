@@ -65,6 +65,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "dot-grid": () => import("./dot-grid"),
   drawer: () => import("./drawer"),
   "dropdown-menu": () => import("./dropdown-menu"),
+  "eclipse-footer": () => import("./eclipse-footer"),
   empty: () => import("./empty"),
   field: () => import("./field"),
   "file-upload": () => import("./file-upload"),
