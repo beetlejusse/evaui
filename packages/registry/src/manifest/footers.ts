@@ -463,4 +463,114 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "meadow-footer",
+      title: "Meadow Footer",
+      description:
+        "A short, centered page footer that ends in a meadow of pixels. Grass grows in when the footer is first seen and sways as gusts cross it, and flowers in your primary color open on the tallest stalks. The pointer parts the grass and a click plants one more flower.",
+      dependencies: ["@hugeicons/react"],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: "your app's icon and name / undefined",
+        description: "The brand at the top and a sentence under it.",
+      },
+      {
+        name: "links",
+        type: "MeadowFooterLink[]",
+        default: "defaultMeadowFooterLinks",
+        description:
+          "One row of links that wraps on narrow screens. A link takes a label, an href, and external to open in a new tab.",
+      },
+      {
+        name: "socials",
+        type: "MeadowFooterSocial[]",
+        description: "Icon links under the row. The label is read by screen readers.",
+      },
+      {
+        name: "legal",
+        type: "ReactNode",
+        description: "The copyright line, which defaults to the year and your app's name.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the flowers. The grass follows the text color.",
+      },
+      {
+        name: "flowers",
+        type: "number",
+        default: "0.5",
+        description: "How many flowers grow, from 0 for none to 1 for the most.",
+      },
+      {
+        name: "wind",
+        type: "number",
+        default: "1",
+        description: "How strong the wind is. 0 leaves the grass still until the pointer moves it.",
+      },
+      {
+        name: "pixel",
+        type: "number",
+        default: "3",
+        description: "Size of one pixel of the meadow, in CSS pixels.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description: "Let the pointer part the grass, and a click or a tap plant a flower.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the meadow still.",
+      },
+      {
+        name: "meadowClassName",
+        type: "string",
+        description: "Classes for the band the meadow is drawn in, such as a height.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "meadow-footer-bloom",
+        title: "In full bloom",
+        description: "The most flowers, in marigold, under a stronger wind.",
+        code: `<MeadowFooter
+  brand="Marigold"
+  color="oklch(0.78 0.17 75)"
+  flowers={1}
+  wind={1.6}
+  tagline="Seeds and bulbs, posted every Friday."
+  links={links}
+  legal="© 2026 Marigold Seed Co."
+/>`,
+      },
+      {
+        name: "meadow-footer-grass",
+        title: "Grass only",
+        description: "No flowers, finer pixels and a light breeze, in a lower band.",
+        code: `<MeadowFooter
+  brand="Fieldnotes"
+  flowers={0}
+  pixel={2}
+  wind={0.6}
+  links={links}
+  legal="© 2026 Fieldnotes"
+  meadowClassName="h-28 @2xl:h-28"
+/>`,
+      },
+    ],
+  },
 ];

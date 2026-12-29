@@ -83,6 +83,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   "lenticular-card": () => import("./lenticular-card"),
   "live-indicator": () => import("./live-indicator"),
   magnetic: () => import("./magnetic"),
+  "meadow-footer": () => import("./meadow-footer"),
   menubar: () => import("./menubar"),
   "mesh-gradient": () => import("./mesh-gradient"),
   minimap: () => import("./minimap"),
