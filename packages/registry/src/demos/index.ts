@@ -133,6 +133,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   starfield: () => import("./starfield"),
   "stat-tile": () => import("./stat-tile"),
   stepper: () => import("./stepper"),
+  "strings-footer": () => import("./strings-footer"),
   "swatch-picker": () => import("./swatch-picker"),
   switch: () => import("./switch"),
   table: () => import("./table"),

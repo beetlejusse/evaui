@@ -684,4 +684,111 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "strings-footer",
+      title: "Strings Footer",
+      description:
+        "A page footer strung like an instrument. The pointer plucks each string it crosses, and the wave runs to both ends, reflects and dies away while the string glows in your primary color. Low strings are thicker and slower, and now and then one rings by itself.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "strings",
+        type: "number",
+        default: "6",
+        description: "How many strings are strung across the footer.",
+      },
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: "your app's icon and name / undefined",
+        description: "The first column: the brand and a sentence under it.",
+      },
+      {
+        name: "columns",
+        type: "StringsFooterColumn[]",
+        default: "defaultStringsFooterColumns",
+        description:
+          "Link columns. A link takes a label, an href, and external to open in a new tab. Pass an empty array for a footer with only the brand and the copyright line.",
+      },
+      {
+        name: "socials",
+        type: "StringsFooterSocial[]",
+        description: "Icon links under the brand. The label is read by screen readers.",
+      },
+      {
+        name: "legal",
+        type: "ReactNode",
+        description: "The copyright line, which defaults to the year and your app's name.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color a string takes while it rings.",
+      },
+      {
+        name: "ambient",
+        type: "boolean",
+        default: "true",
+        description:
+          "Let a string ring by itself every few seconds. Turn it off and the strings move only when someone plucks them.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description:
+          "Let the pointer pluck a string by crossing it, harder the faster it moves. A press or a tap plucks the nearest one.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the strings still.",
+      },
+      {
+        name: "stringsClassName",
+        type: "string",
+        description: "Classes for the band the strings are strung in, such as a height.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "strings-footer-harp",
+        title: "Twelve strings",
+        description: "More strings in a taller band, ringing in teal.",
+        code: `<StringsFooter
+  brand="Overtone"
+  strings={12}
+  accent="oklch(0.74 0.15 190)"
+  tagline="Lessons for harp, cello and double bass."
+  columns={columns}
+  legal="© 2026 Overtone School of Music"
+  stringsClassName="h-64 @2xl:h-72"
+/>`,
+      },
+      {
+        name: "strings-footer-quiet",
+        title: "Only when plucked",
+        description:
+          "Three strings that stay still until the pointer crosses them, with no accent color.",
+        code: `<StringsFooter
+  brand="Monochord"
+  strings={3}
+  accent="var(--foreground)"
+  ambient={false}
+  columns={[]}
+  legal="© 2026 Monochord. Three strings, no more."
+  stringsClassName="h-28 @2xl:h-28"
+/>`,
+      },
+    ],
+  },
 ];
