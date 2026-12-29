@@ -352,4 +352,115 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "dither-footer",
+      title: "Dither Footer",
+      description:
+        "A page footer that ends in water drawn with ordered dithering, where every pixel is either your primary color or nothing. Two swells roll past each other and the pointer sends rings across them. Comes with a closing headline, link columns, and social links.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "headline / action",
+        type: "ReactNode",
+        description:
+          "A closing line set large at the top, and a slot beside it for a button. Leave both out for a footer without that row.",
+      },
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: "your app's icon and name / undefined",
+        description: "The first column: the brand and a sentence under it.",
+      },
+      {
+        name: "columns",
+        type: "DitherFooterColumn[]",
+        default: "defaultDitherFooterColumns",
+        description:
+          "Link columns. A link takes a label, an href, and external to open in a new tab. Pass an empty array for a footer with only the brand and the legal bar.",
+      },
+      {
+        name: "socials",
+        type: "DitherFooterSocial[]",
+        description: "Icon links under the brand. The label is read by screen readers.",
+      },
+      {
+        name: "legal",
+        type: "ReactNode",
+        description: "The copyright line, which defaults to the year and your app's name.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the water and of the square beside each column title.",
+      },
+      {
+        name: "pixel",
+        type: "number",
+        default: "4",
+        description: "Size of one pixel of the water, in CSS pixels. Larger reads as coarser.",
+      },
+      {
+        name: "speed",
+        type: "number",
+        default: "1",
+        description: "How fast the water moves.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description:
+          "Let the pointer send ripples across the water. A press or a tap sends a stronger one.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the water still.",
+      },
+      {
+        name: "tideClassName",
+        type: "string",
+        description: "Classes for the band the water is drawn in, such as a height.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "dither-footer-coarse",
+        title: "Coarse pixels, your own color",
+        description: "Six-pixel squares in blue, moving a little slower. No headline.",
+        code: `<DitherFooter
+  brand="Harbor"
+  color="oklch(0.62 0.19 255)"
+  pixel={6}
+  speed={0.7}
+  tagline="Tide tables and moorings for small boats."
+  columns={columns}
+  legal="© 2026 Harbor Sailing Club"
+/>`,
+      },
+      {
+        name: "dither-footer-mono",
+        title: "Monochrome",
+        description:
+          "Set the water to the foreground color and make the pixels finer for a footer with no accent at all.",
+        code: `<DitherFooter
+  brand="Plain Text Press"
+  color="var(--foreground)"
+  pixel={3}
+  columns={[]}
+  legal="© 2026 Plain Text Press. Printed in one color."
+  tideClassName="h-32 @2xl:h-32"
+/>`,
+      },
+    ],
+  },
 ];

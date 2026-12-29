@@ -60,6 +60,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   dialog: () => import("./dialog"),
   "dither-background": () => import("./dither-background"),
   "dither-chart": () => import("./dither-chart"),
+  "dither-footer": () => import("./dither-footer"),
   dock: () => import("./dock"),
   "dot-grid": () => import("./dot-grid"),
   drawer: () => import("./drawer"),
