@@ -136,6 +136,7 @@ export const demoLoaders: Record<string, DemoLoader> = {
   tabs: () => import("./tabs"),
   "tags-input": () => import("./tags-input"),
   terminal: () => import("./terminal"),
+  "terrain-footer": () => import("./terrain-footer"),
   "text-highlight": () => import("./text-highlight"),
   "text-reveal": () => import("./text-reveal"),
   "text-rotator": () => import("./text-rotator"),

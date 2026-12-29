@@ -239,4 +239,117 @@ export const footerEntries: RegistryEntry[] = [
       },
     ],
   },
+  {
+    category: "footers",
+    isNew: true,
+    stage: "flush",
+    item: uiItem({
+      name: "terrain-footer",
+      title: "Terrain Footer",
+      description:
+        "A page footer that ends in a mountain range drawn with the letters of your app's name. Three ranges drift past each other, rise into place when the footer is first seen, and swell and light up under the pointer. Comes with numbered link columns.",
+      dependencies: [...HUGEICONS_DEPS],
+      registryDependencies: ["@evaui/app-logo", "@evaui/utils"],
+    }),
+    props: [
+      {
+        name: "letters",
+        type: "string",
+        default: "your app's name",
+        description:
+          "The characters the hills are drawn with, read from your pages unless you pass some. Symbols work as well as letters.",
+      },
+      {
+        name: "brand / tagline",
+        type: "ReactNode",
+        default: "your app's icon and name / undefined",
+        description: "The first column: the brand and a sentence under it.",
+      },
+      {
+        name: "columns",
+        type: "TerrainFooterColumn[]",
+        default: "defaultTerrainFooterColumns",
+        description:
+          "Link columns, numbered in the order given. A link takes a label, an href, and external to open in a new tab. Pass an empty array for a footer with only the legal bar.",
+      },
+      {
+        name: "legal / legalLinks",
+        type: "ReactNode / TerrainFooterLink[]",
+        description:
+          "The copyright line, which defaults to the year and your app's name, and the small links beside it.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"var(--primary)"',
+        description: "CSS color of the characters the pointer lights up.",
+      },
+      {
+        name: "size",
+        type: "number",
+        default: "11",
+        description: "Size of the characters in pixels.",
+      },
+      {
+        name: "speed",
+        type: "number",
+        default: "1",
+        description: "How fast the hills drift.",
+      },
+      {
+        name: "interactive",
+        type: "boolean",
+        default: "true",
+        description: "Let the hills rise and light up under the pointer. Touch screens skip it.",
+      },
+      {
+        name: "paused",
+        type: "boolean",
+        default: "false",
+        description: "Hold the hills still.",
+      },
+      {
+        name: "terrainClassName",
+        type: "string",
+        description: "Classes for the band the hills are drawn in, such as a height.",
+      },
+      linkComponentProp,
+    ],
+    examples: [
+      {
+        name: "terrain-footer-letters",
+        title: "Your own characters",
+        description:
+          "Slashes and carets in place of the name, drawn larger, with an amber light under the pointer.",
+        code: `<TerrainFooter
+  brand="Basecamp 9"
+  letters="/\\^"
+  accent="oklch(0.75 0.16 60)"
+  size={13}
+  tagline="Guided climbs above four thousand meters."
+  columns={columns}
+  legal="© 2026 Basecamp 9"
+/>`,
+      },
+      {
+        name: "terrain-footer-minimal",
+        title: "Legal bar only",
+        description:
+          "An empty columns array leaves the brand and the legal bar over a lower, faster range of ones and zeros.",
+        code: `<TerrainFooter
+  brand="northwind"
+  letters="01"
+  columns={[]}
+  legal="© 2026 Northwind Labs"
+  legalLinks={[
+    { label: "Status", href: "/status" },
+    { label: "Security", href: "/security" },
+  ]}
+  accent="var(--foreground)"
+  speed={2}
+  terrainClassName="h-40 @2xl:h-40"
+/>`,
+      },
+    ],
+  },
 ];
