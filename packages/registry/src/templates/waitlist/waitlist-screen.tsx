@@ -6,7 +6,6 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MotionToggle } from "@/components/ui/motion-toggle";
 import { Spinner } from "@/components/ui/spinner";
 import { Starfield } from "@/components/ui/starfield";
 import { TextReveal } from "@/components/ui/text-reveal";
@@ -45,7 +44,6 @@ function Mark() {
 }
 
 export function WaitlistScreen() {
-  const [paused, setPaused] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [joined, setJoined] = React.useState<{ email: string; x: number; y: number } | null>(null);
   const confirmation = React.useRef<HTMLDivElement>(null);
@@ -69,12 +67,10 @@ export function WaitlistScreen() {
   return (
     <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-background text-foreground">
       <Starfield
-        paused={paused}
         density={1.8}
         className="hidden opacity-60 [mask-image:linear-gradient(to_bottom,black_40%,rgb(0_0_0/0.12)_60%)] min-[60rem]:[mask-image:linear-gradient(to_right,rgb(0_0_0/0.12)_25%,black_55%)] dark:block"
       />
       <Orbit
-        paused={paused}
         launch={joined}
         className="-z-10 -right-[38%] sm:-right-[34%] min-[60rem]:-right-[13%] absolute top-[-26vw] w-[150%] sm:top-[-19vw] sm:w-[128%] min-[60rem]:top-[47%] min-[60rem]:w-[78%] min-[60rem]:-translate-y-1/2"
       />
@@ -182,7 +178,6 @@ export function WaitlistScreen() {
           <p className="hidden text-muted-foreground text-sm sm:block">
             Opens <time dateTime={LAUNCH.date}>{LAUNCH.label}</time>
           </p>
-          <MotionToggle paused={paused} onPausedChange={setPaused} label="background" />
         </div>
       </footer>
     </main>
