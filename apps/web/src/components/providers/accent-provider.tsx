@@ -31,6 +31,15 @@ const AccentContext = createContext<AccentContextValue | null>(null);
 function applyAccent(preset: ThemePreset, isDark: boolean) {
   const tokens = isDark ? preset.dark : preset.light;
   const root = document.documentElement;
+  // globals.css already holds the default accent for both modes. Writing it
+  // again would restyle the whole page twice, on every load, for nothing.
+  if (preset === themePresets[0]) {
+    if (!root.style.getPropertyValue("--primary")) return;
+    withoutTransitions(() => {
+      for (const token of ACCENT_TOKENS) root.style.removeProperty(`--${token}`);
+    });
+    return;
+  }
   withoutTransitions(() => {
     for (const token of ACCENT_TOKENS) {
       root.style.setProperty(`--${token}`, tokens[token]);

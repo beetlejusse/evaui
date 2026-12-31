@@ -2,8 +2,7 @@
 
 import { type Person, people, photo, scenes } from "@evaui/registry/demos/photos";
 import { Marquee } from "@evaui/registry/ui/marquee";
-import { MotionToggle } from "@evaui/registry/ui/motion-toggle";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { Star } from "@/components/icons";
 
@@ -29,15 +28,8 @@ const words = principles.map((label) => <span key={label}>{label}</span>);
 
 const star = <Star className="size-4 shrink-0 fill-primary text-primary" />;
 
-/** Everything that moves for more than five seconds needs a way to stop it. */
 function Frame({ children }: { children: (paused: boolean) => ReactNode }) {
-  const [paused, setPaused] = useState(false);
-  return (
-    <div className="flex w-full min-w-0 flex-col items-center gap-7">
-      {children(paused)}
-      <MotionToggle paused={paused} onPausedChange={setPaused} label="marquee" />
-    </div>
-  );
+  return <div className="flex w-full min-w-0 flex-col items-center gap-7">{children(false)}</div>;
 }
 
 const shots = [
