@@ -49,21 +49,16 @@ const questions = [
  */
 export function FaqSection() {
   return (
-    <section id="faq" className="relative w-full px-2 sm:px-3">
-      <div className="mx-auto grid max-w-7xl gap-10 px-3 py-16 sm:px-5 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <section
+      id="faq"
+      className="[contain-intrinsic-block-size:auto_983px] [content-visibility:auto] md:[contain-intrinsic-block-size:auto_1071px] lg:[contain-intrinsic-block-size:auto_827px] relative w-full px-2 sm:px-[1.2%]"
+    >
+      <div className="grid gap-10 px-3 py-28 sm:px-6 md:py-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <span className="mb-4 inline-flex items-center gap-3 font-medium text-brand-text text-xs uppercase tracking-[0.3em]">
-            <span className="h-px w-8 bg-brand" />
-            FAQ / 03
-          </span>
           <SplitHeading
             as="h2"
-            className="font-semibold text-4xl leading-[1.02] tracking-[-0.015em] sm:text-5xl md:text-6xl"
-            segments={[
-              { text: "Questions," },
-              { break: true },
-              { text: "answered.", accent: true },
-            ]}
+            className="font-bold text-5xl leading-[0.92] tracking-[-0.035em] sm:text-7xl"
+            segments={[{ text: "Fair" }, { break: true }, { text: "questions." }]}
           />
           <p className="mt-5 max-w-sm text-pretty text-base text-muted-foreground leading-relaxed">
             Something else on your mind? The{" "}

@@ -25,7 +25,6 @@ import {
   StepperTitle,
   StepperTrigger,
 } from "@evaui/registry/ui/stepper";
-import { Terminal, TerminalCommand, TerminalOutput } from "@evaui/registry/ui/terminal";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -33,10 +32,10 @@ import { ArrowUpRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /*
- * The hero's picture: a wall of the library's own components, all live. Every
- * card is titled with the file it becomes in your repo, which is the whole
- * pitch. Two columns, set at different heights, fade out toward the top and
- * bottom of the panel. Nothing moves on hover.
+ * Cards that show the library's everyday components, all live. Every card is
+ * titled with the file it becomes in your repo. The landing page's wall
+ * (components/landing/everyday.tsx) arranges them; the share covers use
+ * `FileCard`. Nothing moves on hover.
  */
 
 export function FileCard({
@@ -73,7 +72,19 @@ export function FileCard({
   );
 }
 
-function CommandCard() {
+/**
+ * cmdk scrolls its first item into view when it mounts, which takes the whole
+ * page along when the menu is further down. Everything in this list is always
+ * in sight, so there is nothing to scroll to.
+ */
+function stayPut(group: HTMLElement | null) {
+  if (!group) return;
+  for (const el of group.querySelectorAll("[cmdk-group-heading],[cmdk-item]")) {
+    el.scrollIntoView = () => {};
+  }
+}
+
+export function CommandCard() {
   return (
     <FileCard file="ui/command.tsx" href="/components/command" flush>
       <Command
@@ -84,6 +95,7 @@ function CommandCard() {
         <CommandList className="max-h-none">
           <CommandEmpty>No components found.</CommandEmpty>
           <CommandGroup
+            ref={stayPut}
             heading="Components"
             className="p-2 **:data-[slot=command-item]:rounded-lg **:data-[slot=command-item]:px-2.5 **:data-[slot=command-item]:py-2"
           >
@@ -114,14 +126,14 @@ const ranges = {
 
 type Range = keyof typeof ranges;
 
-function NumberCard() {
+export function NumberCard() {
   const [range, setRange] = useState<Range>("week");
   const current = ranges[range];
 
   return (
     <FileCard file="ui/animated-number.tsx" href="/components/animated-number">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm">Installs</p>
+        <p className="text-muted-foreground text-sm">Orders</p>
         <SegmentedControl
           size="sm"
           value={range}
@@ -149,7 +161,7 @@ function NumberCard() {
   );
 }
 
-function ResizableCard() {
+export function ResizableCard() {
   return (
     <FileCard file="ui/resizable.tsx" href="/components/resizable" flush>
       <ResizablePanelGroup className="h-40 text-sm">
@@ -178,28 +190,13 @@ function ResizableCard() {
   );
 }
 
-function TerminalCard() {
-  return (
-    <Terminal
-      title="terminal"
-      className="rounded-2xl text-start shadow-[0_16px_40px_-20px_rgb(0_0_0/0.35)]"
-    >
-      <TerminalCommand>bunx shadcn add @evaui/button</TerminalCommand>
-      <TerminalOutput delay={0.6}>
-        <span className="text-brand-text">✔</span> Created 1 file
-      </TerminalOutput>
-      <TerminalOutput delay={0.2}>{"  components/ui/button.tsx"}</TerminalOutput>
-    </Terminal>
-  );
-}
-
 const steps = [
   { step: 1, title: "Add", body: "One command copies the file into your repo." },
   { step: 2, title: "Edit", body: "Change the source like any of your own code." },
   { step: 3, title: "Ship", body: "No package to update, nothing to wait on." },
 ];
 
-function StepsCard() {
+export function StepsCard() {
   return (
     <FileCard file="ui/stepper.tsx" href="/components/stepper">
       <Stepper defaultValue={2}>
@@ -236,14 +233,14 @@ const team = [
   { name: "Lucas Moreau", initials: "LM", avatar: portrait("1527980965255-d3b416303d12") },
 ];
 
-function TeamCard() {
+export function TeamCard() {
   return (
     <FileCard file="ui/avatar.tsx" href="/components/avatar">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-medium text-sm">Contributors</p>
-        <Badge variant="secondary">Open source</Badge>
+        <p className="font-medium text-sm">On call this week</p>
+        <Badge variant="secondary">Weekdays</Badge>
       </div>
-      <AvatarGroup size="lg" max={4} total={128} aria-label="Contributors" className="mt-3.5">
+      <AvatarGroup size="lg" max={4} aria-label="On call this week" className="mt-3.5">
         {team.map((person) => (
           <Avatar key={person.name} role="img" aria-label={person.name}>
             <AvatarImage src={person.avatar} alt="" />
@@ -252,27 +249,5 @@ function TeamCard() {
         ))}
       </AvatarGroup>
     </FileCard>
-  );
-}
-
-export function HeroWall({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 content-center items-center gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_7%,black_13%,black_86%,transparent_98%)]",
-        className
-      )}
-    >
-      <div className="grid -translate-y-6 gap-4">
-        <TerminalCard />
-        <CommandCard />
-        <StepsCard />
-      </div>
-      <div className="grid translate-y-6 gap-4">
-        <NumberCard />
-        <ResizableCard />
-        <TeamCard />
-      </div>
-    </div>
   );
 }
