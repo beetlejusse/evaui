@@ -185,6 +185,9 @@
      JavaScript, so server-rendered text is never held back by hydration.
      Stagger siblings with `--rise-delay`. */
   --animate-rise-in: rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0s) backwards;
+  /* A piece set down on the hero's bench (components/landing/workbench.tsx).
+     Stagger with `--deal-delay`. */
+  --animate-deal-in: deal-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0s) backwards;
   /* Slow wander for blurred backdrop glows. Transform-only, so the blurred
      layer is rasterized once and moved by the compositor. Tune per element
      with `--drift-x`, `--drift-y`, `--drift-scale`, `--drift-duration`. */
@@ -229,6 +232,12 @@
   from {
     opacity: 0;
     transform: translateY(24px);
+  }
+}
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-5deg) scale(1.06);
   }
 }
 @keyframes drift {
@@ -394,6 +403,25 @@
   background-size: 24px 24px;
 }
 
+/* The hero's bench: a cutting mat. Fine lines every 20px, a stronger one every
+   fifth, and a lamp over the middle. */
+@utility bench-mat {
+  --mat-fine: color-mix(in oklch, var(--foreground) 3.5%, transparent);
+  --mat-strong: color-mix(in oklch, var(--foreground) 7.5%, transparent);
+  background-color: var(--background);
+  background-image: radial-gradient(
+      80% 70% at 50% 30%,
+      transparent,
+      color-mix(in oklch, var(--background) 75%, transparent)
+    ), linear-gradient(var(--mat-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-strong) 1px, transparent 1px),
+    linear-gradient(var(--mat-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-fine) 1px, transparent 1px),
+    linear-gradient(var(--card), var(--card));
+  background-position: 0 0, 50% 0, 50% 0, 50% 0, 50% 0, 0 0;
+  background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px, 100% 100%;
+}
+
 /* Layered mesh-gradient "aurora" backdrop. */
 @utility bg-aurora {
   background-image: radial-gradient(38% 38% at 18% 22%, var(--aurora-1), transparent 70%),
@@ -514,6 +542,27 @@ html[data-theme-sweep="light"]::view-transition-new(root) {
   }
   to {
     mask-position: 0 100%;
+  }
+}
+
+/*
+ * Accent repaint (lib/accent-wave.ts). The page in its new colour is uncovered
+ * by a circle that grows from the swatch that was picked.
+ */
+html[data-accent-wave]::view-transition-old(root),
+html[data-accent-wave]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-accent-wave]::view-transition-new(root) {
+  animation: accent-wave 650ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes accent-wave {
+  from {
+    clip-path: circle(0 at var(--wave-x) var(--wave-y));
+  }
+  to {
+    clip-path: circle(var(--wave-reach) at var(--wave-x) var(--wave-y));
   }
 }
 
