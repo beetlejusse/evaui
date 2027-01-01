@@ -2,13 +2,11 @@
 
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import * as React from "react";
 
 import { AppName } from "@/components/ui/app-logo";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MotionToggle } from "@/components/ui/motion-toggle";
 import { TextReveal } from "@/components/ui/text-reveal";
 
 /** Portraits from Unsplash. Use your own readers. */
@@ -37,17 +35,12 @@ const readers = [
 
 /** A centered opening section under slow northern light. */
 export default function HeroAurora() {
-  const [paused, setPaused] = React.useState(false);
-
   return (
     <section
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden bg-background text-foreground"
     >
-      <AuroraBackground
-        paused={paused}
-        className="[mask-image:linear-gradient(to_bottom,black_45%,transparent_92%)]"
-      />
+      <AuroraBackground className="[mask-image:linear-gradient(to_bottom,black_45%,transparent_92%)]" />
 
       <div className="mx-auto flex max-w-5xl flex-col items-center px-6 pt-28 pb-24 text-center sm:pt-40 sm:pb-36">
         <a
@@ -103,13 +96,6 @@ export default function HeroAurora() {
           Opened every Monday by 2,400 teams
         </div>
       </div>
-
-      <MotionToggle
-        paused={paused}
-        onPausedChange={setPaused}
-        label="background"
-        className="absolute end-4 bottom-4 sm:end-6 sm:bottom-6"
-      />
     </section>
   );
 }
