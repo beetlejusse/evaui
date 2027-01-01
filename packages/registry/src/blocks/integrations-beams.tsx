@@ -14,7 +14,6 @@ import * as React from "react";
 
 import { AppLogo, AppName } from "@/components/ui/app-logo";
 import { BeamConnector } from "@/components/ui/beam-connector";
-import { MotionToggle } from "@/components/ui/motion-toggle";
 
 const sources = [
   { name: "Warehouse", detail: "4.2M rows", icon: Database01Icon, tint: "var(--chart-2)" },
@@ -72,7 +71,6 @@ function Column({ items, refs }: ColumnProps) {
 
 /** Where the data comes from and where the result goes, drawn as one flow. */
 export default function IntegrationsBeams() {
-  const [paused, setPaused] = React.useState(false);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const hubRef = React.useRef<HTMLDivElement>(null);
   const [sourceRefs] = React.useState(() => sources.map(() => React.createRef<HTMLLIElement>()));
@@ -136,7 +134,6 @@ export default function IntegrationsBeams() {
                 attach="edge"
                 duration={5}
                 delay={index * 0.7}
-                paused={paused}
               />
             ))}
             {outputRefs.map((ref, index) => (
@@ -149,16 +146,9 @@ export default function IntegrationsBeams() {
                 attach="edge"
                 duration={5}
                 delay={2.6 + index * 0.5}
-                paused={paused}
               />
             ))}
           </div>
-          <MotionToggle
-            paused={paused}
-            onPausedChange={setPaused}
-            label="diagram"
-            className="absolute end-4 bottom-4"
-          />
         </div>
       </div>
     </section>
