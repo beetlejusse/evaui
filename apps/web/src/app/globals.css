@@ -185,9 +185,6 @@
      JavaScript, so server-rendered text is never held back by hydration.
      Stagger siblings with `--rise-delay`. */
   --animate-rise-in: rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0s) backwards;
-  /* A piece set down on the hero's bench (components/landing/workbench.tsx).
-     Stagger with `--deal-delay`. */
-  --animate-deal-in: deal-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0s) backwards;
   /* Slow wander for blurred backdrop glows. Transform-only, so the blurred
      layer is rasterized once and moved by the compositor. Tune per element
      with `--drift-x`, `--drift-y`, `--drift-scale`, `--drift-duration`. */
@@ -230,14 +227,9 @@
 }
 @keyframes rise-in {
   from {
-    opacity: 0;
+    /* Set it to 1 on a page's largest text: it then counts as painted from the first frame. */
+    opacity: var(--rise-opacity, 0);
     transform: translateY(24px);
-  }
-}
-@keyframes deal-in {
-  from {
-    opacity: 0;
-    transform: translateY(-18px) rotate(-5deg) scale(1.06);
   }
 }
 @keyframes drift {
@@ -403,23 +395,58 @@
   background-size: 24px 24px;
 }
 
-/* The hero's bench: a cutting mat. Fine lines every 20px, a stronger one every
-   fifth, and a lamp over the middle. */
+/* The hero's cutting mat in the accent color. Fine lines every 20px, a
+   stronger one every fifth, counted from the middle, on a slightly rough
+   surface. The rulers and the lamp are in components/landing/bench-mat.tsx. */
 @utility bench-mat {
-  --mat-fine: color-mix(in oklch, var(--foreground) 3.5%, transparent);
-  --mat-strong: color-mix(in oklch, var(--foreground) 7.5%, transparent);
-  background-color: var(--background);
-  background-image: radial-gradient(
-      80% 70% at 50% 30%,
-      transparent,
-      color-mix(in oklch, var(--background) 75%, transparent)
-    ), linear-gradient(var(--mat-strong) 1px, transparent 1px),
+  --mat: color-mix(in oklab, var(--primary) 9%, white);
+  --mat-ink: color-mix(in oklab, var(--primary) 78%, black);
+  --mat-fine: color-mix(in oklab, var(--primary) 7%, transparent);
+  --mat-strong: color-mix(in oklab, var(--primary) 15%, transparent);
+  --mat-edge: color-mix(in oklab, var(--primary) 12%, transparent);
+  --mat-light: oklch(1 0 0 / 0.95);
+  background-color: var(--mat);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"),
+    radial-gradient(75% 80% at 50% 38%, transparent 40%, var(--mat-edge)),
+    linear-gradient(var(--mat-strong) 1px, transparent 1px),
     linear-gradient(90deg, var(--mat-strong) 1px, transparent 1px),
     linear-gradient(var(--mat-fine) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mat-fine) 1px, transparent 1px),
-    linear-gradient(var(--card), var(--card));
-  background-position: 0 0, 50% 0, 50% 0, 50% 0, 50% 0, 0 0;
-  background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px, 100% 100%;
+    linear-gradient(90deg, var(--mat-fine) 1px, transparent 1px);
+  background-position: 0 0, 0 0, 50% 0, 50% 0, 50% 0, 50% 0;
+  background-size: 240px 240px, 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+
+  .dark & {
+    --mat-hue: var(--primary);
+    /* An accent that is nearly white would light the mat up behind white text. */
+    @supports (color: oklch(from red l c h)) {
+      --mat-hue: oklch(from var(--primary) min(l, 0.68) c h);
+    }
+    --mat: color-mix(in oklab, var(--mat-hue) 35%, oklch(0.06 0.02 292));
+    --mat-ink: color-mix(in oklab, var(--mat-hue) 55%, white);
+    --mat-fine: color-mix(in oklab, var(--mat-ink) 6%, transparent);
+    --mat-strong: color-mix(in oklab, var(--mat-ink) 11%, transparent);
+    --mat-edge: oklch(0.08 0.01 292 / 0.72);
+    --mat-light: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--mat-hue) 86%, white) 23%,
+      transparent
+    );
+  }
+}
+
+/* Marks along an edge of the mat: one every 20px, a longer one every fifth. */
+@utility mat-ruler-x {
+  background-image: linear-gradient(90deg, var(--mat-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-ink) 1px, transparent 1px);
+  background-position: 50% 100%, 50% 100%;
+  background-repeat: repeat-x;
+  background-size: 100px 11px, 20px 5px;
+}
+@utility mat-ruler-y {
+  background-image: linear-gradient(var(--mat-ink) 1px, transparent 1px),
+    linear-gradient(var(--mat-ink) 1px, transparent 1px);
+  background-repeat: repeat-y;
+  background-size: 11px 100px, 5px 20px;
 }
 
 /* Layered mesh-gradient "aurora" backdrop. */

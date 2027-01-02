@@ -1,9 +1,10 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { ArrowUpRight, Check, Github } from "@/components/icons";
+import { ArrowUpRight, Check, Github, Moon, Sun } from "@/components/icons";
 import { useAccent } from "@/components/providers/accent-provider";
 import { CoffeeCup } from "@/components/site/coffee";
 import { useSiteSearch } from "@/components/site/site-search";
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { docsHref, docsIsExternal, siteConfig } from "@/config/site";
+import { switchTheme } from "@/lib/theme-transition";
 import { swatchVars } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
@@ -252,7 +254,6 @@ export function LandingMenu({
   );
 }
 
-/** GitHub link and the primary action, shared by both landing header states. */
 /**
  * The round "Buy me a coffee" icon of the landing header. Icon only, so it
  * stays quieter than the links beside it; the hint names it. Pass the display
@@ -280,6 +281,38 @@ export function CoffeeButton({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Switches between dark and light in one click. The icon is the theme you would
+ * get, and is picked by CSS, so it is right before any script runs.
+ */
+export function ThemeButton({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const next = resolvedTheme === "light" ? "dark" : "light";
+  const label = mounted ? `Switch to ${next} theme` : "Switch theme";
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={() => switchTheme(next, setTheme)}
+          className={cn(
+            "size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-hidden transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            className
+          )}
+        >
+          <Sun className="hidden size-4 dark:block" />
+          <Moon className="size-4 dark:hidden" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** GitHub, the coffee link, the theme switch and the primary action, shared by both header states. */
 export function LandingActions({
   className,
   githubClassName = "hidden xl:inline-flex",
@@ -295,13 +328,13 @@ export function LandingActions({
   coffeeClassName?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-1 xl:gap-1.5", className)}>
+    <div className={cn("flex items-center gap-0.5 xl:gap-1 min-[1880px]:gap-1.5", className)}>
       <a
         href={siteConfig.links.github}
         target="_blank"
         rel="noreferrer"
         className={cn(
-          "h-8 items-center gap-2 rounded-full px-3.5 font-medium font-nav text-[0.9rem] text-muted-foreground outline-hidden transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "h-8 items-center gap-2 rounded-full px-2 font-medium min-[1880px]:px-3.5 font-nav text-[0.9rem] text-muted-foreground outline-hidden transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           githubClassName
         )}
       >
@@ -309,13 +342,21 @@ export function LandingActions({
         <span className={githubLabelClassName}>GitHub</span>
       </a>
       <CoffeeButton className={coffeeClassName} />
+      <ThemeButton className="inline-flex" />
       <a
         href={docsHref("/installation")}
         {...(docsIsExternal ? { rel: "noreferrer" } : {})}
-        className="group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground pr-3 pl-4 font-nav font-semibold text-[0.85rem] text-background outline-hidden transition-colors duration-200 hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="group/cta relative inline-flex h-8 items-center gap-1.5 overflow-hidden rounded-full bg-foreground px-3 font-nav xl:pl-4 font-semibold text-[0.85rem] text-background outline-hidden transition-colors duration-300 hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Get started
-        <ArrowUpRight size={14} className="shrink-0" />
+        <span
+          aria-hidden
+          className="absolute inset-0 origin-bottom scale-y-0 rounded-full bg-brand transition-transform duration-300 ease-out group-hover/cta:scale-y-100"
+        />
+        <span className="relative">Get started</span>
+        <ArrowUpRight
+          size={14}
+          className="relative hidden shrink-0 transition-transform duration-300 ease-out group-hover/cta:rotate-45 xl:block"
+        />
       </a>
     </div>
   );
