@@ -7,7 +7,7 @@ export const dayArcEntry: RegistryEntry = {
     name: "day-arc",
     title: "Day Arc",
     description:
-      "A time-of-day picker drawn as the path of the sun. Drag the sun along its arc and the sky moves through dawn, day, golden hour, dusk and a starlit night, with a moon below the horizon. A real slider with full keyboard support, a form value, and no dependencies.",
+      "A time-of-day picker set over the sea. Drag the sun along its arc: the sky, clouds, hills and water take its light through dawn, day and golden hour, until it sinks into the sea and the moon comes up, with its reflection to hold on to. Drawn live in WebGL, with nothing to download. A real slider with full keyboard support, a form value, and no dependencies.",
     registryDependencies: ["@evaui/utils"],
   }),
   props: [
@@ -47,7 +47,7 @@ export const dayArcEntry: RegistryEntry = {
       type: "number",
       default: "360 / 1080",
       description:
-        "When the sun crosses the left and the right horizon. The arc above belongs to the day and the shallow one below to the night, so a short winter day spreads its few hours across the whole sky.",
+        "When the sun crosses the left and the right horizon. The arc above belongs to the day and the shallow one on the water, where the moon is reflected, to the night, so a short winter day spreads its few hours across the whole sky.",
     },
     {
       name: "hourCycle",

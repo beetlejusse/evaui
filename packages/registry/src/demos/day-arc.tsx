@@ -8,7 +8,7 @@ import { DayArc } from "@/components/ui/day-arc";
 import type { DemoMap } from "./types";
 
 function DayArcDemo() {
-  return <DayArc defaultValue={19 * 60 + 30} aria-label="Dinner time" />;
+  return <DayArc defaultValue={17 * 60 + 30} aria-label="Dinner time" />;
 }
 
 /** Sunrise and sunset in Tromsø, in minutes since midnight. */
