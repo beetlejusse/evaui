@@ -7,7 +7,7 @@ export const balanceScaleEntry: RegistryEntry = {
     name: "balance-scale",
     title: "Balance Scale",
     description:
-      "Two pans on a beam that tips toward the heavier side, for weighing one option against another: pros and cons, votes, costs. When a value changes the beam swings to its new angle and rocks before it rests, while the pans hang level. No dependencies.",
+      "A brass beam balance that tips toward the heavier side, for weighing one option against another: pros and cons, votes, costs. Weights drop onto the pans, the beam swings and rocks before it rests, and the pans sway on their chains. Press a pan down with the mouse and let go. No dependencies.",
     registryDependencies: ["@evaui/utils"],
   }),
   props: [
@@ -28,13 +28,20 @@ export const balanceScaleEntry: RegistryEntry = {
       name: "side.items",
       type: "ReactNode",
       description:
-        "Set on the pan, stacked up from its middle: weights, icons, avatars. Size them in cqw so they scale with the scale. They are decoration and are not read aloud.",
+        "Set on the pan, stacked up from its middle: BalanceWeight, icons, avatars. Size your own in cqw so they grow with the scale. They are decoration and are not read aloud.",
     },
     {
       name: "side.color",
       type: "string",
-      default: '"var(--primary)" / "var(--muted-foreground)"',
-      description: "CSS color of the pan and of the side's dot in the legend.",
+      description:
+        "Enamels the pan in this CSS color and puts a dot of it in the legend. Without one the pan is bare metal.",
+    },
+    {
+      name: "metal",
+      type: "string",
+      default: '"oklch(0.79 0.125 82)"',
+      description:
+        "CSS color of the metal, brass by default. The highlights and shadows are derived from it, so one color is enough for steel or copper.",
     },
     {
       name: "max",
@@ -81,26 +88,47 @@ export const balanceScaleEntry: RegistryEntry = {
       type: "React.HTMLAttributes<HTMLDivElement>",
       description: "Forwarded to the root, with the ref.",
     },
+    {
+      name: "BalanceWeight.value",
+      type: "number",
+      default: "1",
+      description:
+        "Its mass, which sets its size. One that is eight times as heavy is twice as wide. It is only a picture: the beam follows side.value.",
+    },
+    {
+      name: "BalanceWeight.shape",
+      type: '"weight" | "disc"',
+      default: '"weight"',
+      description: "A weight with a knob to lift it by, or a flat disc for stacking many.",
+    },
+    {
+      name: "BalanceWeight.children",
+      type: "string | number",
+      description: "Stamped into the front of the weight, such as its value.",
+    },
   ],
   examples: [
     {
       name: "balance-scale-votes",
       title: "Adding weight",
       description:
-        "Each vote sets another weight on a pan. A vote that arrives while the beam is still rocking carries on from where the beam is. Reset both to zero and the pans balance.",
-      code: `const [votes, setVotes] = React.useState({ tabs: 4, spaces: 6 });
+        "Each vote drops another disc onto a pan. A vote that arrives while the beam is still rocking carries on from where the beam is. Reset both to zero and the pans balance.",
+      code: `const discs = (count: number) =>
+  Array.from({ length: count }, (_, i) => <BalanceWeight key={i} shape="disc" />);
+
+const [votes, setVotes] = React.useState({ tabs: 4, spaces: 6 });
 
 <BalanceScale
   left={{
     label: "Tabs",
     value: votes.tabs,
-    items: weights(votes.tabs),
+    items: discs(votes.tabs),
     color: "oklch(0.62 0.17 250)",
   }}
   right={{
     label: "Spaces",
     value: votes.spaces,
-    items: weights(votes.spaces),
+    items: discs(votes.spaces),
     color: "oklch(0.7 0.16 60)",
   }}
   formatValue={(value) => (value === 1 ? "1 vote" : \`\${value} votes\`)}

@@ -11,8 +11,9 @@ import type { DemoMap } from "./types";
 function ZipperDemo() {
   return (
     <Zipper
+      size="lg"
       aria-label="Unzip the invitation"
-      className="h-60 w-full max-w-md"
+      className="h-72 w-full max-w-lg"
       cover={
         <div className="flex h-full flex-col justify-between p-5">
           <p className="font-medium text-xs uppercase tracking-[0.16em] opacity-80">
@@ -43,7 +44,7 @@ function ZipperVerticalDemo() {
       aria-label="Unzip the tent"
       className="h-80 w-full max-w-64"
       cover={
-        <p className="absolute bottom-4 left-4 font-medium text-white/80 text-xs uppercase tracking-[0.16em]">
+        <p className="absolute bottom-4 left-4 max-w-16 font-medium text-white/80 text-xs uppercase leading-snug tracking-[0.16em]">
           Tent door
         </p>
       }

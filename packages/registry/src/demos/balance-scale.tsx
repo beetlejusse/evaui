@@ -2,21 +2,10 @@
 
 import * as React from "react";
 
-import { BalanceScale } from "@/components/ui/balance-scale";
+import { BalanceScale, BalanceWeight } from "@/components/ui/balance-scale";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 import type { DemoMap } from "./types";
-
-/** A weight for a pan. A heavier one is taller. */
-function Weight({ heavy = 1, className }: { heavy?: number; className?: string }) {
-  return (
-    <span
-      className={cn("w-[4.4cqw] rounded-[0.8cqw] bg-foreground/80", className)}
-      style={{ height: `${2.4 + heavy * 1.6}cqw` }}
-    />
-  );
-}
 
 const considerations = [
   { id: "speed", label: "Twice as fast to load", side: "for", weight: 3 },
@@ -35,7 +24,11 @@ function BalanceScaleDemo() {
   const weights = (side: "for" | "against") =>
     counted
       .filter((item) => item.side === side)
-      .map((item) => <Weight key={item.id} heavy={item.weight} />);
+      .map((item) => (
+        <BalanceWeight key={item.id} value={item.weight}>
+          {item.weight}
+        </BalanceWeight>
+      ));
 
   return (
     <div className="grid w-full max-w-2xl @2xl:grid-cols-2 items-center gap-8">
@@ -83,7 +76,7 @@ function BalanceScaleVotesDemo() {
   const stack = (count: number) =>
     Array.from({ length: Math.min(count, 12) }, (_, index) => (
       // biome-ignore lint/suspicious/noArrayIndexKey: identical weights, told apart only by position
-      <Weight key={index} heavy={0} className="rounded-full" />
+      <BalanceWeight key={index} shape="disc" />
     ));
 
   return (

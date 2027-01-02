@@ -7,7 +7,7 @@ export const zipperEntry: RegistryEntry = {
     name: "zipper",
     title: "Zipper",
     description:
-      "A cover that unzips to show what is underneath. Drag the pull along a row of metal teeth and the fabric parts behind it in a tapered opening. The pull is a real slider, so it works with touch, the keyboard, and screen readers. No dependencies.",
+      "A cover that unzips to show what is underneath. The metal teeth lock into each other, the woven tape bends with the opening, and the pull swings from its slider as you drag it. The pull is a real slider control, so it works with touch, the keyboard, and screen readers. No dependencies.",
     registryDependencies: ["@evaui/utils"],
   }),
   props: [
@@ -46,6 +46,13 @@ export const zipperEntry: RegistryEntry = {
       default: '"horizontal"',
       description:
         "Direction the seam runs in. A vertical zipper opens from the top; a horizontal one from the start edge, mirrored in right-to-left layouts.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+      description:
+        "Gauge of the teeth and the slider. For anything between, or a gauge that changes with the screen, set --zipper-scale in a class, such as [--zipper-scale:1.2] lg:[--zipper-scale:2].",
     },
     {
       name: "color",
@@ -91,7 +98,7 @@ export const zipperEntry: RegistryEntry = {
   teeth="oklch(0.78 0.1 85)"
   aria-label="Unzip the tent"
   className="h-80 w-64"
-  cover={<p className="absolute bottom-4 left-4 text-white/80 text-xs uppercase">Tent door</p>}
+  cover={<p className="absolute bottom-4 left-4 max-w-16 text-white/80 text-xs uppercase">Tent door</p>}
 >
   <img src="/night-sky.jpg" alt="The Milky Way over a ridge of dark mountains" className="size-full object-cover" />
 </Zipper>`,
