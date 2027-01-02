@@ -465,7 +465,7 @@ export const effectEntries: RegistryEntry[] = [
       name: "stacking-cards",
       title: "Stacking Cards",
       description:
-        "Full-width cards that stick and pile up as the page scrolls, each shrinking and dimming a little under the next. Sticky positioning and a view timeline, with no JavaScript.",
+        "Full-width cards that stick and pile up as the page scrolls, each shrinking and dimming a little under the next. Sticky positioning and a view timeline do the work, and the page keeps its native scrolling.",
       registryDependencies: ["@evaui/utils"],
       css: {
         "@keyframes stacking-cards": {

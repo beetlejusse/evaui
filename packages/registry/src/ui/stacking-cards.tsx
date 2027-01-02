@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -19,14 +21,16 @@ export type StackingCardProps = React.HTMLAttributes<HTMLDivElement>;
  * Full-width cards that stick and pile up as the page scrolls, each shrinking
  * and dimming a little under the next.
  *
- * Pure CSS: sticky positioning does the stacking, a view timeline does the
+ * CSS does the work: sticky positioning does the stacking, a view timeline does the
  * shrinking, and the page keeps its native scrolling. It needs no setup in
  * the scroll container, but every element between the two must leave
  * `overflow` alone, as with any sticky element. Keep the cards shorter than
  * the viewport and give them an opaque background.
  *
  * Without support for view timelines, and under reduced motion, the cards
- * stack at full size. A card that receives keyboard focus comes to the front.
+ * stack at full size. When keyboard focus lands on something another card is
+ * covering, its card comes to the front until focus leaves or the page is
+ * scrolled on.
  */
 const StackingCards = React.forwardRef<HTMLDivElement, StackingCardsProps>(
   ({ className, style, children, top = 24, peek = 14, scale = 0.04, gap = 24, ...props }, ref) => {
@@ -62,39 +66,72 @@ const StackingCards = React.forwardRef<HTMLDivElement, StackingCardsProps>(
 );
 StackingCards.displayName = "StackingCards";
 
+/** Whether a later card of the pile lies over this element. */
+function isCovered(element: Element, card: Element) {
+  const next = card.nextElementSibling;
+  return !!next && next.getBoundingClientRect().top < element.getBoundingClientRect().bottom;
+}
+
 /**
  * One card of a `StackingCards`. A plain surface: put any layout inside, and
  * set its height with a class or let the content decide.
  */
 const StackingCard = React.forwardRef<HTMLDivElement, StackingCardProps>(
-  ({ className, style, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="stacking-card"
-      className={cn(
-        "sticky top-[calc(var(--stacking-top)+var(--stacking-index)*var(--stacking-peek))] shrink-0 origin-top rounded-2xl border bg-card text-card-foreground has-focus-visible:z-10",
-        // How many cards are still to come on top of this one.
-        "[--stacking-left:calc(var(--stacking-count)-var(--stacking-index)-1)]",
-        // The bottom margin makes the whole pile leave together, instead of one
-        // card at a time. The top margin of the next card takes it back, so the
-        // space between two cards is always `gap`.
-        "mb-[calc(var(--stacking-left)*var(--stacking-peek))] not-first:mt-[calc(var(--stacking-gap)-(var(--stacking-left)+1)*var(--stacking-peek))]",
-        "[--stacking-shade:0.025] dark:[--stacking-shade:0.09]",
-        "supports-[animation-timeline:view()]:animate-[stacking-cards_linear_both] motion-reduce:animate-none",
-        className
-      )}
-      style={
-        {
-          // From the moment this card sticks until the last one has arrived.
-          animationTimeline: "--stacking-cards",
-          animationRange:
-            "exit-crossing calc(var(--stacking-index) / var(--stacking-count) * 100%) exit-crossing calc((1 - 1 / var(--stacking-count)) * 100%)",
-          ...style,
-        } as React.CSSProperties
-      }
-      {...props}
-    />
-  )
+  ({ className, style, onFocus, onBlur, ...props }, ref) => {
+    const [lifted, setLifted] = React.useState(false);
+
+    // Scrolling on means being done with the card, even if it still has focus.
+    React.useEffect(() => {
+      if (!lifted) return;
+      const drop = () => setLifted(false);
+      window.addEventListener("wheel", drop, { passive: true });
+      window.addEventListener("touchmove", drop, { passive: true });
+      return () => {
+        window.removeEventListener("wheel", drop);
+        window.removeEventListener("touchmove", drop);
+      };
+    }, [lifted]);
+
+    return (
+      <div
+        ref={ref}
+        data-slot="stacking-card"
+        onFocus={(event) => {
+          onFocus?.(event);
+          setLifted(
+            event.target.matches(":focus-visible") && isCovered(event.target, event.currentTarget)
+          );
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          if (!event.currentTarget.contains(event.relatedTarget)) setLifted(false);
+        }}
+        className={cn(
+          "sticky top-[calc(var(--stacking-top)+var(--stacking-index)*var(--stacking-peek))] shrink-0 origin-top rounded-2xl border bg-card text-card-foreground",
+          lifted && "z-10",
+          // How many cards are still to come on top of this one.
+          "[--stacking-left:calc(var(--stacking-count)-var(--stacking-index)-1)]",
+          // The bottom margin makes the whole pile leave together, instead of one
+          // card at a time. The top margin of the next card takes it back, so the
+          // space between two cards is always `gap`.
+          "mb-[calc(var(--stacking-left)*var(--stacking-peek))] not-first:mt-[calc(var(--stacking-gap)-(var(--stacking-left)+1)*var(--stacking-peek))]",
+          "[--stacking-shade:0.025] dark:[--stacking-shade:0.09]",
+          "supports-[animation-timeline:view()]:animate-[stacking-cards_linear_both] motion-reduce:animate-none",
+          className
+        )}
+        style={
+          {
+            // From the moment this card sticks until the last one has arrived.
+            animationTimeline: "--stacking-cards",
+            animationRange:
+              "exit-crossing calc(var(--stacking-index) / var(--stacking-count) * 100%) exit-crossing calc((1 - 1 / var(--stacking-count)) * 100%)",
+            ...style,
+          } as React.CSSProperties
+        }
+        {...props}
+      />
+    );
+  }
 );
 StackingCard.displayName = "StackingCard";
 
